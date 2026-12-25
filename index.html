@@ -537,7 +537,7 @@
 
   /* Modal Sheet */
   .modal-backdrop {
-    position: absolute; inset: 0; z-index: 60;
+    position: absolute; inset: 0; z-index: 85;
     background: rgba(4, 7, 10, 0.8);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
     display: flex; align-items: flex-end; justify-content: center;
@@ -634,13 +634,14 @@
     100% { opacity: 1; transform: scale(1) translateY(0); }
   }
   .item-get-card {
-    width: 100%; max-width: 356px;
+    width: 100%; max-width: 368px;
+    max-height: calc(100dvh - 28px); overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: linear-gradient(180deg, rgba(16, 24, 32, 0.98) 0%, rgba(9, 14, 20, 0.99) 100%);
     border: 1px solid rgba(212, 155, 90, 0.65);
     box-shadow: 0 0 38px rgba(212, 155, 90, 0.22), 0 22px 48px rgba(0,0,0,0.8);
     border-radius: 16px;
-    padding: 16px;
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 11px;
+    padding: 14px;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9px;
     animation: igPop 0.34s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
   }
   .item-get-card.cyan {
@@ -661,7 +662,34 @@
   }
   .item-get-visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .item-get-title { margin: 0; font-family: var(--font-serif); font-size: 19px; letter-spacing: 0.06em; color: var(--text); }
-  .item-get-desc { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+  .item-get-desc { margin: 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+  .ig-msg-box {
+    width: 100%; text-align: left;
+    border: 1px solid rgba(212, 155, 90, 0.38);
+    background: rgba(8, 12, 16, 0.82);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 5px;
+    cursor: pointer;
+  }
+  .item-get-card.cyan .ig-msg-box {
+    border-color: rgba(111, 211, 216, 0.42);
+    background: rgba(9, 18, 24, 0.84);
+  }
+  .ig-msg-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ig-msg-label {
+    font-family: var(--font-mono); font-size: 10px; color: var(--muted);
+    white-space: nowrap;
+  }
+  .ig-msg-text {
+    margin: 0; font-size: 13px; line-height: 1.68; color: var(--text);
+    white-space: pre-wrap; min-height: 2.6em;
+  }
+  .ig-actions {
+    width: 100%; display: flex; flex-direction: column; gap: 7px;
+  }
 
   /* Illustrated Prologue & Flashback Cut-In */
   .cut-frame {
@@ -887,7 +915,17 @@
       <div class="item-get-visual" id="ig-visual"></div>
       <h3 class="item-get-title" id="ig-title">アイテム</h3>
       <p class="item-get-desc" id="ig-desc"></p>
-      <button class="btn btn-amber" style="width:100%;" id="ig-ok">手に入れた（閉じる）</button>
+      <div class="ig-msg-box hidden" id="ig-msg-box">
+        <div class="ig-msg-head">
+          <span class="speaker-tag clue" id="ig-msg-tag">発見！</span>
+          <span class="ig-msg-label" id="ig-msg-label"></span>
+        </div>
+        <p class="ig-msg-text" id="ig-msg-text"></p>
+      </div>
+      <div class="ig-actions">
+        <button class="btn btn-ghost btn-sm hidden" style="width:100%;" id="ig-action"></button>
+        <button class="btn btn-amber" style="width:100%;" id="ig-ok">手に入れた（閉じる）</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1890,33 +1928,105 @@
   function closeModal() { document.getElementById('modal').classList.add('hidden'); }
 
   let igOnClose = null;
-  function showItemGet({ eyebrow, name, desc, imgSrc, icon, accent, onClose }) {
+  let igOnAction = null;
+  let igTwTimer = null;
+  let igTwFull = '';
+  let igTwTyping = false;
+  const igFinishTw = () => {
+    if (!igTwTyping) return;
+    igTwTyping = false;
+    if (igTwTimer) { clearTimeout(igTwTimer); igTwTimer = null; }
+    document.getElementById('ig-msg-text').textContent = igTwFull;
+  };
+  document.getElementById('ig-msg-box').addEventListener('click', () => {
+    if (igTwTyping) igFinishTw();
+  });
+  document.getElementById('ig-action').addEventListener('click', () => {
+    AudioFX.click();
+    igFinishTw();
+    if (igOnAction) igOnAction();
+  });
+  function showItemGet({ eyebrow, name, desc, imgSrc, icon, accent, msgTag, msgType, msgLabel, msgText, actionLabel, actionClass, onAction, okLabel, onClose }) {
     const ov = document.getElementById('item-get-overlay');
     const card = document.getElementById('ig-card');
     const vis = document.getElementById('ig-visual');
+    const descEl = document.getElementById('ig-desc');
+    const msgBox = document.getElementById('ig-msg-box');
+    const msgTagEl = document.getElementById('ig-msg-tag');
+    const msgLabelEl = document.getElementById('ig-msg-label');
+    const msgTextEl = document.getElementById('ig-msg-text');
+    const actBtn = document.getElementById('ig-action');
     const btn = document.getElementById('ig-ok');
+
+    if (igTwTimer) { clearTimeout(igTwTimer); igTwTimer = null; }
+    igTwTyping = false;
+
     document.getElementById('ig-eyebrow').textContent = eyebrow || 'ITEM ACQUIRED';
     document.getElementById('ig-title').textContent = name || 'アイテム';
-    document.getElementById('ig-desc').textContent = desc || '';
+    descEl.textContent = desc || '';
+    descEl.classList.toggle('hidden', !desc);
+
     card.className = 'item-get-card' + (accent === 'cyan' ? ' cyan' : '');
     btn.className = 'btn ' + (accent === 'cyan' ? 'btn-primary' : 'btn-amber');
     btn.style.width = '100%';
+    btn.textContent = okLabel || '手に入れた（閉じる）';
+
     vis.innerHTML = imgSrc
       ? `<img src="${imgSrc}" alt="${escapeHtml(name || '')}" />`
       : `<div style="font-size:52px;filter:drop-shadow(0 6px 18px rgba(212,155,90,0.45));">${icon || '📦'}</div>`;
+
+    if (actionLabel && onAction) {
+      actBtn.textContent = actionLabel;
+      actBtn.className = 'btn btn-sm ' + (actionClass || 'btn-ghost');
+      actBtn.style.width = '100%';
+      actBtn.classList.remove('hidden');
+      igOnAction = onAction;
+    } else {
+      actBtn.classList.add('hidden');
+      igOnAction = null;
+    }
+
+    if (msgText) {
+      msgTagEl.textContent = msgTag || '発見！';
+      msgTagEl.className = 'speaker-tag ' + (msgType || 'clue');
+      msgLabelEl.textContent = msgLabel || '';
+      msgTextEl.textContent = '';
+      msgBox.classList.remove('hidden');
+      igTwFull = msgText;
+      igTwTyping = true;
+      let i = 0;
+      const tick = () => {
+        if (!igTwTyping) return;
+        if (i >= igTwFull.length) { igTwTyping = false; return; }
+        const ch = igTwFull[i++];
+        msgTextEl.textContent += ch;
+        AudioFX.textBlip(msgType || 'narration', ch);
+        const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 110
+          : (ch === '、' || ch === '…' || ch === '―') ? 70
+          : 26;
+        igTwTimer = setTimeout(tick, delay);
+      };
+      // Start typing slightly after the jingle begins so it feels crisp
+      igTwTimer = setTimeout(tick, 220);
+    } else {
+      msgBox.classList.add('hidden');
+    }
+
     igOnClose = onClose || null;
     ov.classList.remove('hidden');
     // Re-trigger pop animation cleanly
     card.style.animation = 'none';
     void card.offsetWidth;
     card.style.animation = '';
+    card.scrollTop = 0;
     AudioFX.itemGetJingle(accent || 'amber');
     vibrate([25, 35, 25]);
   }
   document.getElementById('ig-ok').addEventListener('click', () => {
     AudioFX.click();
+    igFinishTw();
     document.getElementById('item-get-overlay').classList.add('hidden');
-    const fn = igOnClose; igOnClose = null;
+    const fn = igOnClose; igOnClose = null; igOnAction = null;
     if (fn) fn();
   });
 
@@ -2982,12 +3092,12 @@
         name: 'ロッカーの鍵（タグ：04）',
         desc: '冷たい泥の底から引き上げた古い真鍮の鍵。擦り切れたタグには「04」と刻印されている。',
         imgSrc: IMAGES.item_key,
-        onClose: () => {
-          const pane = stage.querySelector('.pane'); pane.innerHTML = '';
-          createStoryPlayer(pane, [
-            { type: 'mio', text: '「冷たっ……ヌルヌルしてて気持ち悪い……。これがロッカーの鍵？ タグには『04』って書いてあるみたい……」', btnClass: 'btn-ghost' }
-          ], () => transitionTo('s1', '駅前へ戻る', renderScene1Explore), '閉じる');
-        }
+        msgTag: '天野 澪',
+        msgType: 'mio',
+        msgLabel: '側溝から回収',
+        msgText: '「冷たっ……ヌルヌルしてて気持ち悪い……。これがロッカーの鍵？ タグには『04』って書いてあるみたい……」',
+        okLabel: '閉じる（駅前へ戻る）',
+        onClose: () => transitionTo('s1', '駅前へ戻る', renderScene1Explore)
       });
     });
 
@@ -3089,6 +3199,10 @@
                 name: 'サビ落とし潤滑スプレー',
                 desc: '当時駅員が残していった古い潤滑スプレー。錆びついて動かなくなった鍵穴や蝶番に使えそうだ。',
                 imgSrc: IMAGES.item_spray,
+                msgTag: '発見！',
+                msgType: 'clue',
+                msgLabel: '保線用スチール棚',
+                msgText: 'ホコリをかぶった棚から『サビ落とし潤滑スプレー』を見つけた！ 振ってみるとまだ中身がある。',
                 onClose: () => {
                   showMessage({
                     tag: '発見！', type: 'clue', label: '保線用スチール棚',
@@ -3389,10 +3503,17 @@
                   desc: '4番ロッカーから出てきた黄ばんだ封筒。同時に、暗がりから伸びた青白い『右腕の影』が手首に絡みついた……。',
                   imgSrc: IMAGES.scene3,
                   accent: 'cyan',
+                  msgTag: '天野 澪',
+                  msgType: 'clue',
+                  msgLabel: '4番ロッカー解錠',
+                  msgText: 'カチリ……重い金属音と共に扉が開いた。中から黄ばんだ封筒――そして暗がりから青白い「右腕の影」がすっと伸び、右手首に氷のような冷たさが絡みついた！',
+                  actionLabel: '封筒を開けて読む',
+                  actionClass: 'btn-amber',
+                  onAction: openLetterModal,
                   onClose: () => {
                     showMessage({
                       tag: '天野 澪', type: 'clue', label: '4番ロッカー解錠',
-                      text: 'カチリ……重い金属音と共に扉が開いた。中から黄ばんだ封筒――そして暗がりから青白い「右腕の影」がすっと伸び、右手首に氷のような冷たさが絡みついた！',
+                      text: '4番ロッカーから古い手紙を取り出した。暗がりから伸びた青白い「右腕の影」が、まだ手首に冷たく絡みついている……。',
                       actionHtml: `<button class="btn btn-amber btn-sm" style="width:100%;">封筒を開けて読む</button>`,
                       onAction: openLetterModal
                     });
@@ -3550,12 +3671,19 @@
               showItemGet({
                 eyebrow: 'ITEM ACQUIRED',
                 name: '返事のメモ（1997.10.14）',
-                desc: 'ダイヤル『2148』で開いた保管庫から出てきた蒼のメモ。「ポストの前で、ずっと傘をさして待っていた」',
+                desc: 'ダイヤル『2148』で開いた保管庫から出てきた蒼のメモ。',
                 icon: '📝',
+                msgTag: '発見！',
+                msgType: 'clue',
+                msgLabel: '4桁ダイヤル保管庫',
+                msgText: '保管庫の奥から、大切に折り畳まれたメモが見つかった！\n蒼が律へ残した返事だ。……右壁の『伝言箱』に2通を重ねて届けられそうだ。',
+                actionLabel: '返事メモを読む',
+                actionClass: 'btn-ghost',
+                onAction: openReplyModal,
                 onClose: () => {
                   showMessage({
                     tag: '発見！', type: 'clue', label: '4桁ダイヤル保管庫',
-                    text: '保管庫の奥から、大切に折り畳まれたメモが見つかった！\n蒼が律へ残した返事だ。……右壁の『伝言箱』に2通を重ねて届けられそうだ。',
+                    text: '保管庫の奥から『返事のメモ』を見つけた。右壁の『伝言箱』に2通を重ねて届けられそうだ。',
                     actionHtml: `<button class="btn btn-ghost btn-sm" style="width:100%;">返事メモを読む</button>`,
                     onAction: openReplyModal
                   });
