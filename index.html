@@ -1032,7 +1032,7 @@
       src.buffer = buf; src.loop = true;
       this.rainLowFilter = this.ctx.createBiquadFilter(); this.rainLowFilter.type = 'lowpass'; this.rainLowFilter.frequency.value = 2000;
       this.rainHighFilter = this.ctx.createBiquadFilter(); this.rainHighFilter.type = 'highpass'; this.rainHighFilter.frequency.value = 260;
-      this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0.065;
+      this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0.032;
       src.connect(this.rainLowFilter); this.rainLowFilter.connect(this.rainHighFilter);
       this.rainHighFilter.connect(this.rainGain); this.rainGain.connect(this.master);
       src.start();
@@ -1043,11 +1043,11 @@
       if (!this.ctx || !this.rainGain) return;
       const t = this.ctx.currentTime;
       const cfg = {
-        outside:  { lvl: 0.072, lp: 2200, hp: 300 },
-        inside:   { lvl: 0.028, lp: 640,  hp: 180 },
-        platform: { lvl: 0.052, lp: 1500, hp: 250 },
-        quiet:    { lvl: 0.016, lp: 500,  hp: 160 },
-      }[mode] || { lvl: 0.032, lp: 900, hp: 200 };
+        outside:  { lvl: 0.036, lp: 2200, hp: 300 },
+        inside:   { lvl: 0.014, lp: 640,  hp: 180 },
+        platform: { lvl: 0.026, lp: 1500, hp: 250 },
+        quiet:    { lvl: 0.008, lp: 500,  hp: 160 },
+      }[mode] || { lvl: 0.016, lp: 900, hp: 200 };
       this.rainLowFilter.frequency.setTargetAtTime(cfg.lp, t, 0.35);
       this.rainHighFilter.frequency.setTargetAtTime(cfg.hp, t, 0.35);
       this.rainGain.gain.setTargetAtTime(this.enabled ? cfg.lvl : 0, t, 0.35);
