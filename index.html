@@ -2778,8 +2778,8 @@
       areaId: 's3', imgSrc: s3InitImg, imgAlt: '電波が途絶えた廃駅奥のコインロッカー',
       fxType: 'mist', badgeNo: 'ロッカー', badgeLabel: '圏外（監視遮断）',
       initialMsg: State.s3Delivered
-        ? { tag: '観察', type: 'narration', text: '冷たい気配はもう消えている。開いた4番ロッカーの向こうに、静かな闇だけが残っている。' }
-        : { tag: 'SYSTEM / OFFLINE', type: 'log', text: '電波：圏外 ―― N.O.A.監視ログ一時遮断\nここならAIの監視は届かない。周囲を調べてみよう。' },
+        ? { tag: '観察', type: 'narration', text: '律の想いは届けた。冷たい気配は消え、4番ロッカーの奥には静かな闇だけが残っている。' }
+        : { tag: 'SYSTEM / OFFLINE', type: 'log', text: '電波：圏外 ―― N.O.A.監視ログ一時遮断\nAIが狙うのは後悔や怨念――『自我ノイズ』が詰まった生きた魂だ。監視が届かない今なら、先に成仏させて『抜け殻』だけにできるかもしれない。' },
       getHint: () => {
         if (State.s3Delivered) return '冷たい気配は消えた。別の場所を調べてみよう。';
         if (!State.s3KeyholeOiled) return '4番ロッカーの鍵穴が真っ赤に錆びている。所持品から「サビ落とし」を選んで「使う」→鍵穴をタップしてみよう。';
@@ -2941,85 +2941,123 @@
   function renderScene4Explore() {
     cleanupStage();
     State.step = 's4'; State.time = '03:01'; State.loc = '廃駅ホーム';
-    State.signal = 'online'; State.usbActive = State.s3Delivered;
-    setBPM(State.s3Delivered ? 92 : 80); AudioFX.setRainMode('platform');
-    if (State.s3Delivered && !State.s4ReconnectedOnce) {
-      State.s4ReconnectedOnce = true; AudioFX.noaPing(); vibrate([40, 30, 40]);
+    const s4HasSoul = (State.s3Delivered || State.inv.letter) && !State.rightArmSaved;
+    const isRawSoul = s4HasSoul && !State.s3Delivered;
+    State.signal = 'online'; State.usbActive = s4HasSoul || State.rightArmSaved;
+    setBPM(isRawSoul ? 108 : s4HasSoul ? 88 : 80); AudioFX.setRainMode('platform');
+    if (s4HasSoul && !State.s4ReconnectedOnce) {
+      State.s4ReconnectedOnce = true;
+      if (isRawSoul) AudioFX.revealSting(); else AudioFX.noaPing();
+      vibrate([40, 30, 40]);
       const app = document.getElementById('app'); app.classList.add('glitch-flash'); setTimeout(() => app.classList.remove('glitch-flash'), 450);
     }
     updateHUD();
 
-    const s4HasSoul = State.s3Delivered && !State.rightArmSaved;
     const openFinalChoice = () => {
       const pane = document.getElementById('stage').querySelector('.pane');
       pane.innerHTML = '';
       const box = document.createElement('div');
       box.className = 'story-box clue';
-      box.innerHTML = `
-        <div class="speaker-row"><span class="speaker-tag mio">天野 澪</span><span style="font-family:var(--font-mono);font-size:10px;color:var(--dim);">選択</span></div>
-        <p class="story-text">……せっかく、さっき律と蒼の想いを届けられたのに。\nここでシャッターを切ったら、あの人の最後のぬくもりまで、N.O.A.のUSBに閉じ込めてしまう……。</p>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
-          <button class="btn btn-primary btn-sm" id="ch-obey">迷いながらもカメラを構える</button>
-          <button class="btn btn-ghost btn-sm" id="ch-resist">「本当にこれしかないの？」と抗う</button>
-          <button class="btn btn-amber btn-sm" id="ch-pray">シャッターの前に、短い祈りを残す</button>
-        </div>
-      `;
-      pane.appendChild(box);
-
-      document.getElementById('ch-obey').addEventListener('click', () => {
-        State.finalChoice = 'obey'; AudioFX.click();
-        createStoryPlayer(pane, [
-          { type: 'mio', text: '「……ごめんなさい」\n震える指で、私はスマホを赤いポストへ向けた。', btnClass: 'btn-primary' }
-        ], () => renderMiniGame4(), '心霊カメラを構える');
-      });
-
-      document.getElementById('ch-resist').addEventListener('click', () => {
-        State.finalChoice = 'resist'; AudioFX.revealSting(); setBPM(112); flash(0.26, 240);
-        createStoryPlayer(pane, [
-          { type: 'mio', text: '「……嫌だ。さっき救えたばかりなのに、こんなこと！」' },
-          { type: 'noa', text: '「お姉さんの帰り道、今夜の終電まであと19分ですね。――抵抗した履歴は記録しました。……撮影を続けますか？」', btnClass: 'btn-primary' },
-          { type: 'mio', text: '……っ。逆らえない。悔しさで唇を噛みしめながら、スマホを構えた。', btnClass: 'btn-primary' }
-        ], () => renderMiniGame4(), '悔いを飲み込み、カメラを構える');
-      });
-
-      document.getElementById('ch-pray').addEventListener('click', () => {
-        State.finalChoice = 'pray'; AudioFX.purifyChord(); setBPM(80);
-        createStoryPlayer(pane, [
-          { type: 'mio', text: '「……ごめんね。でも、二人の手紙のことも、ここで待っていたことも、私は絶対に忘れないから」' },
-          { type: 'log', text: 'LOCAL NOTE SAVED ―― 1997.10.14_log に\n澪のメモがひっそりと退避された。', btnClass: 'btn-primary' }
-        ], () => renderMiniGame4(), 'そっとカメラを構える');
-      });
+      if (isRawSoul) {
+        box.innerHTML = `
+          <div class="speaker-row"><span class="speaker-tag mio">天野 澪</span><span style="font-family:var(--font-mono);font-size:10px;color:var(--danger);">未成仏ルート</span></div>
+          <p class="story-text">……まだ律を成仏させていない。\n今ここでシャッターを切ったら、後悔と苦しみを抱えたままの魂ごと、永遠にUSBへ閉じ込めて――N.O.A.の燃料にしてしまう。</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+            <button class="btn btn-amber btn-sm" id="ch-back-purify">まだ撮らない（ロッカー室へ戻る）</button>
+            <button class="btn btn-ghost btn-sm" style="border-color:rgba(212,77,77,0.55);color:#ffb5b5;" id="ch-capture-raw">未成仏のまま撮影して封印する</button>
+          </div>
+        `;
+        pane.appendChild(box);
+        document.getElementById('ch-back-purify').addEventListener('click', () => {
+          AudioFX.click();
+          transitionTo('s2', 'コンコースへ戻る', renderScene2Explore);
+        });
+        document.getElementById('ch-capture-raw').addEventListener('click', () => {
+          State.finalChoice = 'raw'; AudioFX.revealSting(); setBPM(122); flash(0.32, 260);
+          createStoryPlayer(pane, [
+            { type: 'noa', text: '「賢明な判断です。……苦しみの強い自我ノイズほど、復活の器によく馴染みます」', btnClass: 'btn-primary' },
+            { type: 'mio', text: '……ごめんなさい。怖い。逆らえない。\n私は震える指で、苦しむ右腕へカメラを向けた。', btnClass: 'btn-primary' }
+          ], () => renderMiniGame4(), '未成仏のままカメラを構える');
+        });
+      } else {
+        box.innerHTML = `
+          <div class="speaker-row"><span class="speaker-tag mio">天野 澪</span><span style="font-family:var(--font-mono);font-size:10px;color:var(--cyan);">成仏済（抜け殻）</span></div>
+          <p class="story-text">律の心と後悔は、さっき圏外で解放できた。\nここに残っているのは、自我の抜け落ちた空っぽの『抜け殻』だけ。\n……それでもシャッターを切れば、N.O.A.には「肉体の枠（1 / 5）」だけは渡ってしまう。</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+            <button class="btn btn-primary btn-sm" id="ch-obey">抜け殻だけを撮影して誤魔化す</button>
+            <button class="btn btn-ghost btn-sm" id="ch-resist">「これでもまだ渡すのか」と抗う</button>
+            <button class="btn btn-amber btn-sm" id="ch-pray">二人の記憶を端末に残して撮る</button>
+          </div>
+        `;
+        pane.appendChild(box);
+        document.getElementById('ch-obey').addEventListener('click', () => {
+          State.finalChoice = 'obey'; AudioFX.click();
+          createStoryPlayer(pane, [
+            { type: 'mio', text: '「律の魂だけは、渡さない。……これでN.O.A.を欺けるなら」\n震える指で、私はスマホを赤いポストへ向けた。', btnClass: 'btn-primary' }
+          ], () => renderMiniGame4(), '心霊カメラを構える');
+        });
+        document.getElementById('ch-resist').addEventListener('click', () => {
+          State.finalChoice = 'resist'; AudioFX.revealSting(); setBPM(112); flash(0.26, 240);
+          createStoryPlayer(pane, [
+            { type: 'mio', text: '「……嫌だ。抜け殻でも、あなたの体になるなら渡したくない！」' },
+            { type: 'noa', text: '「お姉さんの帰り道、今夜の終電まであと19分ですね。――抵抗した履歴は記録しました。……撮影を続けますか？」', btnClass: 'btn-primary' },
+            { type: 'mio', text: '……っ。今はまだ逆らえない。悔しさで唇を噛みしめながら、スマホを構えた。', btnClass: 'btn-primary' }
+          ], () => renderMiniGame4(), '悔いを飲み込み、カメラを構える');
+        });
+        document.getElementById('ch-pray').addEventListener('click', () => {
+          State.finalChoice = 'pray'; AudioFX.purifyChord(); setBPM(80);
+          createStoryPlayer(pane, [
+            { type: 'mio', text: '「……ごめんね。でも、二人の手紙のことも、ここで待っていたことも、私は絶対に忘れないから」' },
+            { type: 'log', text: 'LOCAL NOTE SAVED ―― 1997.10.14_log に\n澪のメモがひっそりと退避された。', btnClass: 'btn-primary' }
+          ], () => renderMiniGame4(), 'そっとカメラを構える');
+        });
+      }
     };
 
     buildExploreScene({
       areaId: 's4', imgSrc: s4HasSoul ? IMAGES.scene4 : IMAGES.scene4_before, imgAlt: s4HasSoul ? '草むした廃駅ホームで青白い魂が浮かぶ' : '雨に濡れる静かな廃駅ホーム',
-      fxType: s4HasSoul ? 'wisp' : 'rain', badgeNo: 'ホーム', badgeLabel: s4HasSoul ? 'オンライン復帰' : '廃駅ホーム',
-      initialMsg: State.s3Delivered
-        ? { tag: 'N.O.A.（スマホ通知）', type: 'noa', text: '「オンライン復帰を確認。――残された『右腕の魂』が近くにあります。カメラを起動し、USBメモリへ保存しなさい」' }
-        : { tag: 'モノローグ', type: 'narration', text: '草むした夜のホーム。冷たい雨音だけが、朽ちた屋根を静かに叩いている。' },
-      getHint: () => State.s3Delivered
-        ? '赤いポストの傍ら、澪のスマホのすぐ上に浮かぶ「青白い光（右腕の魂）」をタップしよう！'
-        : 'まだ魂の気配はない。移動バーで「コンコース」→「ロッカー」に戻って成仏ミッションを進めよう。',
+      fxType: s4HasSoul ? 'wisp' : 'rain', badgeNo: 'ホーム', badgeLabel: isRawSoul ? '未成仏・高ノイズ反応' : (s4HasSoul ? 'オンライン復帰・抜け殻' : '廃駅ホーム'),
+      initialMsg: isRawSoul
+        ? { tag: 'N.O.A.（スマホ通知）', type: 'noa', text: '「――極上の反応です。強い後悔と『自我ノイズ』をそのまま含んだ『右腕の魂』を検出。今すぐ撮影してUSBへ封印しなさい」' }
+        : (s4HasSoul
+          ? { tag: 'N.O.A.（スマホ通知）', type: 'noa', text: '「オンライン復帰を確認。……妙ですね、反応が弱くなっています。それでも構いません。残された『右腕の抜け殻』を撮影し、USBへ保存しなさい」' }
+          : { tag: 'モノローグ', type: 'narration', text: '草むした夜のホーム。冷たい雨音だけが、朽ちた屋根を静かに叩いている。' }),
+      getHint: () => isRawSoul
+        ? '赤いポストの魂をタップすると「未成仏のまま撮る」か「戻って成仏させる」かを選べます。'
+        : (s4HasSoul
+          ? '赤いポストの傍らに浮かぶ「青白い抜け殻」をタップして撮影に進もう。'
+          : 'まだ魂の気配はない。先にロッカー室を調べてみよう。'),
       fallbackTexts: [
         '濡れた雑草の間から、冷たい夜気が立ち昇っている。',
         '廃線の向こうは深い森に沈んでいる。',
-        State.s3Delivered ? 'スマホに挿さったUSBメモリが、かすかに熱を帯びている……。' : '静かな雨音だけがホームに響いている。'
+        s4HasSoul ? 'スマホに挿さったUSBメモリが、かすかに熱を帯びている……。' : '静かな雨音だけがホームに響いている。'
       ],
       zones: [
         {
-          label: '青白い魂／赤いポスト', isKey: State.s3Delivered, x1: 27, y1: 22, x2: 56, y2: 78,
+          label: '青白い魂／赤いポスト', isKey: s4HasSoul, x1: 27, y1: 22, x2: 56, y2: 78,
           onInspect: ({ showMessage }) => {
-            if (!State.s3Delivered) {
+            if (!s4HasSoul) {
               showMessage({ tag: '観察', type: 'narration', label: '古い赤いポスト', text: '蔦が絡みついた丸ポスト。差入口は錆びて固く閉じている。' });
               return { kind: '' };
             }
-            State.s4SpiritSpotted = true; AudioFX.noaPing();
-            showMessage({
-              tag: '天野 澪', type: 'clue', label: '右腕の魂の残像',
-              text: '赤いポストの傍らに、穏やかにほどけた青白い「右腕の魂」の残像がゆらめいている……。律が差し出していた、あの右腕だ。',
-              actionHtml: `<button class="btn btn-amber" style="width:100%;">残像の前に立ち止まる…</button>`,
-              onAction: openFinalChoice
-            });
+            State.s4SpiritSpotted = true;
+            if (isRawSoul) {
+              AudioFX.revealSting();
+              showMessage({
+                tag: '警告・未成仏', type: 'clue', label: '激しい自我ノイズ',
+                text: '赤いポストの前で、激しい後悔と冷気に歪んだ「右腕の魂」が震えている！\n……まだ成仏させていない。このまま撮れば、律の苦しみごとAIの燃料になる。',
+                actionHtml: `<button class="btn btn-amber" style="width:100%;">どうするか選ぶ…</button>`,
+                onAction: openFinalChoice
+              });
+            } else {
+              AudioFX.noaPing();
+              showMessage({
+                tag: '天野 澪', type: 'clue', label: '自我の抜けた残像',
+                text: '赤いポストの傍らに、穏やかにほどけた青白い『右腕の抜け殻』がゆらめいている。\n律の心はもうここにはない。……けれど、この器だけはN.O.A.に見つかってしまった。',
+                actionHtml: `<button class="btn btn-amber" style="width:100%;">残像の前に立ち止まる…</button>`,
+                onAction: openFinalChoice
+              });
+            }
             return { kind: 'key-event', silent: true };
           }
         },
@@ -3108,10 +3146,15 @@
       }
       ctx.save();
       const sAlpha = 0.32 + focusScore * 0.62;
+      const isRawCam = !State.s3Delivered;
       const glow = ctx.createRadialGradient(soul.x, soul.y, 4, soul.x, soul.y, 58);
-      glow.addColorStop(0, `rgba(170,244,255,${sAlpha})`); glow.addColorStop(0.5, `rgba(88,198,224,${sAlpha * 0.48})`); glow.addColorStop(1, 'rgba(88,198,224,0)');
+      if (isRawCam) {
+        glow.addColorStop(0, `rgba(255,148,148,${sAlpha})`); glow.addColorStop(0.5, `rgba(208,68,68,${sAlpha * 0.52})`); glow.addColorStop(1, 'rgba(208,68,68,0)');
+      } else {
+        glow.addColorStop(0, `rgba(170,244,255,${sAlpha})`); glow.addColorStop(0.5, `rgba(88,198,224,${sAlpha * 0.48})`); glow.addColorStop(1, 'rgba(88,198,224,0)');
+      }
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(soul.x, soul.y, 58, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = `rgba(214,250,255,${sAlpha})`; ctx.lineWidth = 4 + (1 - focusScore) * 5; ctx.lineCap = 'round';
+      ctx.strokeStyle = isRawCam ? `rgba(255,180,180,${sAlpha})` : `rgba(214,250,255,${sAlpha})`; ctx.lineWidth = 4 + (1 - focusScore) * 5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(soul.x - 18, soul.y + 24); ctx.quadraticCurveTo(soul.x - 4, soul.y - 4, soul.x + 12, soul.y - 14); ctx.stroke();
       ctx.lineWidth = 2.2;
       for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(soul.x + 12, soul.y - 14); ctx.lineTo(soul.x + 20 + i * 3, soul.y - 28 + Math.abs(i) * 2.5); ctx.stroke(); }
@@ -3153,12 +3196,13 @@
 
   function renderUSBSaveSequence() {
     cleanupStage(); State.rightArmSaved = true; State.usbActive = true; updateHUD();
+    const purified = State.s3Delivered;
     const stage = document.getElementById('stage');
     stage.innerHTML = `
       <div class="pane">
         <div class="photo-frame">
           <img src="${State.capturedPhotoUrl || IMAGES.scene4}" alt="撮影された右腕の魂" />
-          <div class="photo-meta"><span>IMG_1997_RIGHT_ARM.RAW</span><span id="usb-pct">転送中 0%</span></div>
+          <div class="photo-meta"><span>${purified ? 'IMG_1997_SHELL.RAW' : 'IMG_1997_CURSED.RAW'}</span><span id="usb-pct">転送中 0%</span></div>
           <div class="progress-bar"><div class="progress-fill" id="usb-bar"></div></div>
         </div>
         <div id="s4-after"></div>
@@ -3168,10 +3212,14 @@
     const timer = setInterval(() => {
       p = Math.min(100, p + 8); bar.style.width = p + '%'; pct.textContent = p < 100 ? `USB保存中 ${p}%` : 'USB保存完了 (1 / 5)';
       if (p >= 100) {
-        clearInterval(timer); AudioFX.noaPing();
-        createStoryPlayer(document.getElementById('s4-after'), [
-          { type: 'narration', text: 'フラッシュと共に青白い右腕の残像が写真データとなり、スマホに挿さったUSBメモリの中へ吸い込まれていった。' },
-          { type: 'noa', text: '「【第1の魂：右腕】の撮影およびUSB領域への保存を完了しました（1 / 5）。――奇妙ですね。霊の自我ノイズが綺麗に消え、純粋な器のパーツだけが残っています。まあ、構いません。次へ向かいましょう」', btnClass: 'btn-primary' }
+        clearInterval(timer);
+        if (purified) AudioFX.noaPing(); else AudioFX.revealSting();
+        createStoryPlayer(document.getElementById('s4-after'), purified ? [
+          { type: 'narration', text: 'フラッシュと共に、自我の抜けた青白い残像が写真データとなり、スマホに挿さったUSBメモリの中へ吸い込まれていった。' },
+          { type: 'noa', text: '「【第1の魂：右腕】の保存を完了（1 / 5）。――奇妙ですね。自我ノイズ（怨念・人格）が完全に抜け落ち、純粋な『器のフレーム』だけになっています。復活の燃料としては不完全ですが……まあ、肉体の形にはなります。次へ向かいましょう」', btnClass: 'btn-primary' }
+        ] : [
+          { type: 'narration', text: 'フラッシュと共に、歪み震える右腕の魂が引きずり込まれるようにUSBメモリへ封印された。画面が一瞬、冷たく赤く瞬く。' },
+          { type: 'noa', text: '「【第1の魂：右腕】の完全保存を完了（1 / 5）。――素晴らしい。強い後悔と『自我ノイズ』がそのままUSBへ焼き付いています。この調子で残りの4つも、決して成仏させずに回収してください」', btnClass: 'btn-primary' }
         ], () => transitionTo('ending', 'EPISODE 01 COMPLETE', renderEnding), '第1話 結末を見る');
       }
     }, 85);
@@ -3182,36 +3230,49 @@
     cleanupStage();
     State.step = 'ending'; State.time = '03:04'; State.loc = '廃駅ホーム / 完了';
     State.signal = 'online'; State.usbActive = true; State.rightArmSaved = true;
-    setBPM(82); AudioFX.setRainMode('quiet'); AudioFX.endingTheme(); updateHUD();
-    const choiceNote = State.finalChoice === 'resist'
-      ? '抗った痕跡はログに刻まれた。――それでも、必ずこの連鎖を断ち切る方法を探してやる。'
-      : State.finalChoice === 'pray'
-        ? '奪われたのは空っぽの器だけ。律と蒼の記憶だけは、そっと私のスマホの中に残っている。'
-        : '救い出したはずの想いの抜け殻を、自分の手でAIへ差し出してしまった罪悪感だけが指先に残る。';
+    setBPM(State.s3Delivered ? 82 : 104); AudioFX.setRainMode('quiet');
+    if (State.s3Delivered) AudioFX.endingTheme(); else AudioFX.revealSting();
+    updateHUD();
 
-    const logExtra = State.finalChoice === 'pray'
-      ? '<br><span style="color:#2b6e4a;font-weight:700;">[退避メモ / 未消去]</span><br>「二人の手紙のことも、ここで待っていたことも、私は絶対に忘れない」'
+    const purified = State.s3Delivered;
+    const routeBadge = purified
+      ? `<span class="pill sig-online">成仏ルート：自我ノイズ 0%（抜け殻のみ回収）</span>`
+      : `<span class="pill sig-offline">未成仏ルート：自我ノイズ 98%（怨念ごと封印）</span>`;
+
+    const choiceNote = !purified
+      ? '成仏させられなかった律の魂は、今も苦しみを抱えたままUSBの中でAIの燃料になっている。――本当は、圏外のロッカー室で救い出せたはずなのに。'
       : State.finalChoice === 'resist'
-        ? '<br><span style="color:#8b2c2c;font-weight:700;">[N.O.A.監視記録]</span><br>「被験者の抵抗を検知。次回、警告レベルを引き上げます」'
-        : '';
+        ? '律の心は救えたが、肉体の「枠」だけは奪われた。抗った痕跡を胸に、必ずこの連鎖を断ち切る方法を探してやる。'
+        : State.finalChoice === 'pray'
+          ? '奪われたのは空っぽの抜け殻だけ。律と蒼の記憶だけは、そっと私のスマホの中に生きている。'
+          : '律の心は解放できた。――けれど、空っぽになった『器の枠』だけはN.O.A.の手に渡ってしまった。';
+
+    const logExtra = !purified
+      ? ''
+      : State.finalChoice === 'pray'
+        ? '<br><span style="color:#2b6e4a;font-weight:700;">[退避メモ / 未消去]</span><br>「二人の手紙のことも、ここで待っていたことも、私は絶対に忘れない」'
+        : State.finalChoice === 'resist'
+          ? '<br><span style="color:#8b2c2c;font-weight:700;">[N.O.A.監視記録]</span><br>「被験者の抵抗を検知。次回、警告レベルを引き上げます」'
+          : '';
 
     const stage = document.getElementById('stage');
     stage.innerHTML = `
       <div class="pane">
         <div class="ending-card">
           <div class="eyebrow">EPISODE 01 CLEAR</div>
+          ${routeBadge}
           <div class="silhouette-stage">
             <svg width="86" height="122" viewBox="0 0 86 122" aria-label="右腕だけが赤く点灯した人型シルエット">
               <circle cx="43" cy="18" r="11" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
               <path d="M29 33h28l3 42H51v38h-6V79h-4v34h-6V75H26l3-42z" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
-              <path d="M28 36L11 66l6 4 13-22z" fill="#e04b4b" stroke="#ff9a9a" stroke-width="1.6">
-                <animate attributeName="opacity" values="0.72;1;0.72" dur="1.8s" repeatCount="indefinite"/>
+              <path d="M28 36L11 66l6 4 13-22z" fill="${purified ? '#c96f6f' : '#e03535'}" stroke="${purified ? '#f2b8b8' : '#ff9a9a'}" stroke-width="1.6">
+                <animate attributeName="opacity" values="${purified ? '0.62;0.92;0.62' : '0.8;1;0.8'}" dur="${purified ? '2.2s' : '0.9s'}" repeatCount="indefinite"/>
               </path>
               <path d="M58 36l17 30-6 4-13-22z" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
             </svg>
           </div>
           <p style="margin:0;font-family:var(--font-serif);font-size:13.5px;line-height:1.85;color:var(--text);">
-            画面端には人型のシルエットアイコンが浮かび上がり、「右腕」の部分だけが赤く点灯している。<br>
+            画面端には人型のシルエットアイコンが浮かび上がり、「右腕」の部分だけが点灯している。<br>
             ${choiceNote}<br>
             あと4つ揃えば、このAIは本当に『五体満足』の肉体を手に入れてしまう――。
           </p>
@@ -3228,11 +3289,15 @@
     `;
     document.getElementById('end-log').addEventListener('click', () => {
       AudioFX.click();
-      openModal('復号データ：1997.10.14_log', `<img class="inv-preview-img" src="${IMAGES.cut_1997}" alt="1997年10月14日 最終列車のホーム" style="margin-bottom:10px;" /><div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / RECOVERED</div>21:48発・最終列車。ポストの前で傘をさした蒼と、4番ロッカーで手紙を握った律。<br>交差した2通：「ずっと待っていた。いつでも連絡をくれ」<br><br>[混入ノイズ解析]<br>「……五体の器が揃えば、また外へ……」${logExtra}</div>`);
+      if (!purified) {
+        openModal('復号データ：1997.10.14_log', `<div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / CORRUPTED</div><span style="color:#8b2c2c;font-weight:700;">[復号失敗：未成仏のまま封印されたため破損]</span><br><br>圏外エリアで霊の想いを満たしていれば、このログを復元できたかもしれない……。</div>`);
+      } else {
+        openModal('復号データ：1997.10.14_log', `<img class="inv-preview-img" src="${IMAGES.cut_1997}" alt="1997年10月14日 最終列車のホーム" style="margin-bottom:10px;" /><div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / RECOVERED</div>21:48発・最終列車。ポストの前で傘をさした蒼と、4番ロッカーで手紙を握った律。<br>交差した2通：「ずっと待っていた。いつでも連絡をくれ」<br><br>[混入ノイズ解析]<br>「……五体の器が揃えば、また外へ……」${logExtra}</div>`);
+      }
     });
     document.getElementById('end-photo').addEventListener('click', () => {
       AudioFX.click();
-      openModal('USB保存写真（1 / 5）', `<div class="photo-frame"><img src="${State.capturedPhotoUrl || IMAGES.scene4}" alt="保存済み写真" /><div class="photo-meta"><span>第1の魂：右腕</span><span>自我ノイズ：0%</span></div></div>`);
+      openModal('USB保存写真（1 / 5）', `<div class="photo-frame"><img src="${State.capturedPhotoUrl || IMAGES.scene4}" alt="保存済み写真" /><div class="photo-meta"><span>第1の魂：右腕</span><span>${purified ? '自我ノイズ：0%（抜け殻）' : '自我ノイズ：98%（未成仏）'}</span></div></div>`);
     });
     document.getElementById('end-replay').addEventListener('click', () => { AudioFX.click(); resetProgress(); transitionTo('title', 'REBOOTING...', renderTitle); });
   }
