@@ -674,6 +674,32 @@
     width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
     border-radius: 9px; border: 1px solid var(--line); display: block;
   }
+
+  /* Fleeting Ghost Apparition (Ritsu glimpse) */
+  .ghost-glimpse {
+    position: absolute;
+    width: 78px;
+    height: 128px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 7;
+    opacity: 0;
+    filter: blur(0.9px) drop-shadow(0 0 14px rgba(175, 225, 245, 0.55));
+    animation: ghostFlash 1.05s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+    mix-blend-mode: screen;
+  }
+  .ghost-glimpse.raw {
+    filter: blur(0.7px) drop-shadow(0 0 16px rgba(215, 110, 110, 0.5));
+  }
+  @keyframes ghostFlash {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+    12%  { opacity: 0.58; transform: translate(-48%, -50%) scale(1.0); }
+    18%  { opacity: 0.14; transform: translate(-52%, -50%) scale(1.01); }
+    28%  { opacity: 0.66; transform: translate(-50%, -51%) scale(1.02); }
+    52%  { opacity: 0.42; transform: translate(-50%, -50%) scale(1.0); }
+    72%  { opacity: 0.12; transform: translate(-51%, -49%) scale(1.03); }
+    100% { opacity: 0; transform: translate(-50%, -48%) scale(1.05); }
+  }
 </style>
 </head>
 <body>
@@ -740,6 +766,7 @@
       <button class="dbg-btn" id="dbg-hotspots">判定枠: OFF</button>
       <button class="dbg-btn" id="dbg-audio-test">音テスト</button>
       <button class="dbg-btn" id="dbg-jingle-test">タラリーン試聴</button>
+      <button class="dbg-btn" id="dbg-ghost-test" style="grid-column: span 2;">律の幽霊 出現テスト</button>
     </div>
     <div style="font-family:var(--font-mono);font-size:10px;color:var(--cyan);line-height:1.4;" id="dbg-audio">audio: uninit</div>
     <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);" id="dbg-state">state: title</div>
@@ -1005,7 +1032,7 @@
       src.buffer = buf; src.loop = true;
       this.rainLowFilter = this.ctx.createBiquadFilter(); this.rainLowFilter.type = 'lowpass'; this.rainLowFilter.frequency.value = 2000;
       this.rainHighFilter = this.ctx.createBiquadFilter(); this.rainHighFilter.type = 'highpass'; this.rainHighFilter.frequency.value = 260;
-      this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0.16;
+      this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0.065;
       src.connect(this.rainLowFilter); this.rainLowFilter.connect(this.rainHighFilter);
       this.rainHighFilter.connect(this.rainGain); this.rainGain.connect(this.master);
       src.start();
@@ -1016,11 +1043,11 @@
       if (!this.ctx || !this.rainGain) return;
       const t = this.ctx.currentTime;
       const cfg = {
-        outside:  { lvl: 0.18, lp: 2400, hp: 280 },
-        inside:   { lvl: 0.075, lp: 680, hp: 180 },
-        platform: { lvl: 0.13, lp: 1600, hp: 240 },
-        quiet:    { lvl: 0.04, lp: 520, hp: 160 },
-      }[mode] || { lvl: 0.08, lp: 1000, hp: 200 };
+        outside:  { lvl: 0.072, lp: 2200, hp: 300 },
+        inside:   { lvl: 0.028, lp: 640,  hp: 180 },
+        platform: { lvl: 0.052, lp: 1500, hp: 250 },
+        quiet:    { lvl: 0.016, lp: 500,  hp: 160 },
+      }[mode] || { lvl: 0.032, lp: 900, hp: 200 };
       this.rainLowFilter.frequency.setTargetAtTime(cfg.lp, t, 0.35);
       this.rainHighFilter.frequency.setTargetAtTime(cfg.hp, t, 0.35);
       this.rainGain.gain.setTargetAtTime(this.enabled ? cfg.lvl : 0, t, 0.35);
@@ -1314,6 +1341,36 @@
         this._bgmTimer = setTimeout(tick, waitMs + Math.random() * 900);
       };
       tick();
+    },
+
+    ghostWhisper() {
+      this._play('drop', () => {
+        const t = this.ctx.currentTime;
+        // Soft airy filtered noise breath
+        const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.85), this.ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource(); src.buffer = buf;
+        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400, t); bp.frequency.exponentialRampToValueAtTime(520, t + 0.8);
+        bp.Q.value = 3.2;
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, t);
+        ng.gain.exponentialRampToValueAtTime(0.09, t + 0.14);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.82);
+        src.connect(bp); bp.connect(ng); ng.connect(this.master);
+        src.start(t); src.stop(t + 0.85);
+        // Subtle descending glassy harmonic
+        const osc = this.ctx.createOscillator(), og = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, t);
+        osc.frequency.exponentialRampToValueAtTime(370, t + 0.72);
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.exponentialRampToValueAtTime(0.045, t + 0.12);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.76);
+        osc.connect(og); og.connect(this.master);
+        osc.start(t); osc.stop(t + 0.78);
+      });
     },
 
     _lastBlip: 0,
@@ -1945,8 +2002,78 @@
     wrap.addEventListener('pointerup', onUp);
     wrap.addEventListener('pointercancel', () => { downPos = null; wrap.classList.remove('shining'); });
 
+    const GHOST_SPOTS = {
+      s1: { x: 56, y: 54 }, // dark station doorway
+      s2: { x: 65, y: 53 }, // deep turnstile corridor
+      s3: { x: 59, y: 51 }, // hallway behind locker gates
+      s4: { x: 24, y: 49 }, // shadow past the red postbox
+    };
+    let lastGhostAt = 0;
+    const spawnGhostGlimpse = (force = false) => {
+      if (!force && State.s3Delivered) return;
+      const now = performance.now();
+      if (!force && now - lastGhostAt < 10500) return;
+      lastGhostAt = now;
+      const pos = GHOST_SPOTS[areaId] || { x: 62, y: 52 };
+      const el = document.createElement('div');
+      el.className = 'ghost-glimpse' + (State.inv.letter && !State.s3Delivered ? ' raw' : '');
+      el.style.left = (pos.x + (Math.random() - 0.5) * 6) + '%';
+      el.style.top = pos.y + '%';
+      el.innerHTML = `<svg viewBox="0 0 80 130" width="78" height="128" aria-hidden="true">
+        <defs>
+          <radialGradient id="ghAura" cx="50%" cy="38%" r="55%">
+            <stop offset="0%" stop-color="${State.inv.letter && !State.s3Delivered ? '#ff9d9d' : '#c6f1ff'}" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#3a7a92" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="40" cy="52" rx="34" ry="50" fill="url(#ghAura)"/>
+        <!-- Drooping head & wet messy hair silhouette -->
+        <ellipse cx="41" cy="27" rx="11" ry="13" fill="rgba(220,244,252,0.72)"/>
+        <path d="M29 22c2-11 22-12 24 0 2 9-1 18-3 22-4-4-6-10-12-10s-7 6-9 10c-2-5-2-14 0-22z" fill="rgba(26,42,52,0.85)"/>
+        <!-- Subtle pale eyes peering through shadow -->
+        <circle cx="37" cy="28" r="1.4" fill="#eefcff"/>
+        <circle cx="44" cy="28" r="1.4" fill="#eefcff"/>
+        <!-- Narrow torso fading into mist -->
+        <path d="M28 42c6-4 20-4 26 0l4 46c-8 10-26 12-34 0l4-46z" fill="rgba(195,234,246,0.46)"/>
+        <!-- Reaching pale right arm (Ritsu's signature limb) -->
+        <path d="M30 48c-8 6-14 14-21 20l-4-2 2 5 5 1 2-3c7-5 14-12 20-16z" fill="rgba(228,248,255,0.78)"/>
+        <path d="M51 48c5 8 7 18 8 28" stroke="rgba(205,236,246,0.42)" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </svg>`;
+      wrap.appendChild(el);
+      AudioFX.ghostWhisper();
+      if (!force) setBPM(State.bpm + 4);
+      setTimeout(() => el.remove(), 1120);
+    };
+    window.__spawnGhostTest = () => spawnGhostGlimpse(true);
+
+    // Subtle idle haunt timer (only while Ritsu is unpurified)
+    let ghostTimer = null;
+    const scheduleGhost = (delayMs) => {
+      if (ghostTimer) clearTimeout(ghostTimer);
+      if (State.s3Delivered) return;
+      ghostTimer = setTimeout(() => {
+        if (State.step === areaId && !State.s3Delivered) {
+          spawnGhostGlimpse(false);
+          scheduleGhost(18000 + Math.random() * 9000);
+        }
+      }, delayMs);
+    };
+    scheduleGhost(areaId === 's3' ? 7500 : areaId === 's2' ? 11000 : 15000);
+
+    // Occasional fleeting glimpse on tap
+    const tapGhostHook = () => {
+      if (State.s3Delivered) return;
+      const c = State.tapCounts[areaId];
+      if ((areaId === 's2' && c === 3) || (areaId === 's3' && c === 2) || Math.random() < 0.2) {
+        setTimeout(() => { if (State.step === areaId) spawnGhostGlimpse(false); }, 320);
+      }
+    };
+    wrap.addEventListener('pointerup', tapGhostHook);
+
     const stopFx = attachAmbientFX(document.getElementById('ex-fx'), fxType);
     State.cleanupFn = () => {
+      if (ghostTimer) clearTimeout(ghostTimer);
+      wrap.removeEventListener('pointerup', tapGhostHook);
       stopTw();
       stopFx();
       wrap.removeEventListener('pointerdown', onDown);
@@ -3329,6 +3456,12 @@
     AudioFX.setEnabled(true);
     AudioFX.itemGetJingle('amber');
     toast('タラリーン♪（アイテム獲得ジングル試聴）');
+  });
+  document.getElementById('dbg-ghost-test').addEventListener('click', () => {
+    AudioFX.unlock();
+    dbgDrawer.classList.add('hidden');
+    if (window.__spawnGhostTest) window.__spawnGhostTest();
+    else toast('探索画面で押すと律の幽霊が出現します');
   });
 
   dbgDrawer.querySelectorAll('[data-jump]').forEach(btn => {
