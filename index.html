@@ -1957,6 +1957,7 @@
       decryptedLog: false,
     },
     equippedItem: null, // 'key' | 'spray' | 'letter' | 'reply' | null
+    s1DrainHint: false,
     s3KeyholeOiled: false,
     s5LockUnlocked: false,
     deductionSolved: false,
@@ -2653,7 +2654,7 @@
     State.area = 's1'; State.bpm = 88; State.rightArmSaved = false; State.capturedPhotoUrl = null; State.usbActive = false;
     State.visited = { s1: true, s2: false, s3: false, s4: false, s5: false };
     State.inv = { rustedKey: false, spray: false, cleanKey04: false, letter: false, reply: false, decryptedLog: false };
-    State.equippedItem = null; State.s3KeyholeOiled = false; State.s5LockUnlocked = false; State.deductionSolved = false; State.finalChoice = null;
+    State.equippedItem = null; State.s1DrainHint = false; State.s3KeyholeOiled = false; State.s5LockUnlocked = false; State.deductionSolved = false; State.finalChoice = null;
     State.s2PosterRead = false; State.s3VisitedOnce = false; State.s3Delivered = false; State.s3ScaredOnce = false;
     State.s4ReconnectedOnce = false; State.s4SpiritSpotted = false;
     State.echoes = { ticket: false, phone: false, locker: false, office: false, postbox: false };
@@ -3363,8 +3364,10 @@
         ? { tag: '観察', type: 'narration', text: '雨はまだ止みそうにない。冷たい水しぶきが靴先に跳ねている。' }
         : { tag: 'N.O.A.（スマホ通知）', type: 'noa', text: '「目標地点に到達しました。この廃駅に宿る最初の部位『右腕』の魂を回収してください」' },
       getHint: () => hasKey
-        ? '周囲や構内を調べてみよう。'
-        : 'まずは駅前の足元や暗い壁際をよく調べてみよう。先に構内へ入ることもできる。',
+        ? '鍵は手に入れた。構内（コンコース）や奥の部屋を調べてみよう。'
+        : (State.s1DrainHint
+          ? '「04番の鍵を駅前の側溝に落とした」という手がかりを得た。シャッター脇の足元を調べてみよう。'
+          : 'まずは半開きの通用口から構内（コンコース）へ入って、手がかりを探してみよう。'),
       fallbackTexts: [
         '冷たい雨がアスファルトを叩いている。水たまりに街灯の光が揺れている。',
         '何十年も前の雨の匂いがする……。気になる場所を直接タップしてみよう。',
@@ -3372,17 +3375,24 @@
       ],
       zones: [
         {
-          label: '足元の排水溝（鍵）', isKey: !hasKey, x1: 8, y1: 72, x2: 38, y2: 98,
+          label: '足元の排水溝（鍵）', isKey: State.s1DrainHint && !hasKey, x1: 8, y1: 72, x2: 38, y2: 98,
           onInspect: ({ showMessage, setImage }) => {
             if (State.inv.rustedKey || State.inv.cleanKey04) {
               showMessage({ tag: '天野 澪', type: 'mio', label: '排水溝', text: 'もう鍵は引き上げた。二度と手を突っ込みたくないな……。' });
               return { kind: '' };
             }
+            if (!State.s1DrainHint) {
+              showMessage({
+                tag: '観察', type: 'narration', label: '暗く濁った側溝',
+                text: '雨水が黒く澱んで流れている。重い鉄の格子は外せそうだが、わざわざこの泥の中に手を入れる理由はない……。先に駅舎の中を調べてみよう。'
+              });
+              return { kind: '' };
+            }
             setImage(IMAGES.scene1);
             AudioFX.metalClink();
             showMessage({
-              tag: '排水溝（側溝）', type: 'clue', label: '格子が外せる',
-              text: 'しゃがみ込んでスマホの明かりを向けた。重い鉄の格子は少し持ち上げられそうだ。……この泥の中に手を突っ込むのか。',
+              tag: '排水溝（側溝）', type: 'clue', label: '鍵の手がかりあり',
+              text: '「04番の鍵を駅前の側溝に落とした」という手がかりがあったはず……。しゃがみ込んでスマホの明かりを向けると、重い鉄の格子が少し持ち上げられそうだ。',
               actionHtml: `<button class="btn btn-amber" style="width:100%;" id="btn-enter-mg1">側溝に手を入れて探る</button>`,
               onAction: () => { AudioFX.click(); renderMiniGame1(); }
             });
@@ -3581,11 +3591,7 @@
       fxType: 'dust', badgeNo: 'コンコース', badgeLabel: '廃駅構内',
       initialMsg: {
         tag: 'モノローグ', type: 'narration',
-        text: State.inv.cleanKey04
-          ? '手元の鍵には「04」の文字が鈍く光っている。静まり返った構内に雨漏りの音だけが響く。'
-          : (State.inv.rustedKey
-            ? '手元の鍵は真っ赤に錆びていて使えそうにない。薄暗い構内にはホコリをかぶった棚や壊れた設備が並んでいる。'
-            : '帰り道に拾ったUSBを挿した瞬間、日常は壊れた。N.O.A.は「五体満足の魂を集めろ」と迫る。……駅舎の中は冷たく静まり返っている。')
+        text: '薄暗い廃駅のコンコース。ホコリをかぶった保線棚、止まった改札、ひび割れた駅務室の窓口。天井から落ちる雨漏りの音だけが静かに響いている。'
       },
       getHint: () => !State.inv.spray
         ? '左側のホコリをかぶった「保線用のスチール棚」の上を調べてみよう。何か残っているかもしれない。'
@@ -3604,7 +3610,7 @@
           label: '保線棚・スプレー缶', isKey: !State.inv.spray, x1: 5, y1: 44, x2: 31, y2: 70,
           onInspect: ({ showMessage, refreshPouch, setImage }) => {
             if (!State.inv.spray) {
-              State.inv.spray = true; setImage(IMAGES.scene2); refreshPouch();
+              State.inv.spray = true; refreshPouch();
               showItemGet({
                 eyebrow: 'ITEM ACQUIRED',
                 name: 'サビ落とし潤滑スプレー',
@@ -3945,11 +3951,21 @@
               }
               // Plain inspect without equipping item
               AudioFX.metalClink();
+              const unlockedHintNow = !State.s1DrainHint && !(State.inv.rustedKey || State.inv.cleanKey04);
+              if (unlockedHintNow) {
+                State.s1DrainHint = true;
+                toast('手がかり：04番の鍵は駅前の側溝に落ちているらしい', 3000);
+              }
+              const hasAnyKey = State.inv.rustedKey || State.inv.cleanKey04;
               showMessage({
                 tag: '天野 澪', type: 'mio', label: '4番ロッカー',
                 text: State.s3KeyholeOiled
-                  ? '鍵穴の錆はほどけている。所持品から「ロッカーの鍵」を選んで「使う」で開けられそうだ。'
-                  : '鍵のかかった「04」番ロッカー。しかも鍵穴が真っ赤に錆び付いて詰まっている……。'
+                  ? (hasAnyKey
+                    ? '鍵穴の錆はほどけている。所持品から「ロッカーの鍵」を選んで「使う」で開けられそうだ。'
+                    : '鍵穴の錆はほどけている。……扉の脇のメモには「04の鍵、駅前のシャッター脇の側溝に落とした」と書かれている。')
+                  : (hasAnyKey
+                    ? '鍵のかかった「04」番ロッカー。しかも鍵穴が真っ赤に錆び付いて詰まっている……。'
+                    : '鍵のかかった「04」番ロッカー。鍵穴は真っ赤に錆び付いている。……扉の脇に貼られた古いメモには『04の鍵、駅前のシャッター脇の側溝に落としたかも』と走り書きされている。')
               });
               return { kind: 'clue', silent: true };
             }
@@ -4078,9 +4094,13 @@
         {
           label: '机の遺失物台帳', x1: 43, y1: 60, x2: 83, y2: 86,
           onInspect: ({ showMessage }) => {
+            if (!State.s1DrainHint && !(State.inv.rustedKey || State.inv.cleanKey04)) {
+              State.s1DrainHint = true;
+              toast('手がかり：04番の鍵は駅前の側溝付近で紛失', 3000);
+            }
             showMessage({
               tag: '発見・台帳', type: 'clue', label: '遺失物台帳（1997年10月）',
-              text: '10/14 記載：\n・「青い傘」／ 4番ロッカー前\n・「赤いポスト前の伝言メモ」→ 鉄製保管庫に保管\n欄外の走り書き：『錠の番号は最終発車時刻（4桁）。もう二度と忘れぬように』'
+              text: '10/14 記載：\n・「04番ロッカーの鍵」／ 駅前シャッター脇の側溝付近で紛失（未回収）\n・「青い傘」／ 4番ロッカー前\n・「赤いポスト前の伝言メモ」→ 鉄製保管庫に保管\n欄外の走り書き：『錠の番号は最終発車時刻（4桁）。もう二度と忘れぬように』'
             });
             return { kind: 'clue' };
           }
