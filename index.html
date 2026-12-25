@@ -1176,6 +1176,98 @@
       });
     },
 
+    _lastBlip: 0,
+    textBlip(speaker, ch) {
+      if (!this.enabled) return;
+      // Skip whitespace & punctuation so rhythm feels natural like classic DQ / Undertale
+      if (!ch || /[\s。、…！？」『』「（）()—―・,.:;\-─\n\r]/.test(ch)) return;
+      const now = performance.now();
+      const minGap = speaker === 'noa' || speaker === 'log' ? 52 : speaker === 'spirit' ? 78 : 58;
+      if (now - this._lastBlip < minGap) return;
+      this._lastBlip = now;
+
+      if (!this.ctx || this.ctx.state !== 'running' || this.mode === 'wav') return;
+      try {
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        const jitter = (Math.random() - 0.5);
+
+        if (speaker === 'noa') {
+          // Cold digital AI chirp
+          const steps = [880, 960, 1040, 1120];
+          const base = steps[Math.floor(Math.random() * steps.length)];
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(base, t);
+          osc.frequency.setValueAtTime(base * 0.92, t + 0.022);
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass'; lp.frequency.value = 1800;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.075, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.042);
+          osc.connect(lp); lp.connect(g); g.connect(this.master);
+          osc.start(t); osc.stop(t + 0.046);
+        } else if (speaker === 'mio') {
+          // Soft warm young-woman voice blip
+          const f = 560 + jitter * 70;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.06, t + 0.032);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.11, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.048);
+          osc.connect(g); g.connect(this.master);
+          osc.start(t); osc.stop(t + 0.052);
+        } else if (speaker === 'spirit') {
+          // Hollow eerie whisper-tone (Ritsu)
+          const f = 275 + jitter * 40;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.86, t + 0.068);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.1, t + 0.014);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+          osc.connect(g); g.connect(this.master);
+          osc.start(t); osc.stop(t + 0.08);
+        } else if (speaker === 'log') {
+          // Crisp teletype terminal tick
+          const f = 1320 + jitter * 140;
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(f, t);
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass'; hp.frequency.value = 900;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.048, t + 0.002);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.022);
+          osc.connect(hp); hp.connect(g); g.connect(this.master);
+          osc.start(t); osc.stop(t + 0.025);
+        } else if (speaker === 'clue') {
+          // Bright discovery blip
+          const f = 680 + jitter * 45;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.095, t + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+          osc.connect(g); g.connect(this.master);
+          osc.start(t); osc.stop(t + 0.044);
+        } else {
+          // Classic Dragon Quest style soft wooden narration blip
+          const f = 365 + jitter * 28;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.94, t + 0.03);
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass'; lp.frequency.value = 950;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.11, t + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
+          osc.connect(lp); lp.connect(g); g.connect(this.master);
+          osc.start(t); osc.stop(t + 0.042);
+        }
+      } catch (_) {}
+    },
+
     testBoth() {
       this.unlock();
       this.setEnabled(true);
@@ -1601,7 +1693,7 @@
       if (twTyping) finishTw();
     });
 
-    const typeText = (text, onDone) => {
+    const typeText = (text, onDone, speaker = 'narration') => {
       stopTw();
       twFullText = text || '';
       twOnDone = onDone || null;
@@ -1617,6 +1709,7 @@
         }
         const ch = twFullText[i++];
         msgText.textContent += ch;
+        AudioFX.textBlip(speaker, ch);
         const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 120
           : (ch === '、' || ch === '…' || ch === '―') ? 75
           : 28;
@@ -1637,7 +1730,7 @@
           const btn = actionSlot.querySelector('button');
           if (btn) btn.addEventListener('click', (ev) => { ev.stopPropagation(); onAction(); });
         }
-      });
+      }, type || 'narration');
     };
 
     const refreshPouch = () => renderCommonInventory(pouch, useSlot, showMessage);
@@ -1894,6 +1987,7 @@
         if (i >= full.length) { finish(); return; }
         const ch = full[i++];
         pEl.textContent += ch;
+        AudioFX.textBlip(item.type || 'narration', ch);
         const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 120
           : (ch === '、' || ch === '…' || ch === '―') ? 75
           : 28;
@@ -2032,6 +2126,7 @@
         if (!typing) return;
         if (i >= full.length) { finish(); return; }
         const ch = full[i++]; pEl.textContent += ch;
+        AudioFX.textBlip(item.type || 'narration', ch);
         const d = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 115 : (ch === '、' || ch === '…' || ch === '―') ? 70 : 28;
         twTimer = setTimeout(tick, d);
       };
