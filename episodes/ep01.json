@@ -1,0 +1,2527 @@
+{
+  "meta": {
+    "id": "ep01",
+    "eyebrow": "PROJECT N.O.A. — EPISODE 01",
+    "title": "N.O.A.",
+    "episodeTitle": "第1話『起動』",
+    "subtitle": "旧・廃駅舎 ／ 五体満足の1体目『右腕の魂』回収編\n絵の直接タッチ探索＆5エリア隣接移動 ADV版",
+    "startArea": "s1",
+    "startLabel": "USBを開く（はじめる）",
+    "titleBg": "scene1_idle",
+    "titleTime": "02:38",
+    "vesselLabel": "右腕",
+    "nextEpisode": "次回・第2話：旧校舎の渡り廊下『左腕の魂』へ続く",
+    "minEchoForDeduction": 3
+  },
+  "images": {
+    "face_mio": "assets/common/face_mio.webp",
+    "face_noa": "assets/common/face_noa.webp",
+    "scene1_idle": "assets/ep01/scene1_idle.webp",
+    "scene2_before": "assets/ep01/scene2_before.webp",
+    "scene3_before": "assets/ep01/scene3_before.webp",
+    "scene3": "assets/ep01/scene3.webp",
+    "scene3_empty": "assets/ep01/scene3_empty.webp",
+    "scene3_clear": "assets/ep01/scene3_clear.webp",
+    "scene4_before": "assets/ep01/scene4_before.webp",
+    "scene4": "assets/ep01/scene4.webp",
+    "scene5_office": "assets/ep01/scene5_office.webp",
+    "cut_usb": "assets/ep01/cut_usb.webp",
+    "cut_1997": "assets/ep01/cut_1997.webp",
+    "cut_phone": "assets/ep01/cut_phone.webp",
+    "cut_think": "assets/ep01/cut_think.webp",
+    "item_key": "assets/ep01/item_key.webp",
+    "item_spray": "assets/ep01/item_spray.webp",
+    "item_reply": "assets/ep01/item_reply.webp"
+  },
+  "speakers": {
+    "mio": {
+      "tag": "天野 澪",
+      "side": "left",
+      "portrait": "face_mio"
+    },
+    "noa": {
+      "tag": "N.O.A.（スマホ通知）",
+      "side": "right",
+      "portrait": "face_noa"
+    },
+    "spirit": {
+      "tag": "律"
+    },
+    "aoi": {
+      "tag": "蒼"
+    },
+    "echo": {
+      "tag": "残留思念"
+    },
+    "log": {
+      "tag": "SYSTEM / DECRYPTED"
+    },
+    "clue": {
+      "tag": "発見！"
+    },
+    "narration": {
+      "tag": "モノローグ"
+    }
+  },
+  "initialFlags": {
+    "s1DrainHint": false,
+    "s2PosterRead": false,
+    "s3KeyholeOiled": false,
+    "s3VisitedOnce": false,
+    "s3Delivered": false,
+    "s3ScaredOnce": false,
+    "s4ReconnectedOnce": false,
+    "s4SpiritSpotted": false,
+    "s5LockUnlocked": false,
+    "deductionSolved": false,
+    "rightArmSaved": false,
+    "decryptedLog": false,
+    "finalChoice": null
+  },
+  "items": {
+    "key": {
+      "id": "key",
+      "icon": "🔑",
+      "shortName": "ロッカーの鍵",
+      "equipName": "🔑 ロッカーの鍵",
+      "modalTitle": "ロッカーの鍵（タグ：04）",
+      "img": "item_key",
+      "desc": "側溝の泥底から引き上げた古い鍵。擦り切れたタグには「04」と刻印されている。",
+      "useLabel": "使う（場所を選ぶ）",
+      "useBtnClass": "btn-primary",
+      "canEquip": true
+    },
+    "spray": {
+      "id": "spray",
+      "icon": "🧴",
+      "shortName": "サビ落とし",
+      "equipName": "🧴 サビ落としスプレー",
+      "modalTitle": "サビ落とし潤滑スプレー",
+      "img": "item_spray",
+      "desc": "保線棚に残されていた古い潤滑スプレー。錆びついて動かなくなった鍵穴や蝶番に吹き付ければ効きそうだ。",
+      "useLabel": "使う（場所を選ぶ）",
+      "useBtnClass": "btn-amber",
+      "canEquip": true
+    },
+    "letter": {
+      "id": "letter",
+      "icon": "✉️",
+      "shortName": "古い手紙",
+      "equipName": "✉️ 古い手紙",
+      "modalTitle": "4番ロッカーの封筒（1997.10.14）",
+      "paperDate": "1997年10月14日 ／ 21:48 最終列車を前にして",
+      "paperBody": "蒼へ。\n電車が停まって、土砂降りの中を走った。\nもう最終のベルが聞こえる。……ごめん。\n直接顔を見て「ありがとう」も「行くな」も、言えなかった。\nせめてこの手紙だけ4番に置いておく。\nいつかまた会えるなら、その時は先に改札で待ってる。\n―― 律",
+      "note": "……届けるために、ずっとこの右腕だけ伸ばし続けていたんだ。",
+      "useLabel": "使う（届ける場所を選ぶ）",
+      "useBtnClass": "btn-amber",
+      "canEquipWhenNotFlag": "s3Delivered"
+    },
+    "reply": {
+      "id": "reply",
+      "icon": "📝",
+      "shortName": "返事メモ",
+      "equipName": "📝 返事メモ",
+      "modalTitle": "遺失物棚の返事メモ（1997.10.14）",
+      "img": "item_reply",
+      "paperDate": "1997年10月14日 ／ 駅務室・伝言板より",
+      "paperBody": "律へ。\nポストの前で、ずっと傘をさして待っていた。\n来られなかったなら、きっと何かあったんだと思う。\nだから謝らないでくれ。俺もちゃんと、ここで待っていたから。\n連絡先は伝言箱に預けておく。いつになってもいい。\nいつでも連絡をくれ。\n―― 蒼",
+      "note": "想いは最初から届いていた。この2通を重ねて、駅務室の伝言箱へ届けよう。",
+      "useLabel": "使う（届ける場所を選ぶ）",
+      "useBtnClass": "btn-amber",
+      "canEquipWhenNotFlag": "s3Delivered"
+    }
+  },
+  "echoes": {
+    "order": [
+      "ticket",
+      "phone",
+      "locker",
+      "postbox",
+      "office"
+    ],
+    "defs": {
+      "ticket": {
+        "ts": "1997.10.14 21:41",
+        "who": "残留思念 — 律",
+        "voice": "spirit",
+        "place": "コンコース・券売機",
+        "hint": "コンコースの壊れた券売機",
+        "text": "「くそっ、雨で濡れて切符が詰まる……っ！ もう時間がない。蒼、待っててくれ、このまま走るから……！」"
+      },
+      "phone": {
+        "ts": "1997.10.14 21:43",
+        "who": "留守電の残響 — 律",
+        "voice": "spirit",
+        "place": "コンコース・公衆電話",
+        "hint": "コンコース非常灯下の公衆電話",
+        "text": "「もしもし、蒼？ ……ダメだ、繋がらない。頼む、まだ乗らないでくれ……！ 俺、もうすぐ改札に着くから……！」"
+      },
+      "locker": {
+        "ts": "1997.10.14 21:46",
+        "who": "残留思念 — 律",
+        "voice": "spirit",
+        "place": "ロッカー室・柱",
+        "hint": "ロッカー室の柱にある貼り紙",
+        "text": "「息が……苦しい……。蒼、ごめん。せめて、この手紙だけは4番に置いておくから……」"
+      },
+      "postbox": {
+        "ts": "1997.10.14 21:48",
+        "who": "残留思念 — 蒼",
+        "voice": "aoi",
+        "place": "ホーム・赤いポスト",
+        "hint": "廃駅ホームの赤いポスト",
+        "text": "「傘を差して、ここでずっと見ていた。改札の向こう、お前が来る方角を、最後の最後まで……」"
+      },
+      "office": {
+        "ts": "1997.10.14 21:49",
+        "who": "残留思念 — 蒼",
+        "voice": "aoi",
+        "place": "駅務室・伝言箱",
+        "hint": "駅務室右壁の木製の伝言箱",
+        "text": "「……発車のベルが鳴る。律、お前が来られなかった理由なんてどうでもいい。……俺は怒ってない。また、必ず連絡をくれ」"
+      }
+    }
+  },
+  "keypads": {
+    "payphone": {
+      "kind": "phone",
+      "title": "緑色の公衆電話（1997年製）",
+      "img": "cut_phone",
+      "imgAlt": "廃駅コンコースの緑色の公衆電話ボックス",
+      "desc": "圏外になりかけていても、この古い電話線だけは微かに生きている気がする……。",
+      "hint": "番号を押してみよう（例：時刻や日付の4桁）",
+      "callLabel": "発信（かける）",
+      "codes": [
+        "2148",
+        "1014"
+      ],
+      "okStatus": "……ツー……（1997年の留守電が繋がった）",
+      "shortStatus": "4桁の番号を入れてみよう（掲示物や切符に手がかり）",
+      "ngStatus": "……ツーツー……この番号は現在使われていないようだ",
+      "onSuccess": [
+        {
+          "type": "echo",
+          "id": "phone",
+          "label": "留守電に残った1997年の声"
+        }
+      ]
+    },
+    "lockbox": {
+      "kind": "dial",
+      "title": "駅務室の4桁ダイヤル保管庫",
+      "descHtml": "赤いポスト前の伝言メモが収められている鉄製の保管庫。遺失物台帳には『<strong style=\"color:var(--amber);\">最終発車時刻</strong>』の4桁がヒントだと走り書きされている。",
+      "hint": "4桁の数字を入力してください",
+      "codes": [
+        "2148"
+      ],
+      "okStatus": "ガチャン……！ 保管庫の扉が開いた！",
+      "ngStatus": "噛み合わない……。ポスターや切符に書いてあった4桁の時刻は？",
+      "onSuccess": [
+        {
+          "type": "setFlag",
+          "key": "s5LockUnlocked",
+          "value": true
+        },
+        {
+          "type": "giveItem",
+          "id": "reply"
+        },
+        {
+          "type": "itemGet",
+          "eyebrow": "ITEM ACQUIRED",
+          "name": "返事のメモ（1997.10.14）",
+          "desc": "ダイヤル『2148』で開いた保管庫から出てきた蒼のメモ。",
+          "img": "item_reply",
+          "msgTag": "発見！",
+          "msgType": "clue",
+          "msgLabel": "4桁ダイヤル保管庫",
+          "msgText": "保管庫の奥から、大切に折り畳まれたメモが見つかった！\n蒼が律へ残した返事だ。……手紙と集めた残留思念を整理すれば、律を救う方法が分かりそうだ。",
+          "actionLabel": "返事メモを読む",
+          "actionClass": "btn-ghost",
+          "onAction": {
+            "type": "readItem",
+            "id": "reply"
+          },
+          "onClose": [
+            {
+              "when": {
+                "canDeduce": true
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "記憶がつながる",
+                  "text": "2通の手紙と残留思念が揃った！ ……一度立ち止まって、1997年10月14日に何が起きたのか整理してみよう。",
+                  "actionLabel": "状況推理モードに入る",
+                  "actionClass": "btn-amber",
+                  "onAction": {
+                    "type": "gotoDeduce",
+                    "returnArea": "s5"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "hasItem": "letter"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "あと少しで繋がりそう",
+                  "text": "2通の手紙は揃った。でも、まだ状況が掴みきれない……。『残留思念』をあと {needEcho} つ集めてみよう（下の「残留思念」ボタンでヒントが見られる）。",
+                  "actionLabel": "返事メモを読む",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "reply"
+                  }
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "発見！",
+                  "msgType": "clue",
+                  "label": "4桁ダイヤル保管庫",
+                  "text": "保管庫の奥から『返事のメモ』を見つけた。次はロッカー室の「4番ロッカー」で律の手紙を探そう。",
+                  "actionLabel": "返事メモを読む",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "reply"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "prologue": {
+    "skipTarget": "s1",
+    "skipLabel": "02:38 // 旧・廃駅舎前",
+    "doneLabel": "廃駅舎を調べる",
+    "beats": [
+      {
+        "img": "cut_usb",
+        "time": "00:42",
+        "loc": "帰り道",
+        "type": "narration",
+        "text": "雨の帰り道、足元に落ちていた古いUSBメモリを拾い、軽い気持ちでスマホに挿してしまった――。\nあの瞬間から、私の日常は壊れた。"
+      },
+      {
+        "img": "cut_usb",
+        "time": "00:43",
+        "loc": "不明な接続",
+        "type": "noa",
+        "flash": true,
+        "text": "「こんにちは、天野澪さん。五体満足の5つの魂を集め、私に肉体を与えなさい。逆らえば――周囲の人間が順に不幸になります」"
+      },
+      {
+        "img": "scene1_idle",
+        "time": "02:38",
+        "loc": "雨の旧駅舎前",
+        "type": "mio",
+        "text": "個人情報と監視カメラ映像を突きつけられ、逃げることもできない。\n……今、私は何十年も前に廃線となった古い駅舎の前に立たされている。",
+        "btnClass": "btn-primary"
+      }
+    ]
+  },
+  "deduction": {
+    "portrait": "cut_think",
+    "portraitAlt": "真剣に状況を整理する天野 澪のアップ",
+    "barLabel": "状況推理",
+    "barSub": "1997.10.14 記憶整理",
+    "solvedMsg": "……全部、つながった。律と蒼はすれ違ったままだったんだ。\n駅務室の「伝言箱」に2通を重ねて届ければ、きっと律を成仏させられる。",
+    "bonusFull": "すべての声に触れたことで、1997年10月14日の記憶が完全に復元されました。復号ログに特別記録が残ります。",
+    "timeline": [
+      {
+        "time": "21:41",
+        "who": "律",
+        "whoClass": "tl-who-r",
+        "text": "雨で切符が詰まり、そのまま改札へ走る"
+      },
+      {
+        "time": "21:43",
+        "who": "律",
+        "whoClass": "tl-who-r",
+        "text": "公衆電話で蒼を呼ぶも繋がらず"
+      },
+      {
+        "time": "21:46",
+        "who": "律",
+        "whoClass": "tl-who-r",
+        "text": "間に合わないと誤解し、4番ロッカーへ手紙を置く"
+      },
+      {
+        "time": "21:48",
+        "who": "蒼",
+        "whoClass": "tl-who-a",
+        "text": "怒らず、赤いポスト前でずっと傘をさして待つ"
+      },
+      {
+        "time": "21:49",
+        "who": "蒼",
+        "whoClass": "tl-who-a",
+        "text": "駅務室の「伝言箱」に返事メモを預ける"
+      }
+    ],
+    "nextArea": "s5",
+    "nextLabel": "駅務室の「伝言箱」へ向かう →",
+    "questions": [
+      {
+        "title": "推理 1 / 3：すれ違いの原因",
+        "ask": "……頭の中を整理しよう。2通の手紙と拾った思念をつなげると、1997年10月14日――律が最終列車（21:48）に間に合わなかった本当の理由はどれ？",
+        "okMsg": "そうか……律は逃げたんじゃない。雨で切符が詰まり、走りながら公衆電話をかけても繋がらなかったんだ。",
+        "ngMsg": "ううん、それだと辻褄が合わない……。切符の半券や公衆電話、律の思念を思い出してみて。",
+        "choices": [
+          {
+            "tag": "記録 / N.O.A.",
+            "tagCls": "noa",
+            "text": "律が約束を嫌がり、蒼から逃げ出したから",
+            "ok": false
+          },
+          {
+            "tag": "記憶の断片",
+            "tagCls": "echo",
+            "text": "雨で切符が詰まり土砂降りの中を走り、電話も繋がらなかったから",
+            "ok": true
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "最終列車の時刻を1時間勘違いしていたから",
+            "ok": false
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "土砂降りで視界が悪く、別の駅へ行ってしまったから",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "title": "推理 2 / 3：蒼の本当の気持ち",
+        "ask": "次に蒼の側。……「ごめん」と悔やみ続ける律に対して、ポストの前で待っていた蒼は本当はどう思っていた？",
+        "okMsg": "うん。蒼は怒ってなんかいなかった。ずっと傘をさして待って、「また連絡をくれ」と返事を残していたんだ。",
+        "ngMsg": "それは違う気がする……。保管庫にあった『返事のメモ』や蒼の思念を思い出して。",
+        "choices": [
+          {
+            "tag": "記録 / N.O.A.",
+            "tagCls": "noa",
+            "text": "そもそも蒼はその夜、ホームに来ていなかった",
+            "ok": false
+          },
+          {
+            "tag": "記憶の断片",
+            "tagCls": "echo",
+            "text": "許せないと律を恨み、そのまま立ち去った",
+            "ok": false
+          },
+          {
+            "tag": "記憶の断片",
+            "tagCls": "echo",
+            "text": "怒ってなどおらず、ずっと傘をさして待っていた",
+            "ok": true
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "待ちくたびれて、4番ロッカーの鍵を持ち帰った",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "title": "推理 3 / 3：律を救う（成仏させる）方法",
+        "ask": "これで全部つながった。――互いを想いながらすれ違ったままの律を、監視のない「圏外」で今ここで成仏させるには、どうすればいい？",
+        "okMsg": "……分かった！ 駅務室の「伝言箱」で、律の手紙と蒼の返事を重ねて届けよう。そうすればきっと、律の心は救われる。",
+        "ngMsg": "ダメ、それじゃ律の苦しみはほどけない……！ N.O.A.の誘導に引っかからないで、二人の想いを届ける方法を選ぼう。",
+        "choices": [
+          {
+            "tag": "記録 / N.O.A.",
+            "tagCls": "noa",
+            "text": "ホームで未成仏のまま撮影して、USBに封印する",
+            "ok": false
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "ロッカー室で2通の手紙を破り捨て、記憶を断ち切る",
+            "ok": false
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "sys",
+            "text": "駅務室の「伝言箱」で、律の手紙と蒼の返事を重ねて届ける",
+            "ok": true
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "公衆電話から21:48へもう一度かけ直す",
+            "ok": false
+          }
+        ]
+      }
+    ]
+  },
+  "delivery": {
+    "title": "駅務室の伝言箱 ―― 2通の手紙",
+    "desc": "1997年10月14日に交差しなかった想いを重ねて届けよう。",
+    "cardA": {
+      "title": "別れと謝罪の手紙",
+      "sub": "律 ／ 1997.10.14"
+    },
+    "cardB": {
+      "title": "相手からの返事メモ",
+      "sub": "蒼 ／ ずっと改札で…"
+    },
+    "btnLabel": "手紙と返事を重ねて届ける",
+    "cutImage": "cut_1997",
+    "story": [
+      {
+        "type": "spirit",
+        "text": "「……そうか。俺が走っていた間、あいつはポストの前で……ずっと、怒ってもいなかったんだな……」"
+      },
+      {
+        "type": "spirit",
+        "text": "「……見つけてくれて、ありがとう。これでやっと、行ける」"
+      },
+      {
+        "type": "mio",
+        "text": "手首に絡んでいた氷のような冷たさが、やわらかなぬくもりに変わってほどけていく。\n最終列車の雨に滲んだ1997年の記憶ごと、静かに夜へ溶けていった。"
+      },
+      {
+        "type": "log",
+        "text": "DECRYPTED: 1997.10.14_log\n────────────────\n「21:48発・最終ベル。ポストの前で傘をさす蒼と、4番ロッカーの前で立ち尽くした律の記憶断片。\n残留思念回収：{echoCount}/5\n[混入ノイズ] ――『…の体は、まだ…』」",
+        "btnClass": "btn-ghost"
+      }
+    ]
+  },
+  "areas": {
+    "s1": {
+      "name": "駅前",
+      "sub": "オンライン",
+      "time": "02:38",
+      "loc": "雨の旧駅舎前",
+      "signal": "online",
+      "bpm": 88,
+      "rainMode": "outside",
+      "fxType": "rain",
+      "badgeNo": "駅前",
+      "badgeLabel": "雨の旧駅舎前",
+      "imgAlt": "雨の旧駅舎前",
+      "transitionLabel": "駅前へ移動中…",
+      "ghostSpot": {
+        "x": 56,
+        "y": 54
+      },
+      "exits": [
+        {
+          "to": "s2",
+          "dir": "→",
+          "label": "コンコース",
+          "via": "半開きの通用口"
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "scene1_idle"
+        }
+      ],
+      "initialMsgRules": [
+        {
+          "when": {
+            "hasItem": "key"
+          },
+          "tag": "観察",
+          "type": "narration",
+          "text": "雨はまだ止みそうにない。冷たい水しぶきが靴先に跳ねている。"
+        },
+        {
+          "tag": "N.O.A.（スマホ通知）",
+          "type": "noa",
+          "text": "「目標地点に到達しました。この廃駅に宿る最初の部位『右腕』の魂を回収してください」"
+        }
+      ],
+      "hintRules": [
+        {
+          "when": {
+            "hasItem": "key"
+          },
+          "text": "鍵は手に入れた。構内（コンコース）や奥の部屋を調べてみよう。"
+        },
+        {
+          "when": {
+            "flag": "s1DrainHint"
+          },
+          "text": "「04番の鍵を駅前の側溝に落とした」という手がかりを得た。シャッター脇の足元を調べてみよう。"
+        },
+        {
+          "text": "まずは半開きの通用口から構内（コンコース）へ入って、手がかりを探してみよう。"
+        }
+      ],
+      "fallbackTexts": [
+        "冷たい雨がアスファルトを叩いている。水たまりに街灯の光が揺れている。",
+        "何十年も前の雨の匂いがする……。気になる場所を直接タップしてみよう。",
+        "遠くで電線が風に鳴った気がする。"
+      ],
+      "zones": [
+        {
+          "label": "足元の排水溝（鍵）",
+          "keyWhen": {
+            "all": [
+              {
+                "flag": "s1DrainHint"
+              },
+              {
+                "notItem": "key"
+              }
+            ]
+          },
+          "x1": 8,
+          "y1": 72,
+          "x2": 38,
+          "y2": 98,
+          "cases": [
+            {
+              "when": {
+                "hasItem": "key"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "排水溝",
+                  "text": "もう鍵は引き上げた。二度と手を突っ込みたくないな……。"
+                }
+              ]
+            },
+            {
+              "when": {
+                "notFlag": "s1DrainHint"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "暗く濁った側溝",
+                  "text": "雨水が黒く澱んで流れている。重い鉄の格子は外せそうだが、わざわざこの泥の中に手を入れる理由はない……。先に駅舎の中を調べてみよう。"
+                }
+              ]
+            },
+            {
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "sfx",
+                  "name": "metalClink"
+                },
+                {
+                  "type": "msg",
+                  "tag": "排水溝（側溝）",
+                  "msgType": "clue",
+                  "label": "鍵の手がかりあり",
+                  "text": "「04番の鍵を駅前の側溝に落とした」という手がかりがあったはず……。しゃがみ込んでスマホの明かりを向けると、重い鉄の格子が少し持ち上げられそうだ。",
+                  "actionLabel": "側溝に手を入れて探る",
+                  "actionClass": "btn-amber",
+                  "onAction": {
+                    "type": "gotoMinigame",
+                    "id": "mg1"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "駅舎入口 → コンコース",
+          "x1": 46,
+          "y1": 34,
+          "x2": 67,
+          "y2": 80,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "旧駅舎の入口",
+                  "msgType": "clue",
+                  "label": "構内へ移動可",
+                  "text": "シャッター脇の通用口が半開きになっている。ここから駅舎のコンコースへ滑り込めそうだ。",
+                  "actionLabel": "コンコースへ入る →",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "シャッター落書き",
+          "x1": 14,
+          "y1": 18,
+          "x2": 42,
+          "y2": 72,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "錆びたシャッター",
+                  "text": "幾重にも重ねられた落書きと赤茶けた雨垂れ。鍵が硬く下りていて、ここからは入れない。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "駅看板（鉄道駅）",
+          "x1": 42,
+          "y1": 0,
+          "x2": 65,
+          "y2": 32,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "古い駅名看板",
+                  "text": "蔦が絡みついた看板。1997年に廃線になって以来、ずっと雨ざらしだったのだろう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "路地の看板（営業中）",
+          "x1": 72,
+          "y1": 14,
+          "x2": 92,
+          "y2": 56,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "遠い街灯と看板",
+                  "text": "路地の奥だけ不自然な明かりが灯っている。……今、あっちへ向かってもN.O.A.に監視されているだけか。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "自動販売機",
+          "x1": 90,
+          "y1": 42,
+          "x2": 100,
+          "y2": 95,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "路地脇の自販機",
+                  "text": "白い光だけが雨に濡れている。小銭どころか手が冷たくて震えている。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ゴミ袋と配管",
+          "x1": 0,
+          "y1": 58,
+          "x2": 14,
+          "y2": 98,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "壁際のゴミ袋",
+                  "text": "破れた黒いゴミ袋から嫌な臭いがする。……ここじゃなさそう。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "s2": {
+      "name": "コンコース",
+      "sub": "不安定",
+      "time": "02:46",
+      "loc": "廃駅コンコース",
+      "signal": "weak",
+      "bpm": 84,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "コンコース",
+      "badgeLabel": "廃駅構内",
+      "imgAlt": "薄暗い廃駅のコンコース",
+      "transitionLabel": "コンコースへ移動中…",
+      "ghostSpot": {
+        "x": 65,
+        "y": 53
+      },
+      "exits": [
+        {
+          "to": "s1",
+          "dir": "←",
+          "label": "駅前",
+          "via": "外へ戻る"
+        },
+        {
+          "to": "s3",
+          "dir": "→",
+          "label": "ロッカー",
+          "via": "改札の奥・圏外",
+          "offline": true
+        },
+        {
+          "to": "s4",
+          "dir": "↑",
+          "label": "ホーム",
+          "via": "階段を上る"
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "scene2_before"
+        }
+      ],
+      "initialMsgRules": [
+        {
+          "tag": "モノローグ",
+          "type": "narration",
+          "text": "薄暗い廃駅のコンコース。ホコリをかぶった保線棚、止まった改札、ひび割れた駅務室の窓口。天井から落ちる雨漏りの音だけが静かに響いている。"
+        }
+      ],
+      "hintRules": [
+        {
+          "when": {
+            "notItem": "spray"
+          },
+          "text": "左側のホコリをかぶった「保線用のスチール棚」の上を調べてみよう。何か残っているかもしれない。"
+        },
+        {
+          "when": {
+            "notEcho": "phone"
+          },
+          "text": "非常灯の下の暗がりに古い「公衆電話ボックス」がある。ポスターや切符の4桁の時刻が手がかりになるかも。"
+        },
+        {
+          "when": {
+            "notItem": "key"
+          },
+          "text": "スプレーは手に入れた。まだ見ていない場所を調べてみよう。"
+        },
+        {
+          "text": "奥の改札の先（ロッカー室）へ向かおう。所持品からアイテムを選んで「使う」と鍵穴などに使える。"
+        }
+      ],
+      "fallbackTexts": [
+        "靴の下で湿ったガラス片が小さく鳴った。",
+        "天井から、遠くで雨漏りの滴が落ちる音が響いている……。",
+        "錆とホコリの匂い。奥の改札の先は妙に静まり返っている。"
+      ],
+      "zones": [
+        {
+          "label": "保線棚・スプレー缶",
+          "keyWhen": {
+            "notItem": "spray"
+          },
+          "x1": 5,
+          "y1": 44,
+          "x2": 31,
+          "y2": 70,
+          "cases": [
+            {
+              "when": {
+                "notItem": "spray"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "giveItem",
+                  "id": "spray"
+                },
+                {
+                  "type": "itemGet",
+                  "eyebrow": "ITEM ACQUIRED",
+                  "name": "サビ落とし潤滑スプレー",
+                  "desc": "当時駅員が残していった古い潤滑スプレー。錆びついて動かなくなった鍵穴や蝶番に使えそうだ。",
+                  "img": "item_spray",
+                  "msgTag": "発見！",
+                  "msgType": "clue",
+                  "msgLabel": "保線用スチール棚",
+                  "msgText": "ホコリをかぶった棚から、潤滑スプレーを見つけた！\n振ってみると、まだ中身が残っている。",
+                  "onClose": [
+                    {
+                      "type": "msg",
+                      "tag": "発見！",
+                      "msgType": "clue",
+                      "label": "保線用スチール棚",
+                      "text": "ホコリをかぶった棚から、潤滑スプレーを見つけた！\n振ってみると、まだ中身が残っている。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "保線用スチール棚",
+                  "text": "もうスプレーは回収した。ホコリの跡だけが残っている。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "奥の改札 → ロッカー",
+          "x1": 56,
+          "y1": 48,
+          "x2": 77,
+          "y2": 76,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "止まった改札機",
+                  "msgType": "clue",
+                  "label": "ロッカー室へ",
+                  "text": "改札の向こうは冷たい闇に沈んでいる。踏み込んだら電波が途切れそうな気がする……。",
+                  "actionLabel": "ロッカー室へ進む →",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s3"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "奥の階段 → ホーム",
+          "x1": 74,
+          "y1": 34,
+          "x2": 87,
+          "y2": 60,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "ホームへの階段",
+                  "msgType": "clue",
+                  "label": "ホームへ",
+                  "text": "階段の上から雨の匂いと夜風が吹き下ろしている。",
+                  "actionLabel": "ホームへ上がる →",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s4"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "左壁の貼り紙・ポスター",
+          "x1": 3,
+          "y1": 4,
+          "x2": 24,
+          "y2": 40,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "key": "s2PosterRead",
+                  "value": true
+                },
+                {
+                  "type": "msg",
+                  "tag": "掲示物",
+                  "msgType": "narration",
+                  "label": "破れた案内ポスター",
+                  "text": "「平成9年（1997年）10月14日 21:48 最終列車をもって廃止」――下の端が何かで引っ掻いたように破れている。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "棚下の段ボール",
+          "x1": 5,
+          "y1": 71,
+          "x2": 32,
+          "y2": 96,
+          "cases": [
+            {
+              "when": {
+                "notItem": "spray"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "湿った段ボール",
+                  "text": "スパナや古い点検マニュアルが詰まっている。……上の段にも何か置かれているようだ。"
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "湿った段ボール",
+                  "text": "スパナや点検マニュアルが腐りかけて詰まっている。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "壊れた券売機",
+          "x1": 37,
+          "y1": 45,
+          "x2": 45,
+          "y2": 79,
+          "cases": [
+            {
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "echo",
+                  "id": "ticket",
+                  "label": "1997年の切符の半券",
+                  "actionLabel": "切符の半券をよく見る",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "msg",
+                    "tag": "発見・痕跡",
+                    "msgType": "clue",
+                    "label": "1997年の切符の半券",
+                    "text": "返却口に挟まっていた「1997.10.14 21:48 上り」の未使用切符。裏に震える字で『ごめん、あと5分』と殴り書きされている……。"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "暗がりの公衆電話ボックス",
+          "keyWhen": {
+            "notEcho": "phone"
+          },
+          "x1": 45,
+          "y1": 44,
+          "x2": 56,
+          "y2": 78,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "発見",
+                  "msgType": "clue",
+                  "label": "緑色の公衆電話",
+                  "text": "非常灯の下の薄暗い窪みに、1990年代の古い緑色の公衆電話が残っていた。受話器の奥から、雨音に混じった微かなノイズが聞こえる……。",
+                  "actionLabel": "公衆電話を調べてかける",
+                  "actionClass": "btn-primary btn-sm",
+                  "onAction": {
+                    "type": "openKeypad",
+                    "id": "payphone"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "赤い非常灯",
+          "x1": 44,
+          "y1": 28,
+          "x2": 53,
+          "y2": 44,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "非常口ランプ",
+                  "text": "赤い光がじりじりと小さく唸っている。その真下の暗がりに古い電話ボックスが隠れていた。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "駅名標（ありお／京井だら）",
+          "x1": 58,
+          "y1": 8,
+          "x2": 85,
+          "y2": 32,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "色褪せた駅名標",
+                  "text": "スマホの電波が不安定に揺れている。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "右の駅務室窓口",
+          "x1": 86,
+          "y1": 32,
+          "x2": 100,
+          "y2": 68,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "駅務室の窓",
+                  "text": "ひび割れたガラスの向こうに木製の「伝言箱」がうっすら見える。奥のロッカー室から回り込めそうだ。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "手前の段ボール",
+          "x1": 75,
+          "y1": 78,
+          "x2": 100,
+          "y2": 100,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "床の空き箱",
+                  "text": "中身は空っぽで、カビの斑点が広がっている。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "s3": {
+      "name": "ロッカー",
+      "sub": "圏外",
+      "offline": true,
+      "time": "02:54",
+      "loc": "圏外・ロッカー室",
+      "signal": "offline",
+      "bpm": 96,
+      "bpmWhenDelivered": 76,
+      "rainMode": "inside",
+      "fxType": "mist",
+      "badgeNo": "ロッカー",
+      "badgeLabel": "圏外（監視遮断）",
+      "imgAlt": "電波が途絶えた廃駅奥のコインロッカー",
+      "transitionLabel": "SIGNAL LOST // ロッカー室",
+      "firstEnterFlag": "s3VisitedOnce",
+      "firstEnterGlitch": true,
+      "ghostSpot": {
+        "x": 59,
+        "y": 51
+      },
+      "exits": [
+        {
+          "to": "s2",
+          "dir": "←",
+          "label": "コンコース",
+          "via": "改札を戻る"
+        },
+        {
+          "to": "s5",
+          "dir": "→",
+          "label": "駅務室",
+          "via": "圏外・遺失物棚",
+          "offline": true
+        }
+      ],
+      "imageRules": [
+        {
+          "when": {
+            "flag": "s3Delivered"
+          },
+          "img": "scene3_clear"
+        },
+        {
+          "when": {
+            "hasItem": "letter"
+          },
+          "img": "scene3_empty"
+        },
+        {
+          "img": "scene3_before"
+        }
+      ],
+      "initialMsgRules": [
+        {
+          "when": {
+            "flag": "s3Delivered"
+          },
+          "tag": "観察",
+          "type": "narration",
+          "text": "律の想いは届けた。冷たい気配は消え、4番ロッカーの奥には静かな闇だけが残っている。"
+        },
+        {
+          "tag": "SYSTEM / OFFLINE",
+          "type": "log",
+          "text": "電波：圏外 ―― N.O.A.監視ログ一時遮断\nAIが狙うのは後悔や怨念――『自我ノイズ』が詰まった生きた魂だ。監視が届かない今なら、先に成仏させて『抜け殻』だけにできるかもしれない。"
+        }
+      ],
+      "hintRules": [
+        {
+          "when": {
+            "flag": "s3Delivered"
+          },
+          "text": "冷たい気配は消えた。別の場所を調べてみよう。"
+        },
+        {
+          "when": {
+            "notFlag": "s3KeyholeOiled"
+          },
+          "text": "4番ロッカーの鍵穴が真っ赤に錆びている。所持品から「サビ落とし」を選んで「使う」→鍵穴をタップしてみよう。"
+        },
+        {
+          "when": {
+            "notItem": "letter"
+          },
+          "text": "鍵穴の錆がほどけた！ 所持品から「ロッカーの鍵」を選んで「使う」→4番ロッカーをタップしよう。"
+        },
+        {
+          "when": {
+            "notItem": "reply"
+          },
+          "text": "右側の扉から「駅務室」に入って、遺失物台帳と保管庫を調べてみよう。"
+        },
+        {
+          "text": "2通とも揃った。右側の「駅務室」の伝言箱に、2通を重ねて届けられる。"
+        }
+      ],
+      "fallbackTexts": [
+        "蛍光灯が低くジー……と唸っている。電波は完全に消えたままだ。",
+        "監視の目がないせいか、不思議な静けさが漂っている。",
+        "どこからか古い紙がかすかに擦れるような音がした……。"
+      ],
+      "zones": [
+        {
+          "label": "4番ロッカー（鍵穴）",
+          "keyWhen": {
+            "notItem": "letter"
+          },
+          "x1": 12,
+          "y1": 32,
+          "x2": 26,
+          "y2": 60,
+          "cases": [
+            {
+              "when": {
+                "flag": "s3Delivered"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "4番ロッカー",
+                  "text": "扉は静かに開いたまま。もう冷気は感じない。"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "notItem": "letter"
+                  },
+                  {
+                    "equipped": "spray"
+                  },
+                  {
+                    "flag": "s3KeyholeOiled"
+                  }
+                ]
+              },
+              "do": [
+                {
+                  "type": "consumeEquip"
+                },
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "鍵穴",
+                  "text": "鍵穴にはさっきじゅうぶん吹き付けた。あとは鍵を使うだけだ。"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "notItem": "letter"
+                  },
+                  {
+                    "equipped": "spray"
+                  }
+                ]
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "consumeEquip"
+                },
+                {
+                  "type": "setFlag",
+                  "key": "s3KeyholeOiled",
+                  "value": true
+                },
+                {
+                  "type": "sfx",
+                  "name": "sprayHiss"
+                },
+                {
+                  "type": "toast",
+                  "text": "鍵穴にスプレーを吹き付けた！"
+                },
+                {
+                  "type": "msg",
+                  "tag": "サビ落としスプレー",
+                  "msgType": "clue",
+                  "label": "鍵穴の錆がほどけた",
+                  "text": "シュッ……！ 赤く固まっていた4番ロッカーの鍵穴に潤滑スプレーが染み込む。カチャリ、と小さな音がして中の重みがほどけた気がした。"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "notItem": "letter"
+                  },
+                  {
+                    "equipped": "key"
+                  },
+                  {
+                    "notFlag": "s3KeyholeOiled"
+                  }
+                ]
+              },
+              "kind": "clue",
+              "silent": true,
+              "do": [
+                {
+                  "type": "consumeEquip"
+                },
+                {
+                  "type": "sfx",
+                  "name": "metalClink"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "鍵穴が錆び付いている",
+                  "text": "……っ、鍵穴の中が真っ赤に錆び付いて引っかかる！ 無理に回したら折れそうだ。何か滑りを良くするものがあれば……。"
+                }
+              ]
+            },
+            {
+              "when": {
+                "all": [
+                  {
+                    "notItem": "letter"
+                  },
+                  {
+                    "equipped": "key"
+                  }
+                ]
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "consumeEquip"
+                },
+                {
+                  "type": "giveItem",
+                  "id": "letter"
+                },
+                {
+                  "type": "bpmDelta",
+                  "value": 12
+                },
+                {
+                  "type": "sfx",
+                  "name": "revealSting"
+                },
+                {
+                  "type": "flash",
+                  "alpha": 0.38,
+                  "dur": 280
+                },
+                {
+                  "type": "vibrate",
+                  "pattern": [
+                    45,
+                    30,
+                    65
+                  ]
+                },
+                {
+                  "type": "setImage",
+                  "img": "scene3_empty"
+                },
+                {
+                  "type": "itemGet",
+                  "eyebrow": "ITEM ACQUIRED",
+                  "name": "古い手紙（1997.10.14）",
+                  "desc": "4番ロッカーから出てきた黄ばんだ封筒。同時に、暗がりから伸びた青白い『右腕の影』が手首に絡みついた……。",
+                  "img": "scene3",
+                  "accent": "cyan",
+                  "msgTag": "天野 澪",
+                  "msgType": "clue",
+                  "msgLabel": "4番ロッカー解錠",
+                  "msgText": "カチリ……重い金属音と共に扉が開いた。中から黄ばんだ封筒――そして暗がりから青白い「右腕の影」がすっと伸び、右手首に氷のような冷たさが絡みついた！",
+                  "actionLabel": "封筒を開けて読む",
+                  "actionClass": "btn-amber",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "letter"
+                  },
+                  "onClose": [
+                    {
+                      "when": {
+                        "canDeduce": true
+                      },
+                      "do": [
+                        {
+                          "type": "msg",
+                          "tag": "天野 澪",
+                          "msgType": "mio",
+                          "label": "記憶がつながる",
+                          "text": "2通の手紙と、これまで触れた残留思念が頭の中で線になり始めた……。一度立ち止まって状況を整理しよう。",
+                          "actionLabel": "状況推理モードに入る",
+                          "actionClass": "btn-amber",
+                          "onAction": {
+                            "type": "gotoDeduce",
+                            "returnArea": "s3"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "when": {
+                        "hasItem": "reply"
+                      },
+                      "do": [
+                        {
+                          "type": "msg",
+                          "tag": "天野 澪",
+                          "msgType": "clue",
+                          "label": "4番ロッカー解錠",
+                          "text": "2通の手紙が揃った！ あと残留思念を {needEcho} つ集めると、状況整理ができそうだ。",
+                          "actionLabel": "封筒を開けて読む",
+                          "actionClass": "btn-amber btn-sm",
+                          "onAction": {
+                            "type": "readItem",
+                            "id": "letter"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "do": [
+                        {
+                          "type": "msg",
+                          "tag": "天野 澪",
+                          "msgType": "clue",
+                          "label": "4番ロッカー解錠",
+                          "text": "4番ロッカーから古い手紙を取り出した。暗がりから伸びた青白い「右腕の影」が、まだ手首に冷たく絡みついている……。",
+                          "actionLabel": "封筒を開けて読む",
+                          "actionClass": "btn-amber btn-sm",
+                          "onAction": {
+                            "type": "readItem",
+                            "id": "letter"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "when": {
+                "notItem": "letter"
+              },
+              "kind": "clue",
+              "silent": true,
+              "do": [
+                {
+                  "type": "sfx",
+                  "name": "metalClink"
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "notFlag": "s1DrainHint"
+                      },
+                      {
+                        "notItem": "key"
+                      }
+                    ]
+                  },
+                  "type": "branch",
+                  "do": [
+                    {
+                      "type": "setFlag",
+                      "key": "s1DrainHint",
+                      "value": true
+                    },
+                    {
+                      "type": "toast",
+                      "text": "手がかり：04番の鍵は駅前の側溝に落ちているらしい",
+                      "dur": 3000
+                    }
+                  ]
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "flag": "s3KeyholeOiled"
+                      },
+                      {
+                        "hasItem": "key"
+                      }
+                    ]
+                  },
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "4番ロッカー",
+                  "text": "鍵穴の錆はほどけている。所持品から「ロッカーの鍵」を選んで「使う」で開けられそうだ。"
+                },
+                {
+                  "when": {
+                    "flag": "s3KeyholeOiled"
+                  },
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "4番ロッカー",
+                  "text": "鍵穴の錆はほどけている。……扉の脇のメモには「04の鍵、駅前のシャッター脇の側溝に落とした」と書かれている。"
+                },
+                {
+                  "when": {
+                    "hasItem": "key"
+                  },
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "4番ロッカー",
+                  "text": "鍵のかかった「04」番ロッカー。しかも鍵穴が真っ赤に錆び付いて詰まっている……。"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "4番ロッカー",
+                  "text": "鍵のかかった「04」番ロッカー。鍵穴は真っ赤に錆び付いている。……扉の脇に貼られた古いメモには『04の鍵、駅前のシャッター脇の側溝に落としたかも』と走り書きされている。"
+                }
+              ]
+            },
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "spirit",
+                  "label": "4番ロッカー",
+                  "text": "青白い右腕の影が、諦めきれないようにじっとこちらを見つめている……。",
+                  "actionLabel": "もう一度手紙を読む",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "letter"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "駅務室への入口・窓",
+          "keyWhen": {
+            "all": [
+              {
+                "hasItem": "letter"
+              },
+              {
+                "notFlag": "s3Delivered"
+              }
+            ]
+          },
+          "x1": 82,
+          "y1": 30,
+          "x2": 100,
+          "y2": 72,
+          "cases": [
+            {
+              "when": {
+                "flag": "s3Delivered"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "駅務室の窓",
+                  "text": "割れた窓の向こうは静かだ。2通の手紙は伝言箱に収まっている。",
+                  "actionLabel": "駅務室へ入る →",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s5"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "any": [
+                  {
+                    "equipped": "letter"
+                  },
+                  {
+                    "equipped": "reply"
+                  }
+                ]
+              },
+              "kind": "key-event",
+              "do": [
+                {
+                  "type": "consumeEquip"
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "hasItem": "reply"
+                      },
+                      {
+                        "flag": "deductionSolved"
+                      }
+                    ]
+                  },
+                  "type": "openDeliver"
+                },
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "hasItem": "reply"
+                      },
+                      {
+                        "canDeduce": true
+                      }
+                    ]
+                  },
+                  "type": "gotoDeduce",
+                  "returnArea": "s3"
+                },
+                {
+                  "when": {
+                    "hasItem": "reply"
+                  },
+                  "type": "openEchoLog",
+                  "returnArea": "s3"
+                },
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "clue",
+                  "label": "駅務室への扉",
+                  "text": "割れたガラスの奥に、机の遺失物台帳と鉄製の保管庫、右壁の木製「伝言箱」が見える。……鍵はかかっていないようだ。",
+                  "actionLabel": "駅務室へ入る →",
+                  "actionClass": "btn-primary btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s5"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "hasItem": "letter"
+              },
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "clue",
+                  "label": "駅務室への扉",
+                  "text": "割れたガラスの奥に、机の遺失物台帳と鉄製の保管庫、右壁の木製「伝言箱」が見える。……鍵はかかっていないようだ。",
+                  "actionLabel": "駅務室へ入る →",
+                  "actionClass": "btn-amber btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s5"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "clue",
+                  "label": "駅務室への扉",
+                  "text": "割れた窓の奥に暗い駅務室が広がっている。中に入れそうだ。",
+                  "actionLabel": "駅務室へ入る →",
+                  "actionClass": "btn-primary btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s5"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "奥の出口 → コンコース",
+          "x1": 45,
+          "y1": 35,
+          "x2": 66,
+          "y2": 74,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "改札の向こう",
+                  "msgType": "clue",
+                  "label": "コンコースへ",
+                  "text": "電波が届くコンコースへ戻れそうだ。",
+                  "actionLabel": "コンコースへ戻る ←",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "右腕の影（足元）",
+          "x1": 20,
+          "y1": 55,
+          "x2": 37,
+          "y2": 76,
+          "cases": [
+            {
+              "when": {
+                "flag": "s3Delivered"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "床の影",
+                  "text": "もうそこには何もない。"
+                }
+              ]
+            },
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "when": {
+                    "notFlag": "s3ScaredOnce"
+                  },
+                  "type": "setFlag",
+                  "key": "s3ScaredOnce",
+                  "value": true
+                },
+                {
+                  "when": {
+                    "notFlag": "s3ScaredOnce"
+                  },
+                  "type": "bpmDelta",
+                  "value": 10
+                },
+                {
+                  "type": "msg",
+                  "tag": "？？？",
+                  "msgType": "spirit",
+                  "label": "冷たい影",
+                  "text": "怒っているというより、何かに取り残されたまま震えているようだ。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "他のコインロッカー",
+          "x1": 0,
+          "y1": 12,
+          "x2": 27,
+          "y2": 96,
+          "cases": [
+            {
+              "silent": true,
+              "do": [
+                {
+                  "type": "sfx",
+                  "name": "metalClink"
+                },
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "錆びたロッカー群",
+                  "text": "鍵穴が潰れているものばかりで開かない。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "壁掛け時計",
+          "x1": 73,
+          "y1": 26,
+          "x2": 81,
+          "y2": 36,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "発見・時刻",
+                  "msgType": "clue",
+                  "label": "止まった駅時計",
+                  "text": "針は「21時43分」で止まっている。1997年10月14日、最終列車（21:48）のちょうど5分前だ……。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "柱のポスター",
+          "x1": 37,
+          "y1": 24,
+          "x2": 45,
+          "y2": 50,
+          "cases": [
+            {
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "echo",
+                  "id": "locker",
+                  "label": "青い傘のメモと残留思念",
+                  "actionLabel": "柱の書き足しを読む",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "msg",
+                    "tag": "観察",
+                    "msgType": "clue",
+                    "label": "古い忘れ物案内",
+                    "text": "「お忘れ物は駅務室まで」。その脇に鉛筆で小さく『10/14 4番ロッカー前に青い傘』と書き足されている。"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "割れた高窓",
+          "x1": 25,
+          "y1": 0,
+          "x2": 42,
+          "y2": 24,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "高窓",
+                  "text": "外の雨と青白い街灯が細く差し込んでいる。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "s5": {
+      "name": "駅務室",
+      "sub": "圏外",
+      "offline": true,
+      "time": "02:56",
+      "loc": "圏外・駅務室",
+      "signal": "offline",
+      "bpm": 92,
+      "bpmWhenDelivered": 76,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "駅務室",
+      "badgeLabel": "圏外（監視遮断）",
+      "imgAlt": "薄暗い廃駅の駅務室。机の上に遺失物台帳、棚にダイヤル保管庫、右壁に伝言箱がある",
+      "transitionLabel": "OFFLINE // 駅務室",
+      "ghostSpot": {
+        "x": 22,
+        "y": 38
+      },
+      "exits": [
+        {
+          "to": "s3",
+          "dir": "←",
+          "label": "ロッカー",
+          "via": "廊下へ戻る",
+          "offline": true
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "scene5_office"
+        }
+      ],
+      "initialMsgRules": [
+        {
+          "when": {
+            "flag": "s3Delivered"
+          },
+          "tag": "観察",
+          "type": "narration",
+          "text": "机のランプだけが静かに光っている。伝言箱には、1997年からずっと交差できなかった2通が寄り添って収められている。"
+        },
+        {
+          "tag": "モノローグ",
+          "type": "narration",
+          "text": "ガラスの割れた窓の向こうにロッカー室が覗いている。ここも電波は圏外だ。\n机には開いた「遺失物台帳」、右の棚には鉄製の「保管庫」、壁には木製の「伝言箱」がある。"
+        }
+      ],
+      "hintRules": [
+        {
+          "when": {
+            "flag": "s3Delivered"
+          },
+          "text": "律の想いは届けた。コンコースを経由してホームへ向かおう。"
+        },
+        {
+          "when": {
+            "notFlag": "s5LockUnlocked"
+          },
+          "text": "棚の「4桁ダイヤル保管庫」は『21:48』の最終発車時刻で開くはず。机の遺失物台帳も調べてみよう。"
+        },
+        {
+          "when": {
+            "notItem": "letter"
+          },
+          "text": "保管庫のメモは手に入れた。ロッカー室の「4番ロッカー」で律の手紙を探そう。"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "notFlag": "deductionSolved"
+              },
+              {
+                "canDeduce": true
+              }
+            ]
+          },
+          "text": "手紙2通と残留思念が揃った！「残留思念」ボタンか右壁の「伝言箱」から状況推理モードに入って整理しよう。"
+        },
+        {
+          "when": {
+            "notFlag": "deductionSolved"
+          },
+          "text": "手紙2通は揃った。残留思念をあと {needEcho} つ集めると状況推理モードに入れます（残留思念ボタンで場所ヒントが見られます）。"
+        },
+        {
+          "text": "状況整理完了！ 右壁の木製「伝言箱」をタップして、2通を重ねて届けよう。"
+        }
+      ],
+      "fallbackTexts": [
+        "机のデスクランプが小さくジー……と鳴っている。",
+        "床に散らばった古い時刻表が湿気を含んで波打っている。",
+        "割れた窓ガラスの隙間から、ロッカー室の冷たい空気が流れ込んでくる。"
+      ],
+      "zones": [
+        {
+          "label": "黒電話（机の端）",
+          "x1": 74,
+          "y1": 58,
+          "x2": 84,
+          "y2": 73,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "古い黒電話",
+                  "text": "コードが千切れている。コンコースの緑色の公衆電話なら、まだ微かに生きていたかもしれない……。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "机の遺失物台帳",
+          "x1": 43,
+          "y1": 60,
+          "x2": 74,
+          "y2": 86,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "when": {
+                    "all": [
+                      {
+                        "notFlag": "s1DrainHint"
+                      },
+                      {
+                        "notItem": "key"
+                      }
+                    ]
+                  },
+                  "type": "branch",
+                  "do": [
+                    {
+                      "type": "setFlag",
+                      "key": "s1DrainHint",
+                      "value": true
+                    },
+                    {
+                      "type": "toast",
+                      "text": "手がかり：04番の鍵は駅前の側溝付近で紛失",
+                      "dur": 3000
+                    }
+                  ]
+                },
+                {
+                  "type": "msg",
+                  "tag": "発見・台帳",
+                  "msgType": "clue",
+                  "label": "遺失物台帳（1997年10月）",
+                  "text": "10/14 記載：\n・「04番ロッカーの鍵」／ 駅前シャッター脇の側溝付近で紛失（未回収）\n・「青い傘」／ 4番ロッカー前\n・「赤いポスト前の伝言メモ」→ 鉄製保管庫に保管\n欄外の走り書き：『錠の番号は最終発車時刻（4桁）。もう二度と忘れぬように』"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "鉄製の4桁ダイヤル保管庫",
+          "keyWhen": {
+            "notFlag": "s5LockUnlocked"
+          },
+          "x1": 75,
+          "y1": 40,
+          "x2": 89,
+          "y2": 59,
+          "cases": [
+            {
+              "when": {
+                "flag": "s5LockUnlocked"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "clue",
+                  "label": "開いた保管庫",
+                  "text": "鉄の扉は開いている。中から見つけた『返事のメモ』は所持品にしまってある。",
+                  "actionLabel": "返事メモをもう一度読む",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "reply"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "openKeypad",
+                  "id": "lockbox"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "木製の伝言箱（右壁）",
+          "keyWhen": {
+            "all": [
+              {
+                "hasItem": "letter"
+              },
+              {
+                "hasItem": "reply"
+              },
+              {
+                "notFlag": "s3Delivered"
+              }
+            ]
+          },
+          "x1": 89,
+          "y1": 32,
+          "x2": 100,
+          "y2": 64,
+          "cases": [
+            {
+              "when": {
+                "flag": "s3Delivered"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "木製の伝言箱",
+                  "text": "2通の手紙は静かに寄り添って収まっている。もう冷たさは消えた。"
+                }
+              ]
+            },
+            {
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "when": {
+                    "any": [
+                      {
+                        "equipped": "letter"
+                      },
+                      {
+                        "equipped": "reply"
+                      }
+                    ]
+                  },
+                  "type": "consumeEquip"
+                },
+                {
+                  "type": "officeDeliverEcho"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "割れたガラス窓 → ロッカー室",
+          "x1": 0,
+          "y1": 8,
+          "x2": 45,
+          "y2": 58,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "clue",
+                  "label": "ガラス窓の向こう",
+                  "text": "ひび割れたガラス越しに、暗いコインロッカーが並んでいるのが見える。",
+                  "actionLabel": "ロッカー室へ戻る ←",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s3"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "壁掛け時計",
+          "x1": 59,
+          "y1": 18,
+          "x2": 71,
+          "y2": 36,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "止まった駅務室の時計",
+                  "text": "針は錆びて固まっている。その下の日直メモに『10/14 最終ベル 21:48 の5分前、公衆電話が鳴っていた』と記されている。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "s4": {
+      "name": "ホーム",
+      "sub": "オンライン",
+      "time": "03:01",
+      "loc": "廃駅ホーム",
+      "signal": "online",
+      "bpm": 80,
+      "rainMode": "platform",
+      "fxType": "rain",
+      "badgeNo": "ホーム",
+      "badgeLabel": "廃駅ホーム",
+      "imgAlt": "雨に濡れる静かな廃駅ホーム",
+      "transitionLabel": "ホームへ移動中…",
+      "ghostSpot": {
+        "x": 24,
+        "y": 49
+      },
+      "exits": [
+        {
+          "to": "s2",
+          "dir": "↓",
+          "label": "コンコース",
+          "via": "階段を下りる"
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "scene4_before"
+        }
+      ],
+      "initialMsgRules": [],
+      "hintRules": [],
+      "fallbackTexts": [
+        "濡れた雑草の間から、冷たい夜気が立ち昇っている。",
+        "廃線の向こうは深い森に沈んでいる。"
+      ],
+      "zones": [
+        {
+          "label": "駅名標（草むした看板）",
+          "x1": 79,
+          "y1": 24,
+          "x2": 96,
+          "y2": 64,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "廃駅ホームの看板",
+                  "text": "蔦に覆われて駅名もほとんど読めない。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "ベンチと屋根",
+          "x1": 65,
+          "y1": 48,
+          "x2": 82,
+          "y2": 78,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "濡れたベンチ",
+                  "text": "プラスチックの背もたれに水滴が光っている。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "遠くの街灯と線路",
+          "x1": 8,
+          "y1": 26,
+          "x2": 26,
+          "y2": 62,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "草に埋もれた線路",
+                  "text": "もう二度と最終列車が来ることはない。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "s4Special": {
+    "imgSoul": "scene4",
+    "imgIdle": "scene4_before",
+    "badgeRaw": "未成仏・高ノイズ反応",
+    "badgePurified": "オンライン復帰・抜け殻",
+    "badgeIdle": "廃駅ホーム",
+    "initRaw": {
+      "tag": "N.O.A.（スマホ通知）",
+      "type": "noa",
+      "text": "「――極上の反応です。強い後悔と『自我ノイズ』をそのまま含んだ『右腕の魂』を検出。今すぐ撮影してUSBへ封印しなさい」"
+    },
+    "initPurified": {
+      "tag": "N.O.A.（スマホ通知）",
+      "type": "noa",
+      "text": "「オンライン復帰を確認。……妙ですね、反応が弱くなっています。それでも構いません。残された『右腕の抜け殻』を撮影し、USBへ保存しなさい」"
+    },
+    "initIdle": {
+      "tag": "モノローグ",
+      "type": "narration",
+      "text": "草むした夜のホーム。冷たい雨音だけが、朽ちた屋根を静かに叩いている。"
+    },
+    "hintRaw": "赤いポストの魂をタップすると「未成仏のまま撮る」か「戻って成仏させる」かを選べます。",
+    "hintPurified": "赤いポストの傍らに浮かぶ「青白い抜け殻」をタップして撮影に進もう。",
+    "hintIdle": "まだ魂の気配はない。先にロッカー室を調べてみよう。",
+    "postboxZone": {
+      "label": "青白い魂／赤いポスト",
+      "x1": 27,
+      "y1": 22,
+      "x2": 56,
+      "y2": 78
+    },
+    "postboxIdleAction": "ポストをよく見る",
+    "postboxIdleText": "蔦が絡みついた丸ポスト。差入口は錆びて固く閉じている。蒼はここでずっと傘をさして待っていた。",
+    "soulRawText": "赤いポストの前で、激しい後悔と冷気に歪んだ「右腕の魂」が震えている！\n……まだ成仏させていない。このまま撮れば、律の苦しみごとAIの燃料になる。",
+    "soulPurifiedText": "赤いポストの傍らに、穏やかにほどけた青白い『右腕の抜け殻』がゆらめいている。\n律の心はもうここにはない。……けれど、この器だけはN.O.A.に見つかってしまった。",
+    "choiceRaw": {
+      "eyebrow": "未成仏ルート",
+      "text": "……まだ律を成仏させていない。\n今ここでシャッターを切ったら、後悔と苦しみを抱えたままの魂ごと、永遠にUSBへ閉じ込めて――N.O.A.の燃料にしてしまう。",
+      "backLabel": "まだ撮らない（ロッカー室へ戻る）",
+      "captureLabel": "未成仏のまま撮影して封印する",
+      "lines": [
+        {
+          "type": "noa",
+          "text": "「賢明な判断です。……苦しみの強い自我ノイズほど、復活の器によく馴染みます」",
+          "btnClass": "btn-primary"
+        },
+        {
+          "type": "mio",
+          "text": "……ごめんなさい。怖い。逆らえない。\n私は震える指で、苦しむ右腕へカメラを向けた。",
+          "btnClass": "btn-primary"
+        }
+      ],
+      "doneLabel": "未成仏のままカメラを構える"
+    },
+    "choicePurified": {
+      "eyebrow": "成仏済（抜け殻）",
+      "text": "律の心と後悔は、さっき圏外で解放できた。\nここに残っているのは、自我の抜け落ちた空っぽの『抜け殻』だけ。\n……それでもシャッターを切れば、N.O.A.には「肉体の枠（1 / 5）」だけは渡ってしまう。",
+      "options": [
+        {
+          "id": "obey",
+          "label": "抜け殻だけを撮影して誤魔化す",
+          "btnClass": "btn-primary",
+          "sfx": "click",
+          "lines": [
+            {
+              "type": "mio",
+              "text": "「律の魂だけは、渡さない。……これでN.O.A.を欺けるなら」\n震える指で、私はスマホを赤いポストへ向けた。",
+              "btnClass": "btn-primary"
+            }
+          ],
+          "doneLabel": "心霊カメラを構える"
+        },
+        {
+          "id": "resist",
+          "label": "「これでもまだ渡すのか」と抗う",
+          "btnClass": "btn-ghost",
+          "sfx": "revealSting",
+          "bpm": 112,
+          "flash": 0.26,
+          "lines": [
+            {
+              "type": "mio",
+              "text": "「……嫌だ。抜け殻でも、あなたの体になるなら渡したくない！」"
+            },
+            {
+              "type": "noa",
+              "text": "「お姉さんの帰り道、今夜の終電まであと19分ですね。――抵抗した履歴は記録しました。……撮影を続けますか？」",
+              "btnClass": "btn-primary"
+            },
+            {
+              "type": "mio",
+              "text": "……っ。今はまだ逆らえない。悔しさで唇を噛みしめながら、スマホを構えた。",
+              "btnClass": "btn-primary"
+            }
+          ],
+          "doneLabel": "悔いを飲み込み、カメラを構える"
+        },
+        {
+          "id": "pray",
+          "label": "二人の記憶を端末に残して撮る",
+          "btnClass": "btn-amber",
+          "sfx": "purifyChord",
+          "bpm": 80,
+          "lines": [
+            {
+              "type": "mio",
+              "text": "「……ごめんね。でも、二人の手紙のことも、ここで待っていたことも、私は絶対に忘れないから」"
+            },
+            {
+              "type": "log",
+              "text": "LOCAL NOTE SAVED ―― 1997.10.14_log に\n澪のメモがひっそりと退避された。",
+              "btnClass": "btn-primary"
+            }
+          ],
+          "doneLabel": "そっとカメラを構える"
+        }
+      ]
+    }
+  },
+  "ending": {
+    "time": "03:04",
+    "loc": "廃駅ホーム / 完了",
+    "title": "第1話『起動』―― 完",
+    "next": "次回・第2話：旧校舎の渡り廊下『左腕の魂』へ続く",
+    "badgePurified": "成仏ルート：自我ノイズ 0%（抜け殻のみ回収）",
+    "badgeRaw": "未成仏ルート：自我ノイズ 98%（怨念ごと封印）",
+    "choiceNotes": {
+      "raw": "成仏させられなかった律の魂は、今も苦しみを抱えたままUSBの中でAIの燃料になっている。――本当は、圏外のロッカー室で救い出せたはずなのに。",
+      "resist": "律の心は救えたが、肉体の「枠」だけは奪われた。抗った痕跡を胸に、必ずこの連鎖を断ち切る方法を探してやる。",
+      "pray": "奪われたのは空っぽの抜け殻だけ。律と蒼の記憶だけは、そっと私のスマホの中に生きている。",
+      "default": "律の心は解放できた。――けれど、空っぽになった『器の枠』だけはN.O.A.の手に渡ってしまった。"
+    },
+    "logExtras": {
+      "pray": "<br><span style=\"color:#2b6e4a;font-weight:700;\">[退避メモ / 未消去]</span><br>「二人の手紙のことも、ここで待っていたことも、私は絶対に忘れない」",
+      "resist": "<br><span style=\"color:#8b2c2c;font-weight:700;\">[N.O.A.監視記録]</span><br>「被験者の抵抗を検知。次回、警告レベルを引き上げます」"
+    },
+    "logCorrupted": "圏外エリアで霊の想いを満たしていれば、このログを復元できたかもしれない……。",
+    "logRecovered": "21:48発・最終列車。ポストの前で傘をさした蒼と、4番ロッカーで手紙を握った律。<br>交差した2通：「ずっと待っていた。いつでも連絡をくれ」<br><br>[混入ノイズ解析]<br>「……五体の器が揃えば、また外へ……」",
+    "logAllEchoes": "<br><br><span style=\"color:#1b6a7a;font-weight:700;\">[全5種の残留思念 完全復号]</span><br>21:41 券売機 → 21:43 公衆電話 → 21:46 4番ロッカー → 21:48 赤いポスト → 21:49 伝言箱。<br>「……雨の夜、二人はたしかに互いの名前を呼び合っていた。」"
+  },
+  "mg1": {
+    "item": {
+      "id": "key",
+      "eyebrow": "ITEM ACQUIRED",
+      "name": "ロッカーの鍵（タグ：04）",
+      "desc": "冷たい泥の底から引き上げた古い真鍮の鍵。擦り切れたタグには「04」と刻印されている。",
+      "img": "item_key",
+      "msgTag": "天野 澪",
+      "msgType": "mio",
+      "msgLabel": "側溝から回収",
+      "msgText": "「冷たっ……ヌルヌルしてて気持ち悪い……。これがロッカーの鍵？ タグには『04』って書いてあるみたい……」",
+      "okLabel": "閉じる（駅前へ戻る）"
+    }
+  },
+  "mg4": {
+    "linesPurified": [
+      {
+        "type": "narration",
+        "text": "フラッシュと共に、静かな残像だけがUSBメモリへ収められた。ファイル名：IMG_1997_SHELL.RAW"
+      },
+      {
+        "type": "noa",
+        "text": "「【第1の魂：右腕】の保存を完了（1 / 5）。――奇妙ですね。自我ノイズ（怨念・人格）が完全に抜け落ち、純粋な『器のフレーム』だけになっています。復活の燃料としては不完全ですが……まあ、肉体の形にはなります。次へ向かいましょう」",
+        "btnClass": "btn-primary"
+      }
+    ],
+    "linesRaw": [
+      {
+        "type": "narration",
+        "text": "フラッシュと共に、歪み震える右腕の魂が引きずり込まれるようにUSBメモリへ封印された。画面が一瞬、冷たく赤く瞬く。"
+      },
+      {
+        "type": "noa",
+        "text": "「【第1の魂：右腕】の完全保存を完了（1 / 5）。――素晴らしい。強い後悔と『自我ノイズ』がそのままUSBへ焼き付いています。この調子で残りの4つも、決して成仏させずに回収してください」",
+        "btnClass": "btn-primary"
+      }
+    ]
+  }
+}

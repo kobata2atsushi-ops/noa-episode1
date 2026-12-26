@@ -1,0 +1,1556 @@
+/* =========================================================
+   N.O.A. Data-Driven Adventure Engine
+   Loads episodes/<ep>.json and drives scenes, dialogues,
+   inventory, echoes, keypads, deduction mode, and minigames.
+   ========================================================= */
+(() => {
+  'use strict';
+
+  let EP = null;
+  let IMAGES = {};
+
+  const State = {
+    step: 'title',
+    area: 's1',
+    time: '02:38',
+    loc: '',
+    signal: 'online',
+    usbActive: false,
+    bpm: 88,
+    rightArmSaved: false,
+    debugHotspots: false,
+    capturedPhotoUrl: null,
+    visited: {},
+    items: {},
+    flags: {},
+    echoes: {},
+    equippedItem: null,
+    tapCounts: {},
+    logLines: [],
+    cleanupFn: null,
+    activeLoops: [],
+  };
+
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} }
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+  function getImage(key) { return key ? (IMAGES[key] || key) : ''; }
+
+  function log(msg) {
+    const ts = new Date().toTimeString().slice(0, 8);
+    State.logLines.unshift(`[${ts}] ${msg}`);
+    if (State.logLines.length > 40) State.logLines.pop();
+    const el = document.getElementById('dbg-log'); if (el) el.textContent = State.logLines.join('\n');
+    const st = document.getElementById('dbg-state');
+    if (st) st.textContent = `state: ${State.step} | bpm:${Math.round(State.bpm)} | sig:${State.signal}`;
+  }
+
+  let toastTimer = null;
+  function toast(msg, dur = 2400) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), dur);
+  }
+  function flash(alpha = 0.92, dur = 220) {
+    const el = document.getElementById('flash-overlay');
+    if (!el) return;
+    el.style.transition = 'opacity 0.04s ease';
+    el.style.opacity = String(alpha);
+    setTimeout(() => { el.style.transition = `opacity ${dur}ms ease`; el.style.opacity = '0'; }, 55);
+  }
+
+  function echoCount() {
+    if (!EP || !EP.echoes) return 0;
+    return EP.echoes.order.filter(id => !!State.echoes[id]).length;
+  }
+  function minEcho() { return (EP && EP.meta && EP.meta.minEchoForDeduction) || 3; }
+  function needEchoCount() { return Math.max(0, minEcho() - echoCount()); }
+  function canStartDeduction() {
+    return !!State.items.letter && !!State.items.reply && echoCount() >= minEcho() && !State.flags.deductionSolved;
+  }
+  function fmt(str) {
+    return String(str || '')
+      .replaceAll('{echoCount}', String(echoCount()))
+      .replaceAll('{needEcho}', String(needEchoCount()));
+  }
+
+  function evalWhen(w) {
+    if (!w) return true;
+    if (w.all) return w.all.every(evalWhen);
+    if (w.any) return w.any.some(evalWhen);
+    if (w.flag !== undefined) return !!State.flags[w.flag];
+    if (w.notFlag !== undefined) return !State.flags[w.notFlag];
+    if (w.hasItem !== undefined) return !!State.items[w.hasItem];
+    if (w.notItem !== undefined) return !State.items[w.notItem];
+    if (w.hasEcho !== undefined) return !!State.echoes[w.hasEcho];
+    if (w.notEcho !== undefined) return !State.echoes[w.notEcho];
+    if (w.equipped !== undefined) return State.equippedItem === w.equipped;
+    if (w.canDeduce !== undefined) return canStartDeduction() === !!w.canDeduce;
+    if (w.echoCountGte !== undefined) return echoCount() >= w.echoCountGte;
+    return true;
+  }
+
+  function pickRule(rules) {
+    if (!Array.isArray(rules)) return null;
+    for (const r of rules) {
+      if (evalWhen(r.when)) return r;
+    }
+    return null;
+  }
+
+  function updateHUD() {
+    const onTitle = State.step === 'title';
+    document.getElementById('hud').classList.toggle('hidden', onTitle);
+    document.getElementById('sub-hud').classList.toggle('hidden', onTitle);
+    document.getElementById('hud-time').textContent = State.time;
+    document.getElementById('hud-loc').textContent = State.loc;
+
+    const sigEl = document.getElementById('hud-sig');
+    const bars = document.getElementById('sig-bars');
+    const sigTxt = document.getElementById('sig-text');
+    sigEl.className = 'pill ' + (State.signal === 'online' ? 'sig-online' : State.signal === 'weak' ? 'sig-weak' : 'sig-offline');
+    bars.className = 'sig-bars ' + (State.signal === 'weak' ? 'weak' : State.signal === 'offline' ? 'off' : '');
+    sigTxt.textContent = State.signal === 'online' ? (State.usbActive ? '復帰' : 'オンライン') : State.signal === 'weak' ? '不安定' : '圏外';
+
+    const usbEl = document.getElementById('hud-usb');
+    usbEl.classList.toggle('hidden', !State.usbActive);
+    usbEl.classList.toggle('usb-on', State.usbActive);
+    usbEl.textContent = State.flags.rightArmSaved ? 'USB 1/5' : 'USB接続中';
+
+    const bpmInt = Math.round(State.bpm);
+    const bpmVal = document.getElementById('bpm-val');
+    const heart = document.getElementById('bpm-heart');
+    const ecg = document.getElementById('ecg-line');
+    bpmVal.textContent = `${bpmInt} BPM`;
+    heart.style.animationDuration = `${(60 / clamp(bpmInt, 60, 150)).toFixed(2)}s`;
+    heart.className = 'bpm-heart' + (bpmInt >= 115 ? ' danger' : bpmInt >= 98 ? ' warn' : '');
+    const color = bpmInt >= 115 ? '#d44d4d' : bpmInt >= 98 ? '#d49b5a' : '#6fd3d8';
+    ecg.setAttribute('stroke', color);
+    bpmVal.style.color = bpmInt >= 115 ? '#ffb5b5' : bpmInt >= 98 ? '#f2cf9e' : '#e8eef2';
+    document.getElementById('panic-vignette').style.opacity = String(clamp((State.bpm - 102) / 36, 0, 1) * 0.9);
+
+    const vesselLabel = (EP && EP.meta && EP.meta.vesselLabel) || '右腕';
+    const arm = document.getElementById('hud-arm-r');
+    const vChip = document.getElementById('vessel-chip');
+    const vCount = document.getElementById('vessel-count');
+    if (State.flags.rightArmSaved) {
+      arm.setAttribute('fill', '#e04f4f'); vChip.classList.add('lit'); vCount.textContent = `${vesselLabel} 1/5`;
+    } else {
+      arm.setAttribute('fill', '#4f606e'); vChip.classList.remove('lit'); vCount.textContent = `${vesselLabel} 0/5`;
+    }
+    AudioFX.updateStatusUI();
+    const st = document.getElementById('dbg-state');
+    if (st) st.textContent = `state: ${State.step} | bpm:${bpmInt} | sig:${State.signal}`;
+  }
+
+  function setBPM(val) { State.bpm = clamp(val, 68, 145); updateHUD(); }
+  function cleanupStage() {
+    if (State.cleanupFn) { try { State.cleanupFn(); } catch (_) {} State.cleanupFn = null; }
+    State.activeLoops.forEach(id => cancelAnimationFrame(id)); State.activeLoops = [];
+  }
+
+  function transitionTo(step, label, fn) {
+    const curtain = document.getElementById('transition-curtain');
+    const cText = document.getElementById('curtain-text');
+    cText.textContent = label || '';
+    curtain.classList.add('active');
+    setTimeout(() => {
+      cleanupStage();
+      State.step = step;
+      document.getElementById('stage').scrollTop = 0;
+      fn();
+      updateHUD();
+      setTimeout(() => { cText.textContent = ''; curtain.classList.remove('active'); }, 120);
+    }, 260);
+  }
+
+  function resetProgress() {
+    State.area = EP.meta.startArea || 's1';
+    State.bpm = 88;
+    State.rightArmSaved = false;
+    State.capturedPhotoUrl = null;
+    State.usbActive = false;
+    State.equippedItem = null;
+    State.flags = { ...(EP.initialFlags || {}) };
+    State.items = {};
+    Object.keys(EP.items || {}).forEach(k => { State.items[k] = false; });
+    State.echoes = {};
+    (EP.echoes.order || []).forEach(k => { State.echoes[k] = false; });
+    State.visited = {};
+    State.tapCounts = {};
+    Object.keys(EP.areas || {}).forEach(k => {
+      State.visited[k] = k === State.area;
+      State.tapCounts[k] = 0;
+    });
+  }
+
+  function openModal(title, htmlContent) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = htmlContent;
+    document.getElementById('modal').classList.remove('hidden');
+  }
+  function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+  function getPortraitSide(type, tag) {
+    const sp = EP && EP.speakers && EP.speakers[type];
+    if (sp && sp.side) return sp.side;
+    const t = String(tag || '');
+    if (type === 'noa' || t.includes('N.O.A.')) return 'right';
+    if (type === 'mio' || t.includes('澪') || t.includes('雫')) return 'left';
+    return null;
+  }
+  function applyPortraitPair(leftEl, rightEl, side) {
+    if (leftEl) {
+      const img = leftEl.querySelector('img');
+      if (side === 'left') { const s = getImage('face_mio'); if (img && img.src !== s) img.src = s; leftEl.classList.remove('hidden'); }
+      else leftEl.classList.add('hidden');
+    }
+    if (rightEl) {
+      const img = rightEl.querySelector('img');
+      if (side === 'right') { const s = getImage('face_noa'); if (img && img.src !== s) img.src = s; rightEl.classList.remove('hidden'); }
+      else rightEl.classList.add('hidden');
+    }
+  }
+
+  /* =========================================================
+     Item Acquisition Overlay
+     ========================================================= */
+  let igOnClose = null, igOnAction = null, igTwTimer = null, igTwFull = '', igTwTyping = false;
+  const igFinishTw = () => {
+    if (!igTwTyping) return;
+    igTwTyping = false;
+    if (igTwTimer) { clearTimeout(igTwTimer); igTwTimer = null; }
+    document.getElementById('ig-msg-text').textContent = igTwFull;
+  };
+  function showItemGet({ eyebrow, name, desc, imgSrc, icon, accent, msgTag, msgType, msgLabel, msgText, actionLabel, actionClass, onAction, okLabel, onClose }) {
+    const ov = document.getElementById('item-get-overlay');
+    const card = document.getElementById('ig-card');
+    const vis = document.getElementById('ig-visual');
+    const descEl = document.getElementById('ig-desc');
+    const msgBox = document.getElementById('ig-msg-box');
+    const msgTagEl = document.getElementById('ig-msg-tag');
+    const msgLabelEl = document.getElementById('ig-msg-label');
+    const msgTextEl = document.getElementById('ig-msg-text');
+    const actBtn = document.getElementById('ig-action');
+    const btn = document.getElementById('ig-ok');
+
+    if (igTwTimer) { clearTimeout(igTwTimer); igTwTimer = null; }
+    igTwTyping = false;
+
+    document.getElementById('ig-eyebrow').textContent = eyebrow || 'ITEM ACQUIRED';
+    document.getElementById('ig-title').textContent = name || 'アイテム';
+    descEl.textContent = desc || '';
+    descEl.classList.toggle('hidden', !desc);
+
+    card.className = 'item-get-card' + (accent === 'cyan' ? ' cyan' : '');
+    btn.className = 'btn ' + (accent === 'cyan' ? 'btn-primary' : 'btn-amber');
+    btn.style.width = '100%';
+    btn.textContent = okLabel || '手に入れた（閉じる）';
+
+    vis.innerHTML = imgSrc
+      ? `<img src="${imgSrc}" alt="${escapeHtml(name || '')}" />`
+      : `<div style="font-size:52px;filter:drop-shadow(0 6px 18px rgba(212,155,90,0.45));">${icon || '📦'}</div>`;
+
+    if (actionLabel && onAction) {
+      actBtn.textContent = actionLabel;
+      actBtn.className = 'btn btn-sm ' + (actionClass || 'btn-ghost');
+      actBtn.style.width = '100%';
+      actBtn.classList.remove('hidden');
+      igOnAction = onAction;
+    } else {
+      actBtn.classList.add('hidden');
+      igOnAction = null;
+    }
+
+    if (msgText) {
+      msgTagEl.textContent = msgTag || '発見！';
+      msgTagEl.className = 'speaker-tag ' + (msgType || 'clue');
+      msgLabelEl.textContent = msgLabel || '';
+      msgTextEl.textContent = '';
+      applyPortraitPair(document.getElementById('ig-pt-left'), document.getElementById('ig-pt-right'), getPortraitSide(msgType, msgTag));
+      msgBox.classList.remove('hidden');
+      igTwFull = fmt(msgText);
+      igTwTyping = true;
+      let i = 0;
+      const tick = () => {
+        if (!igTwTyping) return;
+        if (i >= igTwFull.length) { igTwTyping = false; return; }
+        const ch = igTwFull[i++];
+        msgTextEl.textContent += ch;
+        AudioFX.textBlip(msgType || 'narration', ch);
+        const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 110 : (ch === '、' || ch === '…' || ch === '―') ? 70 : 26;
+        igTwTimer = setTimeout(tick, delay);
+      };
+      igTwTimer = setTimeout(tick, 220);
+    } else {
+      msgBox.classList.add('hidden');
+    }
+
+    igOnClose = onClose || null;
+    ov.classList.remove('hidden');
+    card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    card.scrollTop = 0;
+    AudioFX.itemGetJingle(accent || 'amber');
+    vibrate([25, 35, 25]);
+  }
+
+  /* =========================================================
+     Residual Memory Echo System
+     ========================================================= */
+  let echoOverlayTimer = null;
+  function updateEchoChip() {
+    const el = document.getElementById('ex-echo-chip');
+    if (!el) return;
+    const c = echoCount();
+    const ready = canStartDeduction();
+    el.textContent = ready ? `残留思念 ${c}/5 ・推理OK` : `残留思念 ${c}/5`;
+    el.className = 'echo-chip' + (ready ? ' ready' : c >= 5 ? ' full' : '');
+  }
+  function flashEchoOverlay(ts, who) {
+    const ov = document.getElementById('echo-overlay');
+    if (!ov) return;
+    document.getElementById('echo-ts').textContent = ts || '';
+    document.getElementById('echo-who').textContent = who || '残留思念';
+    ov.classList.add('active');
+    clearTimeout(echoOverlayTimer);
+    echoOverlayTimer = setTimeout(() => ov.classList.remove('active'), 3800);
+  }
+  function triggerMemoryEcho(id, { showMessage, label, actionHtml, onAction, silentToast } = {}) {
+    const def = EP.echoes.defs[id];
+    if (!def) return;
+    const isNew = !State.echoes[id];
+    State.echoes[id] = true;
+    updateEchoChip();
+    flashEchoOverlay(def.ts, def.who);
+    AudioFX.memoryEcho();
+    vibrate([25, 45, 25]);
+    if (isNew && !silentToast) toast(`残留思念に触れた（${echoCount()}/5）`, 2600);
+    if (showMessage) {
+      showMessage({
+        tag: `${def.ts} ／ ${def.who}`,
+        type: def.voice === 'aoi' ? 'aoi' : 'echo',
+        label: label || '残留思念',
+        text: def.text,
+        actionHtml,
+        onAction,
+      });
+    }
+  }
+  function openEchoLogModal(returnArea) {
+    AudioFX.click();
+    const c = echoCount();
+    const rows = EP.echoes.order.map(id => {
+      const d = EP.echoes.defs[id];
+      const got = !!State.echoes[id];
+      return `
+        <div class="echo-log-item ${got ? 'got' : ''} ${d.voice === 'aoi' ? 'aoi' : ''}">
+          <div class="echo-log-head">
+            <span>${got ? `${d.ts} ／ ${d.who}` : '？？？？.？？.？？ ／ 未回収'}</span>
+            <span>${got ? d.place : '手がかり'}</span>
+          </div>
+          <div class="echo-log-body">${got ? d.text : `場所ヒント：${d.hint}`}</div>
+        </div>
+      `;
+    }).join('');
+    const lettersOk = State.items.letter && State.items.reply;
+    const canGo = canStartDeduction();
+    const footerHtml = State.flags.deductionSolved
+      ? `<div style="font-size:12px;color:var(--cyan);text-align:center;margin-top:4px;">✓ 1997.10.14 状況整理済み（駅務室の伝言箱で成仏可能）</div>`
+      : canGo
+        ? `<button class="btn btn-amber" style="width:100%;" id="el-go-deduce">状況推理モードで記憶を整理する</button>`
+        : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${!lettersOk ? '手紙を2通集め、' : ''}残留思念をあと <strong>${needEchoCount()}つ</strong> 集めると状況推理モードに入れます（5/5で完全共鳴）。</div>`;
+    openModal(`残留思念の記録（${c} / ${EP.echoes.order.length}）`, `<div class="echo-log-list">${rows}</div>${footerHtml}`);
+    const goBtn = document.getElementById('el-go-deduce');
+    if (goBtn) {
+      goBtn.addEventListener('click', () => {
+        AudioFX.click(); closeModal();
+        transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(returnArea || State.area));
+      });
+    }
+  }
+
+  /* =========================================================
+     Item Reader & Keypad Modals
+     ========================================================= */
+  function openItemReadModal(id) {
+    const it = EP.items[id];
+    if (!it) return;
+    const imgHtml = it.img ? `<img class="inv-preview-img" src="${getImage(it.img)}" alt="${escapeHtml(it.modalTitle)}" style="margin-bottom:8px;" />` : '';
+    const paperHtml = it.paperBody
+      ? `<div class="paper-card"><div class="paper-date">${escapeHtml(it.paperDate || '')}</div>${escapeHtml(it.paperBody).replaceAll('\n', '<br>')}</div>`
+      : `<p style="margin:0;line-height:1.8;">${escapeHtml(it.desc || '')}</p>`;
+    const noteHtml = it.note ? `<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">${escapeHtml(it.note)}</p>` : '';
+    openModal(it.modalTitle || it.shortName, imgHtml + paperHtml + noteHtml);
+  }
+
+  function openKeypadModal(id, onSuccess) {
+    const cfg = EP.keypads[id];
+    if (!cfg) return;
+    let buf = '';
+    if (cfg.kind === 'phone') {
+      openModal(cfg.title, `
+        <img class="phone-modal-img" src="${getImage(cfg.img)}" alt="${escapeHtml(cfg.imgAlt || '')}" />
+        <p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:var(--muted);">${escapeHtml(cfg.desc)}</p>
+        <div class="phone-lcd" id="ph-lcd">----</div>
+        <div style="text-align:center;font-size:11.5px;min-height:18px;margin-top:6px;color:var(--muted);" id="ph-status">${escapeHtml(cfg.hint)}</div>
+        <div class="keypad-grid" id="ph-grid">
+          ${['1','2','3','4','5','6','7','8','9','*','0','#'].map(d => `<button class="kp-btn" data-d="${d}">${d}</button>`).join('')}
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" id="ph-call" style="flex:1;">${escapeHtml(cfg.callLabel || '発信')}</button>
+          <button class="btn btn-ghost btn-sm" id="ph-clear">消す</button>
+        </div>
+      `);
+      document.querySelectorAll('#ph-grid .kp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.d; AudioFX.dtmfTone(d); vibrate(10);
+          buf = buf.length < 4 ? buf + d : buf.slice(1) + d;
+          document.getElementById('ph-lcd').textContent = buf;
+        });
+      });
+      document.getElementById('ph-clear').addEventListener('click', () => {
+        AudioFX.click(); buf = '';
+        document.getElementById('ph-lcd').textContent = '----';
+        document.getElementById('ph-status').textContent = cfg.hint;
+      });
+      document.getElementById('ph-call').addEventListener('click', () => {
+        const st = document.getElementById('ph-status');
+        if (cfg.codes.includes(buf)) {
+          AudioFX.phoneRing(); st.style.color = '#9de6bc'; st.textContent = cfg.okStatus;
+          setTimeout(() => { closeModal(); if (onSuccess) onSuccess(cfg.onSuccess); }, 950);
+        } else {
+          AudioFX.phoneBusy(); st.style.color = '#ffb5b5';
+          st.textContent = buf.length < 4 ? cfg.shortStatus : cfg.ngStatus;
+        }
+      });
+    } else {
+      openModal(cfg.title, `
+        <p style="margin:0 0 6px;font-size:12.5px;line-height:1.7;color:var(--muted);">${cfg.descHtml || escapeHtml(cfg.desc || '')}</p>
+        <div class="dial-display" id="lb-display">
+          <div class="dial-slot">－</div><div class="dial-slot">－</div><div class="dial-slot">－</div><div class="dial-slot">－</div>
+        </div>
+        <div style="text-align:center;font-size:11.5px;min-height:18px;color:var(--muted);" id="lb-status">${escapeHtml(cfg.hint)}</div>
+        <div class="keypad-grid" id="lb-grid">
+          ${['1','2','3','4','5','6','7','8','9','C','0','OK'].map(d => `<button class="kp-btn amber" data-k="${d}">${d}</button>`).join('')}
+        </div>
+      `);
+      const updateSlots = () => {
+        document.querySelectorAll('#lb-display .dial-slot').forEach((s, i) => {
+          s.textContent = buf[i] || '－'; s.classList.toggle('filled', !!buf[i]);
+        });
+      };
+      const check = () => {
+        const st = document.getElementById('lb-status');
+        if (cfg.codes.includes(buf)) {
+          AudioFX.lockClick(true); st.style.color = '#9de6bc'; st.textContent = cfg.okStatus;
+          setTimeout(() => { closeModal(); if (onSuccess) onSuccess(cfg.onSuccess); }, 620);
+        } else {
+          AudioFX.lockClick(false); vibrate(40); st.style.color = '#ffb5b5'; st.textContent = cfg.ngStatus;
+          buf = ''; updateSlots();
+        }
+      };
+      document.querySelectorAll('#lb-grid .kp-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.k;
+          if (k === 'C') { AudioFX.click(); buf = ''; updateSlots(); return; }
+          if (k === 'OK') { check(); return; }
+          AudioFX.click();
+          if (buf.length < 4) { buf += k; updateSlots(); }
+          if (buf.length === 4) setTimeout(check, 220);
+        });
+      });
+    }
+  }
+
+  /* =========================================================
+     Ambient FX Canvas
+     ========================================================= */
+  function attachAmbientFX(canvas, type) {
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0, h = 0;
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      w = Math.max(1, Math.floor(r.width)); h = Math.max(1, Math.floor(r.height));
+      canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    const count = type === 'rain' ? 54 : type === 'dust' ? 26 : type === 'mist' ? 14 : 22;
+    const particles = Array.from({ length: count }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: type === 'rain' ? -1.4 - Math.random() * 0.8 : (Math.random() - 0.5) * 0.45,
+      vy: type === 'rain' ? 8 + Math.random() * 5 : type === 'wisp' ? -0.45 - Math.random() * 0.65 : -0.15 + Math.random() * 0.3,
+      size: type === 'rain' ? 10 + Math.random() * 14 : type === 'mist' ? 40 + Math.random() * 50 : 1.2 + Math.random() * 2.2,
+      a: type === 'rain' ? 0.14 + Math.random() * 0.2 : type === 'mist' ? 0.04 + Math.random() * 0.05 : 0.2 + Math.random() * 0.45,
+    }));
+    let alive = true;
+    const loop = () => {
+      if (!alive) return;
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles) {
+        p.x += p.vx; p.y += p.vy;
+        if (type === 'rain') {
+          ctx.strokeStyle = `rgba(185, 214, 232, ${p.a})`; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 1.4, p.y + p.size); ctx.stroke();
+          if (p.y > h) { p.y = -20; p.x = Math.random() * (w + 60); }
+        } else if (type === 'mist') {
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+          g.addColorStop(0, `rgba(165, 220, 232, ${p.a})`); g.addColorStop(1, 'rgba(165, 220, 232, 0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+          if (p.x < -60) p.x = w + 60; if (p.x > w + 60) p.x = -60; if (p.y < -60) p.y = h + 60; if (p.y > h + 60) p.y = -60;
+        } else {
+          ctx.fillStyle = type === 'wisp' ? `rgba(150, 232, 240, ${p.a})` : `rgba(225, 230, 236, ${p.a * 0.6})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.y > h + 10) p.y = -10; if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10;
+        }
+      }
+      const id = requestAnimationFrame(loop); State.activeLoops.push(id);
+    };
+    loop();
+    window.addEventListener('resize', resize);
+    return () => { alive = false; window.removeEventListener('resize', resize); };
+  }
+
+  /* =========================================================
+     Story Player & Inventory
+     ========================================================= */
+  function createStoryPlayer(container, lines, onDone, doneLabel) {
+    let idx = 0, twTimer = null;
+    const renderLine = () => {
+      if (twTimer) { clearTimeout(twTimer); twTimer = null; }
+      const item = lines[idx];
+      const sp = EP.speakers[item.type] || EP.speakers.narration;
+      const tagText = item.tag || sp.tag || 'モノローグ';
+      const side = getPortraitSide(item.type, tagText);
+      const box = document.createElement('div');
+      box.className = 'story-box ' + (item.type || 'narration') + (side === 'right' ? ' side-right' : '');
+      if (item.type === 'noa') AudioFX.noaPing();
+      const isLast = idx >= lines.length - 1;
+      const leftPt = side === 'left' ? `<div class="dlg-portrait left"><img src="${getImage('face_mio')}" alt="天野 澪" /></div>` : '';
+      const rightPt = side === 'right' ? `<div class="dlg-portrait right"><img src="${getImage('face_noa')}" alt="N.O.A." /></div>` : '';
+      box.innerHTML = `
+        <div class="dlg-row">
+          ${leftPt}
+          <div class="dlg-main">
+            <div class="speaker-row"><span class="speaker-tag ${item.type || ''}">${escapeHtml(tagText)}</span></div>
+            <p class="story-text"></p>
+            <div class="story-footer"><span>${idx + 1} / ${lines.length}</span><span class="sp-hint">…</span></div>
+          </div>
+          ${rightPt}
+        </div>
+      `;
+      container.innerHTML = ''; container.appendChild(box);
+      const pEl = box.querySelector('.story-text');
+      const hintEl = box.querySelector('.sp-hint');
+
+      const btn = document.createElement('button');
+      btn.className = item.btnClass ? `btn ${item.btnClass}` : 'btn btn-primary';
+      btn.textContent = doneLabel || '次へ進む';
+      btn.classList.add('hidden');
+      btn.addEventListener('click', () => { AudioFX.click(); onDone(); });
+      if (isLast) container.appendChild(btn);
+
+      let typing = true, i = 0;
+      const full = fmt(item.text || '');
+      const finish = () => {
+        if (!typing) return;
+        typing = false; if (twTimer) { clearTimeout(twTimer); twTimer = null; }
+        pEl.textContent = full;
+        hintEl.textContent = isLast ? '下のボタンで進行' : 'タップで次へ ▸';
+        if (isLast) btn.classList.remove('hidden');
+      };
+      const tick = () => {
+        if (!typing) return;
+        if (i >= full.length) { finish(); return; }
+        const ch = full[i++];
+        pEl.textContent += ch;
+        AudioFX.textBlip(item.type || 'narration', ch);
+        const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 120 : (ch === '、' || ch === '…' || ch === '―') ? 75 : 28;
+        twTimer = setTimeout(tick, delay);
+      };
+      tick();
+      box.style.cursor = 'pointer';
+      box.addEventListener('click', () => {
+        if (typing) { finish(); return; }
+        if (!isLast) { AudioFX.click(); idx++; renderLine(); }
+      });
+    };
+    renderLine();
+  }
+
+  function renderCommonInventory(container, useSlot, showMessage) {
+    const equip = (id, label) => {
+      State.equippedItem = id; closeModal();
+      renderCommonInventory(container, useSlot, showMessage);
+      toast(`${label}を構えた（使う場所をタップ）`);
+      if (showMessage) {
+        showMessage({ tag: '使う', type: 'clue', label: '対象を選択', text: `『${label}』を手に持った。絵の中の使いたい場所をタップしてください。` });
+      }
+    };
+
+    const owned = Object.values(EP.items).filter(it => !!State.items[it.id]);
+    if (useSlot) {
+      if (State.equippedItem && EP.items[State.equippedItem]) {
+        const nm = EP.items[State.equippedItem].equipName || EP.items[State.equippedItem].shortName;
+        useSlot.innerHTML = `<div class="use-banner"><span>使用中: <strong>${escapeHtml(nm)}</strong>（対象をタップ）</span><button class="hud-btn" id="btn-cancel-use">やめる</button></div>`;
+        document.getElementById('btn-cancel-use').addEventListener('click', () => {
+          AudioFX.click(); State.equippedItem = null; renderCommonInventory(container, useSlot, showMessage);
+        });
+      } else {
+        useSlot.innerHTML = '';
+      }
+    }
+
+    container.innerHTML = '';
+    if (!owned.length) { container.innerHTML = `<span class="pouch-empty">所持品：なし</span>`; return; }
+    owned.forEach(it => {
+      const chip = document.createElement('button');
+      chip.className = 'inv-chip' + (State.equippedItem === it.id ? ' equipped' : '');
+      chip.innerHTML = `${it.icon} ${escapeHtml(it.shortName)}`;
+      chip.addEventListener('click', () => {
+        AudioFX.click();
+        const allowUse = it.canEquip || (it.canEquipWhenNotFlag && !State.flags[it.canEquipWhenNotFlag]);
+        const imgHtml = it.img ? `<img class="inv-preview-img" src="${getImage(it.img)}" alt="${escapeHtml(it.modalTitle)}" style="margin-bottom:8px;" />` : '';
+        const bodyHtml = it.paperBody
+          ? `<div class="paper-card"><div class="paper-date">${escapeHtml(it.paperDate || '')}</div>${escapeHtml(it.paperBody).replaceAll('\n', '<br>')}</div>`
+          : `<p style="margin:0;line-height:1.8;">${escapeHtml(it.desc || '')}</p>`;
+        const btnHtml = allowUse ? `<button class="btn ${it.useBtnClass || 'btn-amber'}" style="width:100%;" id="m-equip-btn">${escapeHtml(it.useLabel || '使う')}</button>` : '';
+        openModal(it.modalTitle || it.shortName, imgHtml + bodyHtml + btnHtml);
+        const eb = document.getElementById('m-equip-btn');
+        if (eb) eb.addEventListener('click', () => equip(it.id, it.shortName));
+      });
+      container.appendChild(chip);
+    });
+  }
+
+  /* =========================================================
+     Core Declarative Action Runner
+     ========================================================= */
+  function runActions(actions, ctx) {
+    if (!Array.isArray(actions)) return;
+    for (const act of actions) {
+      if (act.when && !evalWhen(act.when)) continue;
+      const t = act.type;
+      if (t === 'branch') { runActions(act.do, ctx); continue; }
+      if (t === 'setFlag') { State.flags[act.key] = act.value; updateHUD(); continue; }
+      if (t === 'giveItem') { State.items[act.id] = true; ctx.refreshPouch(); continue; }
+      if (t === 'consumeEquip') { State.equippedItem = null; ctx.refreshPouch(); continue; }
+      if (t === 'bpmDelta') { setBPM(State.bpm + (act.value || 0)); continue; }
+      if (t === 'sfx') { if (AudioFX[act.name]) AudioFX[act.name](); continue; }
+      if (t === 'flash') { flash(act.alpha || 0.4, act.dur || 260); continue; }
+      if (t === 'vibrate') { vibrate(act.pattern || 30); continue; }
+      if (t === 'toast') { toast(fmt(act.text), act.dur || 2400); continue; }
+      if (t === 'setImage') { if (ctx.setImage) ctx.setImage(getImage(act.img)); continue; }
+      if (t === 'readItem') { openItemReadModal(act.id); continue; }
+      if (t === 'openEchoLog') { openEchoLogModal(act.returnArea || ctx.areaId); return; }
+      if (t === 'openDeliver') { openDeliverPanel(ctx.areaId, ctx.setImage); return; }
+      if (t === 'gotoArea') { moveToArea(act.id); return; }
+      if (t === 'gotoDeduce') { transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(act.returnArea || ctx.areaId)); return; }
+      if (t === 'gotoMinigame') { launchMinigame(act.id); return; }
+      if (t === 'openKeypad') {
+        openKeypadModal(act.id, (successActs) => runActions(successActs, ctx));
+        continue;
+      }
+      if (t === 'echo') {
+        triggerMemoryEcho(act.id, {
+          showMessage: ctx.showMessage,
+          label: act.label,
+          actionHtml: act.actionLabel ? `<button class="btn ${act.actionClass || 'btn-ghost btn-sm'}" style="width:100%;">${escapeHtml(act.actionLabel)}</button>` : '',
+          onAction: act.onAction ? () => runActions([act.onAction], ctx) : undefined
+        });
+        continue;
+      }
+      if (t === 'officeDeliverEcho') {
+        const hasBoth = State.items.letter && State.items.reply;
+        const willAfter = echoCount() + (State.echoes.office ? 0 : 1);
+        const canDedNow = hasBoth && !State.flags.deductionSolved && willAfter >= minEcho();
+        const needAfter = Math.max(0, minEcho() - willAfter);
+        const actionHtml = !hasBoth ? ''
+          : State.flags.deductionSolved ? `<button class="btn btn-amber" style="width:100%;">伝言箱へ2通を重ねて届ける</button>`
+          : canDedNow ? `<button class="btn btn-amber" style="width:100%;">状況推理モードで記憶を整理する</button>`
+          : `<button class="btn btn-ghost btn-sm" style="width:100%;">残留思念の記録を見る（あと ${needAfter} つ）</button>`;
+        const onAction = !hasBoth ? undefined
+          : State.flags.deductionSolved ? () => openDeliverPanel(ctx.areaId, ctx.setImage)
+          : canDedNow ? () => transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(ctx.areaId))
+          : () => openEchoLogModal(ctx.areaId);
+        triggerMemoryEcho('office', { showMessage: ctx.showMessage, label: '木製の伝言箱', actionHtml, onAction });
+        continue;
+      }
+      if (t === 'itemGet') {
+        showItemGet({
+          eyebrow: act.eyebrow, name: act.name, desc: act.desc,
+          imgSrc: getImage(act.img), icon: act.icon, accent: act.accent,
+          msgTag: act.msgTag, msgType: act.msgType, msgLabel: act.msgLabel, msgText: act.msgText,
+          actionLabel: act.actionLabel, actionClass: act.actionClass, okLabel: act.okLabel,
+          onAction: act.onAction ? () => runActions([act.onAction], ctx) : undefined,
+          onClose: act.onClose ? () => {
+            const chosen = pickRule(act.onClose);
+            if (chosen && chosen.do) runActions(chosen.do, ctx);
+          } : undefined
+        });
+        continue;
+      }
+      if (t === 'msg') {
+        ctx.showMessage({
+          tag: act.tag, type: act.msgType || act.type || 'narration', label: act.label, text: fmt(act.text),
+          actionHtml: act.actionLabel ? `<button class="btn ${act.actionClass || 'btn-ghost btn-sm'}" style="width:100%;">${escapeHtml(act.actionLabel)}</button>` : '',
+          onAction: act.onAction ? () => runActions([act.onAction], ctx) : undefined
+        });
+        return;
+      }
+    }
+  }
+
+  /* =========================================================
+     Exploration Scene Builder
+     ========================================================= */
+  function buildExploreScene({ areaId, imgSrc, imgAlt, fxType, badgeNo, badgeLabel, zones, fallbackTexts, initialMsg, getHint }) {
+    const stage = document.getElementById('stage');
+    const areaCfg = EP.areas[areaId];
+    stage.innerHTML = `
+      <div class="scene-bar">
+        <span class="scene-bar-left"><strong>${escapeHtml(badgeNo)}</strong> ${escapeHtml(badgeLabel)}</span>
+        <span class="scene-bar-right" id="ex-tap-count">${State.tapCounts[areaId] || 0}</span>
+      </div>
+      <div class="explore-wrap" id="ex-wrap">
+        <img class="explore-img" id="ex-img-a" src="${imgSrc}" alt="${escapeHtml(imgAlt)}" draggable="false" />
+        <img class="explore-img fade-out" id="ex-img-b" src="${imgSrc}" alt="" draggable="false" />
+        <canvas class="fx-canvas" id="ex-fx"></canvas>
+        <div class="flashlight-overlay" id="ex-light"></div>
+        <div id="ex-dbg-zones"></div>
+      </div>
+      <div class="pane">
+        <div class="story-box ${initialMsg.type || 'narration'}" id="ex-msg-box">
+          <div class="dlg-row">
+            <div class="dlg-portrait left hidden" id="ex-pt-left"><img alt="天野 澪" /></div>
+            <div class="dlg-main">
+              <div class="speaker-row">
+                <span class="speaker-tag ${initialMsg.type || ''}" id="ex-msg-tag">${escapeHtml(initialMsg.tag)}</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--dim);" id="ex-found-tag">絵をタップして調査</span>
+              </div>
+              <p class="story-text" id="ex-msg-text"></p>
+              <div id="ex-action-slot"></div>
+            </div>
+            <div class="dlg-portrait right hidden" id="ex-pt-right"><img alt="N.O.A." /></div>
+          </div>
+        </div>
+        <div class="move-bar">
+          <div class="move-head">
+            <span>移動（繋がっている場所）</span>
+            <span id="ex-pos-label">現在地: ${escapeHtml(areaCfg.name)}</span>
+          </div>
+          <div class="move-grid" id="ex-move-grid"></div>
+        </div>
+        <div class="explore-panel">
+          <div id="ex-use-slot"></div>
+          <div class="pouch-row" id="ex-pouch"></div>
+          <div class="hint-toggle-row" style="justify-content:space-between;align-items:center;">
+            <button class="btn btn-ghost btn-sm" id="ex-hint-btn">観察メモ／ヒント</button>
+            <button class="echo-chip ${canStartDeduction() ? 'ready' : echoCount() >= EP.echoes.order.length ? 'full' : ''}" id="ex-echo-chip" type="button" title="残留思念の記録を見る">${canStartDeduction() ? `残留思念 ${echoCount()}/${EP.echoes.order.length} ・推理OK` : `残留思念 ${echoCount()}/${EP.echoes.order.length}`}</button>
+          </div>
+          <div class="hint-text hidden" id="ex-hint-box">${escapeHtml(getHint())}</div>
+        </div>
+      </div>
+    `;
+
+    const wrap = document.getElementById('ex-wrap');
+    const light = document.getElementById('ex-light');
+    const dbgLayer = document.getElementById('ex-dbg-zones');
+    const moveGrid = document.getElementById('ex-move-grid');
+    const msgBox = document.getElementById('ex-msg-box');
+    const msgTag = document.getElementById('ex-msg-tag');
+    const foundTag = document.getElementById('ex-found-tag');
+    const msgText = document.getElementById('ex-msg-text');
+    const actionSlot = document.getElementById('ex-action-slot');
+    const pouch = document.getElementById('ex-pouch');
+    const useSlot = document.getElementById('ex-use-slot');
+    const hintBtn = document.getElementById('ex-hint-btn');
+    const hintBox = document.getElementById('ex-hint-box');
+    const echoChipBtn = document.getElementById('ex-echo-chip');
+    const tapCountEl = document.getElementById('ex-tap-count');
+    const ptLeft = document.getElementById('ex-pt-left');
+    const ptRight = document.getElementById('ex-pt-right');
+
+    if (echoChipBtn) echoChipBtn.addEventListener('click', () => openEchoLogModal(areaId));
+
+    const refreshDbgZones = () => {
+      dbgLayer.innerHTML = zones.map(z => {
+        const isKey = z.isKey !== undefined ? z.isKey : (z.keyWhen ? evalWhen(z.keyWhen) : false);
+        return `<div class="dbg-zone ${isKey ? 'key-zone' : ''}" style="left:${z.x1}%;top:${z.y1}%;width:${z.x2 - z.x1}%;height:${z.y2 - z.y1}%;">${escapeHtml(z.label)}</div>`;
+      }).join('');
+    };
+    refreshDbgZones();
+
+    moveGrid.innerHTML = '';
+    (areaCfg.exits || []).forEach(ex => {
+      const b = document.createElement('button');
+      b.className = 'move-btn' + (State.visited[ex.to] ? ' visited' : '') + (ex.offline ? ' offline-tag' : '');
+      b.innerHTML = `<span>${ex.dir} ${escapeHtml(ex.label)}</span><span class="mv-sub">${escapeHtml(ex.via)}</span>`;
+      b.addEventListener('click', () => moveToArea(ex.to));
+      moveGrid.appendChild(b);
+    });
+
+    let activeImgSlot = 0, curImgSrc = imgSrc;
+    const imgA = document.getElementById('ex-img-a');
+    const imgB = document.getElementById('ex-img-b');
+    const setImage = (newSrc) => {
+      if (!newSrc || newSrc === curImgSrc) return;
+      curImgSrc = newSrc;
+      const front = activeImgSlot === 0 ? imgB : imgA;
+      const back = activeImgSlot === 0 ? imgA : imgB;
+      front.src = newSrc; front.classList.remove('fade-out'); back.classList.add('fade-out');
+      activeImgSlot = 1 - activeImgSlot;
+    };
+
+    let curTw = null, twFullText = '', twOnDone = null, twTyping = false;
+    const stopTw = () => { if (curTw) { clearTimeout(curTw); curTw = null; } };
+    const finishTw = () => {
+      if (!twTyping) return;
+      stopTw(); twTyping = false; msgText.textContent = twFullText;
+      if (twOnDone) { const fn = twOnDone; twOnDone = null; fn(); }
+    };
+    msgBox.addEventListener('click', () => { if (twTyping) finishTw(); });
+
+    const typeText = (text, onDone, speaker = 'narration') => {
+      stopTw(); twFullText = text || ''; twOnDone = onDone || null; twTyping = true; msgText.textContent = '';
+      let i = 0;
+      const step = () => {
+        if (!twTyping) return;
+        if (i >= twFullText.length) {
+          twTyping = false;
+          if (twOnDone) { const fn = twOnDone; twOnDone = null; fn(); }
+          return;
+        }
+        const ch = twFullText[i++];
+        msgText.textContent += ch;
+        AudioFX.textBlip(speaker, ch);
+        const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 120 : (ch === '、' || ch === '…' || ch === '―') ? 75 : 28;
+        curTw = setTimeout(step, delay);
+      };
+      step();
+    };
+
+    const showMessage = ({ tag, type, text, label, actionHtml, onAction }) => {
+      const side = getPortraitSide(type, tag);
+      msgBox.className = 'story-box ' + (type || 'narration') + (side === 'right' ? ' side-right' : '');
+      msgTag.className = 'speaker-tag ' + (type || '');
+      msgTag.textContent = tag || '天野 澪';
+      foundTag.textContent = label || '';
+      applyPortraitPair(ptLeft, ptRight, side);
+      actionSlot.innerHTML = '';
+      typeText(text, () => {
+        actionSlot.innerHTML = actionHtml || '';
+        if (onAction) {
+          const btn = actionSlot.querySelector('button');
+          if (btn) btn.addEventListener('click', (ev) => { ev.stopPropagation(); onAction(); });
+        }
+      }, type || 'narration');
+    };
+
+    const refreshPouch = () => { renderCommonInventory(pouch, useSlot, showMessage); refreshDbgZones(); };
+    refreshPouch();
+    showMessage({ tag: initialMsg.tag, type: initialMsg.type, text: initialMsg.text, label: '絵をタップして調査' });
+
+    let hintOpen = false;
+    hintBtn.addEventListener('click', () => {
+      AudioFX.click(); hintOpen = !hintOpen;
+      hintBox.textContent = getHint();
+      hintBox.classList.toggle('hidden', !hintOpen);
+      hintBtn.textContent = hintOpen ? 'ヒントを閉じる' : '観察メモ／ヒント';
+    });
+
+    const spawnRipple = (px, py, kind) => {
+      const rp = document.createElement('div');
+      rp.className = 'tap-ripple ' + (kind || '');
+      rp.style.left = px + '%'; rp.style.top = py + '%';
+      wrap.appendChild(rp); setTimeout(() => rp.remove(), 600);
+    };
+    const updateLight = (e) => {
+      const r = wrap.getBoundingClientRect();
+      light.style.setProperty('--lx', clamp(((e.clientX - r.left) / r.width) * 100, 0, 100).toFixed(1) + '%');
+      light.style.setProperty('--ly', clamp(((e.clientY - r.top) / r.height) * 100, 0, 100).toFixed(1) + '%');
+    };
+
+    let downPos = null, fbIdx = 0;
+    const onDown = (e) => { AudioFX.unlock(); downPos = { x: e.clientX, y: e.clientY }; updateLight(e); wrap.classList.add('shining'); };
+    const onMove = (e) => { if (downPos) updateLight(e); };
+    const onUp = (e) => {
+      wrap.classList.remove('shining');
+      if (!downPos) return;
+      const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+      downPos = null; if (dist > 28) return;
+      const r = wrap.getBoundingClientRect();
+      const px = clamp(((e.clientX - r.left) / r.width) * 100, 0, 100);
+      const py = clamp(((e.clientY - r.top) / r.height) * 100, 0, 100);
+      State.tapCounts[areaId] = (State.tapCounts[areaId] || 0) + 1;
+      tapCountEl.textContent = String(State.tapCounts[areaId]);
+      log(`tap ${areaId}: x=${px.toFixed(1)}% y=${py.toFixed(1)}%`);
+
+      const hit = zones.find(z => px >= z.x1 && px <= z.x2 && py >= z.y1 && py <= z.y2);
+      if (hit) {
+        const res = hit.onInspect({ areaId, showMessage, refreshPouch, setImage, equipped: State.equippedItem });
+        const kind = res && res.kind ? res.kind : '';
+        spawnRipple(px, py, kind);
+        if (kind === 'key-event') { vibrate([25, 30, 25]); }
+        else if (kind === 'clue') { if (!res || !res.silent) AudioFX.noaPing(); vibrate(18); }
+        else { if (!res || !res.silent) AudioFX.click(); }
+      } else {
+        spawnRipple(px, py, ''); AudioFX.click();
+        showMessage({ tag: '観察', type: 'narration', label: '', text: fallbackTexts[fbIdx % fallbackTexts.length] });
+        fbIdx++;
+      }
+      hintBox.textContent = getHint();
+    };
+    wrap.addEventListener('pointerdown', onDown);
+    wrap.addEventListener('pointermove', onMove);
+    wrap.addEventListener('pointerup', onUp);
+    wrap.addEventListener('pointercancel', () => { downPos = null; wrap.classList.remove('shining'); });
+
+    // Fleeting silent ghost apparition (while Ritsu is unpurified)
+    let lastGhostAt = 0;
+    const spawnGhostGlimpse = (force = false) => {
+      if (!force && State.flags.s3Delivered) return;
+      const now = performance.now();
+      if (!force && now - lastGhostAt < 10500) return;
+      lastGhostAt = now;
+      const pos = areaCfg.ghostSpot || { x: 60, y: 52 };
+      const el = document.createElement('div');
+      const isRaw = State.items.letter && !State.flags.s3Delivered;
+      el.className = 'ghost-glimpse' + (isRaw ? ' raw' : '');
+      el.style.left = (pos.x + (Math.random() - 0.5) * 6) + '%';
+      el.style.top = pos.y + '%';
+      el.innerHTML = `<svg viewBox="0 0 80 130" width="78" height="128" aria-hidden="true">
+        <defs><radialGradient id="ghAura" cx="50%" cy="38%" r="55%">
+          <stop offset="0%" stop-color="${isRaw ? '#ff9d9d' : '#c6f1ff'}" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="#3a7a92" stop-opacity="0"/>
+        </radialGradient></defs>
+        <ellipse cx="40" cy="52" rx="34" ry="50" fill="url(#ghAura)"/>
+        <ellipse cx="41" cy="27" rx="11" ry="13" fill="rgba(220,244,252,0.72)"/>
+        <path d="M29 22c2-11 22-12 24 0 2 9-1 18-3 22-4-4-6-10-12-10s-7 6-9 10c-2-5-2-14 0-22z" fill="rgba(26,42,52,0.85)"/>
+        <circle cx="37" cy="28" r="1.4" fill="#eefcff"/><circle cx="44" cy="28" r="1.4" fill="#eefcff"/>
+        <path d="M28 42c6-4 20-4 26 0l4 46c-8 10-26 12-34 0l4-46z" fill="rgba(195,234,246,0.46)"/>
+        <path d="M30 48c-8 6-14 14-21 20l-4-2 2 5 5 1 2-3c7-5 14-12 20-16z" fill="rgba(228,248,255,0.78)"/>
+        <path d="M51 48c5 8 7 18 8 28" stroke="rgba(205,236,246,0.42)" stroke-width="5" stroke-linecap="round" fill="none"/>
+      </svg>`;
+      wrap.appendChild(el);
+      if (!force) setBPM(State.bpm + 4);
+      setTimeout(() => el.remove(), 1120);
+    };
+    window.__spawnGhostTest = () => spawnGhostGlimpse(true);
+
+    let ghostTimer = null;
+    const scheduleGhost = (delayMs) => {
+      if (ghostTimer) clearTimeout(ghostTimer);
+      if (State.flags.s3Delivered) return;
+      ghostTimer = setTimeout(() => {
+        if (State.step === areaId && !State.flags.s3Delivered) {
+          spawnGhostGlimpse(false); scheduleGhost(18000 + Math.random() * 9000);
+        }
+      }, delayMs);
+    };
+    scheduleGhost(areaId === 's3' ? 7500 : areaId === 's2' ? 11000 : 15000);
+    const tapGhostHook = () => {
+      if (State.flags.s3Delivered) return;
+      const c = State.tapCounts[areaId];
+      if ((areaId === 's2' && c === 3) || (areaId === 's3' && c === 2) || Math.random() < 0.2) {
+        setTimeout(() => { if (State.step === areaId) spawnGhostGlimpse(false); }, 320);
+      }
+    };
+    wrap.addEventListener('pointerup', tapGhostHook);
+
+    const stopFx = attachAmbientFX(document.getElementById('ex-fx'), fxType);
+    State.cleanupFn = () => {
+      if (ghostTimer) clearTimeout(ghostTimer);
+      wrap.removeEventListener('pointerup', tapGhostHook);
+      stopTw(); stopFx();
+      wrap.removeEventListener('pointerdown', onDown);
+      wrap.removeEventListener('pointermove', onMove);
+      wrap.removeEventListener('pointerup', onUp);
+    };
+    return { showMessage, refreshPouch, setImage };
+  }
+
+  /* =========================================================
+     Deliver Sequence & Deduction Mode
+     ========================================================= */
+  function openDeliverPanel(areaId, setImageFn) {
+    const pane = document.getElementById('stage').querySelector('.pane');
+    const d = EP.delivery;
+    pane.innerHTML = `
+      <div class="mail-box">
+        <div style="font-size:13px;color:var(--amber);font-weight:700;">${escapeHtml(d.title)}</div>
+        <p style="margin:0;font-size:12.5px;color:var(--muted);">${escapeHtml(d.desc)}</p>
+        <div class="mail-cards">
+          <div class="mail-chip" id="chip-a">${escapeHtml(d.cardA.title)}<br><span style="font-size:10px;opacity:0.75;">${escapeHtml(d.cardA.sub)}</span></div>
+          <div class="mail-chip" id="chip-b">${escapeHtml(d.cardB.title)}<br><span style="font-size:10px;opacity:0.75;">${escapeHtml(d.cardB.sub)}</span></div>
+        </div>
+        <button class="btn btn-amber" style="width:100%;" id="btn-deliver">${escapeHtml(d.btnLabel)}</button>
+        <button class="btn btn-ghost btn-sm" id="btn-deliver-back">まだ調べてみる</button>
+      </div>
+    `;
+    document.getElementById('btn-deliver-back').addEventListener('click', () => { AudioFX.click(); renderArea(areaId); });
+    document.getElementById('btn-deliver').addEventListener('click', () => {
+      State.flags.s3Delivered = true; State.flags.decryptedLog = true;
+      document.getElementById('chip-a')?.classList.add('merged');
+      document.getElementById('chip-b')?.classList.add('merged');
+      AudioFX.purifyChord(); flash(0.65, 600); setBPM(76); vibrate([30, 60, 40]);
+      if (setImageFn && d.cutImage) setImageFn(getImage(d.cutImage));
+      setTimeout(() => {
+        pane.innerHTML = '';
+        createStoryPlayer(pane, d.story, () => moveToArea(areaId), '閉じる');
+      }, 340);
+    });
+  }
+
+  function renderDeductionMode(returnArea = 's5') {
+    cleanupStage();
+    const ded = EP.deduction;
+    State.step = 'deduce'; State.loc = `${ded.barLabel} // ${ded.barSub}`;
+    State.signal = 'offline'; State.usbActive = false;
+    setBPM(86); AudioFX.setRainMode('deduce'); AudioFX.setBgmMood('deduce'); updateHUD();
+
+    const stage = document.getElementById('stage');
+    stage.innerHTML = `
+      <div class="scene-bar">
+        <span class="scene-bar-left"><strong>${escapeHtml(ded.barLabel)}</strong> ${escapeHtml(ded.barSub)}</span>
+        <button class="hud-btn" id="ded-back">中断</button>
+      </div>
+      <div class="deduce-hero" id="ded-hero">
+        <img src="${getImage(ded.portrait)}" alt="${escapeHtml(ded.portraitAlt || '')}" />
+        <div class="deduce-hero-scrim"></div>
+        <div class="deduce-top-row">
+          <span class="deduce-badge" id="ded-badge">STEP 1 / ${ded.questions.length}</span>
+          <span class="echo-chip ${echoCount() >= EP.echoes.order.length ? 'full' : ''}">思念 ${echoCount()}/${EP.echoes.order.length}</span>
+        </div>
+        <div class="deduce-step-bar"><div class="deduce-step-fill" id="ded-fill" style="width:0%"></div></div>
+      </div>
+      <div class="pane" style="gap:10px;">
+        <div class="story-box mio" id="ded-msg-box" style="cursor:pointer;">
+          <div class="speaker-row">
+            <span class="speaker-tag mio">天野 澪</span>
+            <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);" id="ded-sub"></span>
+          </div>
+          <p class="story-text" id="ded-text"></p>
+        </div>
+        <div class="deduce-choices" id="ded-choices"></div>
+      </div>
+    `;
+    document.getElementById('ded-back').addEventListener('click', () => { AudioFX.click(); moveToArea(returnArea); });
+
+    const badge = document.getElementById('ded-badge');
+    const fill = document.getElementById('ded-fill');
+    const sub = document.getElementById('ded-sub');
+    const textEl = document.getElementById('ded-text');
+    const choicesEl = document.getElementById('ded-choices');
+    const heroEl = document.getElementById('ded-hero');
+
+    let qIdx = 0, twTimer = null, twFull = '', typing = false, locked = false;
+    const finishTw = () => { if (!typing) return; typing = false; if (twTimer) { clearTimeout(twTimer); twTimer = null; } textEl.textContent = twFull; };
+    document.getElementById('ded-msg-box').addEventListener('click', finishTw);
+    const typeMsg = (msg) => {
+      if (twTimer) { clearTimeout(twTimer); twTimer = null; }
+      twFull = msg; typing = true; textEl.textContent = ''; let i = 0;
+      const tick = () => {
+        if (!typing) return;
+        if (i >= twFull.length) { typing = false; return; }
+        const ch = twFull[i++]; textEl.textContent += ch; AudioFX.textBlip('mio', ch);
+        const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 105 : (ch === '、' || ch === '…') ? 62 : 24;
+        twTimer = setTimeout(tick, delay);
+      };
+      tick();
+    };
+
+    const renderSolved = () => {
+      State.flags.deductionSolved = true;
+      heroEl.classList.add('solved');
+      badge.textContent = 'SOLVED // 整理完了';
+      sub.textContent = '成仏の方法が判明！';
+      fill.style.width = '100%';
+      AudioFX.setBgmMood('platform'); AudioFX.purifyChord(); flash(0.45, 420); vibrate([25, 40, 25]);
+      typeMsg(ded.solvedMsg);
+      const total = EP.echoes.order.length;
+      const bonusHtml = echoCount() >= total
+        ? `<div style="font-size:11.5px;color:#9de6bc;border-top:1px dashed rgba(157,230,188,0.35);padding-top:7px;margin-top:3px;"><strong>★ 完全共鳴ボーナス（残留思念 ${total}/${total}）</strong><br>${escapeHtml(ded.bonusFull)}</div>`
+        : `<div style="font-size:11px;color:var(--muted);padding-top:4px;">※ 残留思念はあと ${total - echoCount()} つ残っています（${total}/${total}で完全復号）。</div>`;
+      const tlRows = ded.timeline.map(r => `<div class="tl-row"><span class="tl-time">${escapeHtml(r.time)}</span><span><span class="${escapeHtml(r.whoClass)}">${escapeHtml(r.who)}</span>：${escapeHtml(r.text)}</span></div>`).join('');
+      choicesEl.innerHTML = `<div class="timeline-card"><div style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.1em;color:var(--amber);">1997.10.14 ―― 整理された真相</div>${tlRows}${bonusHtml}</div><button class="btn btn-amber" style="width:100%;" id="ded-go-next">${escapeHtml(ded.nextLabel)}</button>`;
+      document.getElementById('ded-go-next').addEventListener('click', () => { AudioFX.click(); moveToArea(ded.nextArea || 's5'); });
+    };
+
+    const renderQ = () => {
+      locked = false;
+      const q = ded.questions[qIdx];
+      badge.textContent = `STEP ${qIdx + 1} / ${ded.questions.length}`;
+      sub.textContent = q.title;
+      fill.style.width = `${Math.round((qIdx / ded.questions.length) * 100)}%`;
+      typeMsg(q.ask);
+      choicesEl.innerHTML = '';
+      q.choices.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = 'deduce-card';
+        b.innerHTML = `<span class="deduce-card-tag ${ch.tagCls || ''}">[${escapeHtml(ch.tag)}]</span><span class="deduce-card-text">${escapeHtml(ch.text)}</span>`;
+        b.addEventListener('click', () => {
+          if (locked) return;
+          if (ch.ok) {
+            locked = true; b.classList.add('picked-ok');
+            AudioFX.lockClick(true); vibrate([20, 30, 20]); typeMsg(q.okMsg);
+            fill.style.width = `${Math.round(((qIdx + 1) / ded.questions.length) * 100)}%`;
+            setTimeout(() => { qIdx++; if (qIdx >= ded.questions.length) renderSolved(); else renderQ(); }, 1450);
+          } else {
+            b.classList.remove('picked-ng'); void b.offsetWidth; b.classList.add('picked-ng');
+            AudioFX.click(); setBPM(State.bpm + 4); vibrate(45); typeMsg(q.ngMsg);
+          }
+        });
+        choicesEl.appendChild(b);
+      });
+    };
+    renderQ();
+    State.cleanupFn = () => { if (twTimer) clearTimeout(twTimer); };
+  }
+
+  /* =========================================================
+     Area Renderer & Special s4 Platform Logic
+     ========================================================= */
+  function moveToArea(areaId) {
+    if (State.area === areaId && State.step === areaId) { toast('すでにここにいる'); return; }
+    AudioFX.click();
+    State.visited[areaId] = true; State.area = areaId;
+    const cfg = EP.areas[areaId];
+    transitionTo(areaId, cfg ? cfg.transitionLabel : areaId, () => renderArea(areaId));
+  }
+
+  function renderArea(areaId) {
+    cleanupStage();
+    const cfg = EP.areas[areaId];
+    if (!cfg) return;
+    if (areaId === 's4' && EP.s4Special) { renderScene4Special(cfg, EP.s4Special); return; }
+
+    State.step = areaId; State.area = areaId;
+    State.time = cfg.time; State.loc = cfg.loc;
+    State.signal = cfg.signal; State.usbActive = false;
+    const bpm = (cfg.bpmWhenDelivered && State.flags.s3Delivered) ? cfg.bpmWhenDelivered : cfg.bpm;
+    setBPM(bpm); AudioFX.setRainMode(cfg.rainMode || 'inside');
+    if (cfg.firstEnterFlag && !State.flags[cfg.firstEnterFlag]) {
+      State.flags[cfg.firstEnterFlag] = true;
+      AudioFX.signalDrop(); vibrate([60, 40, 80]);
+      if (cfg.firstEnterGlitch) {
+        const app = document.getElementById('app'); app.classList.add('glitch-flash'); setTimeout(() => app.classList.remove('glitch-flash'), 450);
+      }
+    }
+    updateHUD();
+
+    const imgRule = pickRule(cfg.imageRules);
+    const initRule = pickRule(cfg.initialMsgRules) || { tag: '観察', type: 'narration', text: '' };
+
+    const zones = (cfg.zones || []).map(z => ({
+      label: z.label,
+      keyWhen: z.keyWhen,
+      x1: z.x1, y1: z.y1, x2: z.x2, y2: z.y2,
+      onInspect: (ctx) => {
+        const matched = pickRule(z.cases);
+        if (!matched) return { kind: '' };
+        runActions(matched.do, ctx);
+        return { kind: matched.kind || '', silent: !!matched.silent };
+      }
+    }));
+
+    buildExploreScene({
+      areaId,
+      imgSrc: getImage(imgRule ? imgRule.img : ''),
+      imgAlt: cfg.imgAlt,
+      fxType: cfg.fxType,
+      badgeNo: cfg.badgeNo,
+      badgeLabel: cfg.badgeLabel,
+      zones,
+      fallbackTexts: cfg.fallbackTexts || [],
+      initialMsg: { tag: initRule.tag, type: initRule.type, text: fmt(initRule.text) },
+      getHint: () => { const r = pickRule(cfg.hintRules); return r ? fmt(r.text) : ''; }
+    });
+  }
+
+  function renderScene4Special(cfg, sp) {
+    State.step = 's4'; State.area = 's4'; State.time = cfg.time; State.loc = cfg.loc;
+    const s4HasSoul = (State.flags.s3Delivered || State.items.letter) && !State.flags.rightArmSaved;
+    const isRawSoul = s4HasSoul && !State.flags.s3Delivered;
+    State.signal = 'online'; State.usbActive = s4HasSoul || State.flags.rightArmSaved;
+    setBPM(isRawSoul ? 108 : s4HasSoul ? 88 : 80); AudioFX.setRainMode('platform');
+    if (s4HasSoul && !State.flags.s4ReconnectedOnce) {
+      State.flags.s4ReconnectedOnce = true;
+      if (isRawSoul) AudioFX.revealSting(); else AudioFX.noaPing();
+      vibrate([40, 30, 40]);
+      const app = document.getElementById('app'); app.classList.add('glitch-flash'); setTimeout(() => app.classList.remove('glitch-flash'), 450);
+    }
+    updateHUD();
+
+    const openFinalChoice = () => {
+      const pane = document.getElementById('stage').querySelector('.pane');
+      pane.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'story-box clue';
+      if (isRawSoul) {
+        const c = sp.choiceRaw;
+        box.innerHTML = `
+          <div class="speaker-row"><span class="speaker-tag mio">天野 澪</span><span style="font-family:var(--font-mono);font-size:10px;color:var(--danger);">${escapeHtml(c.eyebrow)}</span></div>
+          <p class="story-text">${escapeHtml(c.text)}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+            <button class="btn btn-amber btn-sm" id="ch-back-purify">${escapeHtml(c.backLabel)}</button>
+            <button class="btn btn-ghost btn-sm" style="border-color:rgba(212,77,77,0.55);color:#ffb5b5;" id="ch-capture-raw">${escapeHtml(c.captureLabel)}</button>
+          </div>
+        `;
+        pane.appendChild(box);
+        document.getElementById('ch-back-purify').addEventListener('click', () => { AudioFX.click(); moveToArea('s2'); });
+        document.getElementById('ch-capture-raw').addEventListener('click', () => {
+          State.flags.finalChoice = 'raw'; AudioFX.revealSting(); setBPM(122); flash(0.32, 260);
+          createStoryPlayer(pane, c.lines, () => launchMinigame('mg4'), c.doneLabel);
+        });
+      } else {
+        const c = sp.choicePurified;
+        box.innerHTML = `
+          <div class="speaker-row"><span class="speaker-tag mio">天野 澪</span><span style="font-family:var(--font-mono);font-size:10px;color:var(--cyan);">${escapeHtml(c.eyebrow)}</span></div>
+          <p class="story-text">${escapeHtml(c.text)}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+            ${c.options.map(o => `<button class="btn ${o.btnClass} btn-sm" data-oid="${o.id}">${escapeHtml(o.label)}</button>`).join('')}
+          </div>
+        `;
+        pane.appendChild(box);
+        box.querySelectorAll('[data-oid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const opt = c.options.find(x => x.id === btn.dataset.oid);
+            State.flags.finalChoice = opt.id;
+            if (opt.sfx && AudioFX[opt.sfx]) AudioFX[opt.sfx]();
+            if (opt.bpm) setBPM(opt.bpm);
+            if (opt.flash) flash(opt.flash, 240);
+            createStoryPlayer(pane, opt.lines, () => launchMinigame('mg4'), opt.doneLabel);
+          });
+        });
+      }
+    };
+
+    const extraZones = (cfg.zones || []).map(z => ({
+      label: z.label, x1: z.x1, y1: z.y1, x2: z.x2, y2: z.y2,
+      onInspect: (ctx) => { const m = pickRule(z.cases); if (m) runActions(m.do, ctx); return { kind: m ? (m.kind || '') : '' }; }
+    }));
+
+    const pb = sp.postboxZone;
+    const zones = [
+      {
+        label: pb.label, isKey: s4HasSoul, x1: pb.x1, y1: pb.y1, x2: pb.x2, y2: pb.y2,
+        onInspect: ({ showMessage }) => {
+          if (!s4HasSoul) {
+            triggerMemoryEcho('postbox', {
+              showMessage, label: '赤いポストに残った思念',
+              actionHtml: `<button class="btn btn-ghost btn-sm" style="width:100%;">${escapeHtml(sp.postboxIdleAction)}</button>`,
+              onAction: () => showMessage({ tag: '観察', type: 'narration', label: '古い赤いポスト', text: sp.postboxIdleText })
+            });
+            return { kind: 'key-event', silent: true };
+          }
+          State.flags.s4SpiritSpotted = true;
+          const showSoulPrompt = () => {
+            if (isRawSoul) {
+              AudioFX.revealSting();
+              showMessage({ tag: '警告・未成仏', type: 'clue', label: '激しい自我ノイズ', text: sp.soulRawText, actionHtml: `<button class="btn btn-amber" style="width:100%;">どうするか選ぶ…</button>`, onAction: openFinalChoice });
+            } else {
+              AudioFX.noaPing();
+              showMessage({ tag: '天野 澪', type: 'clue', label: '自我の抜けた残像', text: sp.soulPurifiedText, actionHtml: `<button class="btn btn-amber" style="width:100%;">残像の前に立ち止まる…</button>`, onAction: openFinalChoice });
+            }
+          };
+          if (!State.echoes.postbox) {
+            triggerMemoryEcho('postbox', { showMessage, label: '赤いポストの残留思念', actionHtml: `<button class="btn btn-amber" style="width:100%;">目の前の『右腕』に向き合う</button>`, onAction: showSoulPrompt });
+          } else {
+            showSoulPrompt();
+          }
+          return { kind: 'key-event', silent: true };
+        }
+      },
+      ...extraZones
+    ];
+
+    buildExploreScene({
+      areaId: 's4',
+      imgSrc: getImage(s4HasSoul ? sp.imgSoul : sp.imgIdle),
+      imgAlt: s4HasSoul ? '草むした廃駅ホームで青白い魂が浮かぶ' : cfg.imgAlt,
+      fxType: s4HasSoul ? 'wisp' : 'rain',
+      badgeNo: cfg.badgeNo,
+      badgeLabel: isRawSoul ? sp.badgeRaw : (s4HasSoul ? sp.badgePurified : sp.badgeIdle),
+      initialMsg: isRawSoul ? sp.initRaw : (s4HasSoul ? sp.initPurified : sp.initIdle),
+      getHint: () => isRawSoul ? sp.hintRaw : (s4HasSoul ? sp.hintPurified : sp.hintIdle),
+      fallbackTexts: [...cfg.fallbackTexts, s4HasSoul ? 'スマホに挿さったUSBメモリが、かすかに熱を帯びている……。' : '静かな雨音だけがホームに響いている。'],
+      zones
+    });
+  }
+
+  /* =========================================================
+     Title, Prologue, Minigame Dispatcher & Ending
+     ========================================================= */
+  function renderTitle() {
+    State.step = 'title'; State.time = EP.meta.titleTime || '02:38'; State.signal = 'online'; State.usbActive = false;
+    updateHUD();
+    const stage = document.getElementById('stage');
+    stage.innerHTML = `
+      <div class="title-screen">
+        <img class="title-bg" src="${getImage(EP.meta.titleBg)}" alt="${escapeHtml(EP.meta.episodeTitle)}" />
+        <div class="title-scrim"></div>
+        <canvas class="title-rain" id="title-rain"></canvas>
+        <div class="title-content">
+          <div class="eyebrow">${escapeHtml(EP.meta.eyebrow)}</div>
+          <h1 class="title-logo">${escapeHtml(EP.meta.title)}</h1>
+          <p class="title-ep">${escapeHtml(EP.meta.episodeTitle)}</p>
+          <p class="title-sub">${escapeHtml(EP.meta.subtitle).replaceAll('\n', '<br>')}</p>
+          <button class="btn btn-primary" id="btn-start">${escapeHtml(EP.meta.startLabel)}</button>
+          <div class="audio-notice">
+            <div class="audio-notice-row">
+              <span>※ 音テストで確認できます</span>
+              <button class="hud-btn active" id="title-sound-test">音テスト</button>
+            </div>
+            <div class="audio-diag" id="title-audio-diag">音声状態: 未初期化（タップで起動）</div>
+          </div>
+        </div>
+      </div>
+    `;
+    const stopRain = attachAmbientFX(document.getElementById('title-rain'), 'rain');
+    AudioFX.updateStatusUI();
+    document.getElementById('title-sound-test').addEventListener('click', () => AudioFX.testBoth());
+    document.getElementById('btn-start').addEventListener('click', () => {
+      AudioFX.unlock(); AudioFX.setRainMode('outside'); AudioFX.noaPing(); vibrate(30);
+      stopRain(); transitionTo('prologue', 'USB MOUNTING...', renderPrologue);
+    });
+  }
+
+  function renderPrologue() {
+    cleanupStage();
+    const pr = EP.prologue;
+    State.step = 'prologue'; State.time = pr.beats[0].time; State.loc = pr.beats[0].loc;
+    State.signal = 'online'; State.usbActive = true;
+    setBPM(78); AudioFX.setRainMode('outside'); updateHUD();
+
+    const stage = document.getElementById('stage');
+    stage.innerHTML = `
+      <div class="scene-bar">
+        <span class="scene-bar-left"><strong>序章</strong> きっかけ</span>
+        <button class="hud-btn" id="pro-skip">スキップ</button>
+      </div>
+      <div class="cut-frame" style="aspect-ratio:16/10;"><img id="pro-img" src="${getImage(pr.beats[0].img)}" alt="" /></div>
+      <div class="pane" id="pro-pane" style="justify-content:center;padding-top:18px;padding-bottom:28px;"></div>
+    `;
+    document.getElementById('pro-skip').addEventListener('click', () => {
+      AudioFX.click(); transitionTo(pr.skipTarget, pr.skipLabel, () => renderArea(pr.skipTarget));
+    });
+
+    const pImg = document.getElementById('pro-img');
+    const pane = document.getElementById('pro-pane');
+    let bi = 0, twTimer = null;
+    const renderBeat = () => {
+      if (twTimer) { clearTimeout(twTimer); twTimer = null; }
+      const item = pr.beats[bi];
+      State.time = item.time; State.loc = item.loc; updateHUD();
+      const targetSrc = getImage(item.img);
+      if (pImg.src !== targetSrc) pImg.src = targetSrc;
+      if (item.flash) { AudioFX.noaPing(); flash(0.28, 220); }
+      const isLast = bi >= pr.beats.length - 1;
+      const sp = EP.speakers[item.type] || EP.speakers.narration;
+      const tag = sp.tag || 'モノローグ';
+      const side = getPortraitSide(item.type, tag);
+      const box = document.createElement('div');
+      box.className = 'story-box ' + item.type + (side === 'right' ? ' side-right' : '');
+      const leftPt = side === 'left' ? `<div class="dlg-portrait left"><img src="${getImage('face_mio')}" alt="天野 澪" /></div>` : '';
+      const rightPt = side === 'right' ? `<div class="dlg-portrait right"><img src="${getImage('face_noa')}" alt="N.O.A." /></div>` : '';
+      box.innerHTML = `<div class="dlg-row">${leftPt}<div class="dlg-main"><div class="speaker-row"><span class="speaker-tag ${item.type}">${escapeHtml(tag)}</span></div><p class="story-text"></p><div class="story-footer"><span>${bi + 1} / ${pr.beats.length}</span><span class="sp-hint">…</span></div></div>${rightPt}</div>`;
+      pane.innerHTML = ''; pane.appendChild(box);
+      const pEl = box.querySelector('.story-text'), hintEl = box.querySelector('.sp-hint');
+      const btn = document.createElement('button');
+      btn.className = 'btn ' + (item.btnClass || 'btn-primary'); btn.textContent = pr.doneLabel || '進む'; btn.classList.add('hidden');
+      btn.addEventListener('click', () => { AudioFX.click(); transitionTo(pr.skipTarget, pr.skipLabel, () => renderArea(pr.skipTarget)); });
+      if (isLast) pane.appendChild(btn);
+
+      let typing = true, i = 0; const full = item.text || '';
+      const finish = () => { if (!typing) return; typing = false; if (twTimer) { clearTimeout(twTimer); twTimer = null; } pEl.textContent = full; hintEl.textContent = isLast ? '下のボタンで進行' : 'タップで次へ ▸'; if (isLast) btn.classList.remove('hidden'); };
+      const tick = () => {
+        if (!typing) return;
+        if (i >= full.length) { finish(); return; }
+        const ch = full[i++]; pEl.textContent += ch; AudioFX.textBlip(item.type || 'narration', ch);
+        const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 120 : (ch === '、' || ch === '…' || ch === '―') ? 75 : 28;
+        twTimer = setTimeout(tick, delay);
+      };
+      tick();
+      box.style.cursor = 'pointer';
+      box.addEventListener('click', () => { if (typing) { finish(); return; } if (!isLast) { AudioFX.click(); bi++; renderBeat(); } });
+    };
+    renderBeat();
+    State.cleanupFn = () => { if (twTimer) clearTimeout(twTimer); };
+  }
+
+  function launchMinigame(id) {
+    const fn = window.MiniGames && window.MiniGames[id];
+    if (!fn) { toast(`未実装のミニゲーム: ${id}`); return; }
+    fn({
+      State, episode: EP, getImage,
+      cleanupStage, updateHUD, setBPM, clamp, toast, flash, vibrate, transitionTo, createStoryPlayer,
+      moveToArea, showItemGet, renderEnding,
+      giveItem: (itemId) => { State.items[itemId] = true; },
+      getFlag: (k) => !!State.flags[k],
+      setFlag: (k, v) => { State.flags[k] = v; },
+    });
+  }
+
+  function renderEnding() {
+    cleanupStage();
+    const end = EP.ending;
+    State.step = 'ending'; State.time = end.time; State.loc = end.loc;
+    State.signal = 'online'; State.usbActive = true; State.flags.rightArmSaved = true;
+    const purified = !!State.flags.s3Delivered;
+    setBPM(purified ? 82 : 104); AudioFX.setRainMode('quiet');
+    if (purified) AudioFX.endingTheme(); else AudioFX.revealSting();
+    updateHUD();
+
+    const routeBadge = purified
+      ? `<span class="pill sig-online">${escapeHtml(end.badgePurified)}</span>`
+      : `<span class="pill sig-offline">${escapeHtml(end.badgeRaw)}</span>`;
+    const chKey = !purified ? 'raw' : (State.flags.finalChoice || 'default');
+    const choiceNote = end.choiceNotes[chKey] || end.choiceNotes.default;
+    const logExtra = purified ? (end.logExtras[State.flags.finalChoice] || '') : '';
+    const totalEcho = EP.echoes.order.length;
+
+    document.getElementById('stage').innerHTML = `
+      <div class="pane">
+        <div class="ending-card">
+          <div class="eyebrow">EPISODE 01 CLEAR</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+            ${routeBadge}
+            <span class="echo-chip ${echoCount() >= totalEcho ? 'full' : ''}">残留思念 ${echoCount()}/${totalEcho}</span>
+          </div>
+          <div class="silhouette-stage">
+            <svg width="86" height="122" viewBox="0 0 86 122" aria-label="右腕だけが赤く点灯した人型シルエット">
+              <circle cx="43" cy="18" r="11" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
+              <path d="M29 33h28l3 42H51v38h-6V79h-4v34h-6V75H26l3-42z" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
+              <path d="M28 36L11 66l6 4 13-22z" fill="${purified ? '#c96f6f' : '#e03535'}" stroke="${purified ? '#f2b8b8' : '#ff9a9a'}" stroke-width="1.6">
+                <animate attributeName="opacity" values="${purified ? '0.62;0.92;0.62' : '0.8;1;0.8'}" dur="${purified ? '2.2s' : '0.9s'}" repeatCount="indefinite"/>
+              </path>
+              <path d="M58 36l17 30-6 4-13-22z" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <p style="margin:0;font-family:var(--font-serif);font-size:13.5px;line-height:1.85;color:var(--text);">
+            画面端には人型のシルエットアイコンが浮かび上がり、「右腕」の部分だけが点灯している。<br>
+            ${escapeHtml(choiceNote)}<br>
+            あと4つ揃えば、このAIは本当に『五体満足』の肉体を手に入れてしまう――。
+          </p>
+          <div style="width:100%;height:1px;background:var(--line);margin:4px 0;"></div>
+          <div style="font-family:var(--font-serif);font-size:17px;letter-spacing:0.12em;">${escapeHtml(end.title)}</div>
+          <div style="font-size:12px;color:var(--amber);">${escapeHtml(end.next)}</div>
+          <div class="btn-row" style="width:100%;">
+            <button class="btn btn-ghost btn-sm" id="end-log">復号ログを見る</button>
+            <button class="btn btn-ghost btn-sm" id="end-photo">撮影写真を見る</button>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" id="end-replay">最初からもう一度遊ぶ</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('end-log').addEventListener('click', () => {
+      AudioFX.click();
+      if (!purified) {
+        openModal('復号データ：1997.10.14_log', `<div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / CORRUPTED</div><span style="color:#8b2c2c;font-weight:700;">[復号失敗：未成仏のまま封印されたため破損]</span><br><br>${escapeHtml(end.logCorrupted)}</div>`);
+      } else {
+        const allNote = echoCount() >= totalEcho ? end.logAllEchoes : `<br><br><span style="color:#666;">[残留思念記録：${echoCount()}/${totalEcho}]（すべて集めると完全復号）</span>`;
+        openModal('復号データ：1997.10.14_log', `<img class="inv-preview-img" src="${getImage('cut_1997')}" alt="" style="margin-bottom:10px;" /><div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / RECOVERED</div>${end.logRecovered}${logExtra}${allNote}</div>`);
+      }
+    });
+    document.getElementById('end-photo').addEventListener('click', () => {
+      AudioFX.click();
+      openModal('USB保存写真（1 / 5）', `<div class="photo-frame"><img src="${State.capturedPhotoUrl || getImage('scene4')}" alt="保存済み写真" /><div class="photo-meta"><span>第1の魂：右腕</span><span>${purified ? '自我ノイズ：0%（抜け殻）' : '自我ノイズ：98%（未成仏）'}</span></div></div>`);
+    });
+    document.getElementById('end-replay').addEventListener('click', () => {
+      AudioFX.click(); resetProgress(); transitionTo('title', 'REBOOTING...', renderTitle);
+    });
+  }
+
+  /* =========================================================
+     Bootstrap & Global Controls
+     ========================================================= */
+  function wireControls() {
+    document.getElementById('ig-msg-box').addEventListener('click', () => { if (igTwTyping) igFinishTw(); });
+    document.getElementById('ig-action').addEventListener('click', () => { AudioFX.click(); igFinishTw(); if (igOnAction) igOnAction(); });
+    document.getElementById('ig-ok').addEventListener('click', () => {
+      AudioFX.click(); igFinishTw();
+      document.getElementById('item-get-overlay').classList.add('hidden');
+      const fn = igOnClose; igOnClose = null; igOnAction = null; if (fn) fn();
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      AudioFX.unlock(); const next = !AudioFX.enabled; AudioFX.setEnabled(next);
+      if (next) AudioFX.noaPing();
+      toast(next ? `音声ON (${AudioFX.lastDiag})` : 'ミュートにしました');
+    });
+
+    const dbgDrawer = document.getElementById('debug-drawer');
+    document.getElementById('btn-dbg').addEventListener('click', () => dbgDrawer.classList.toggle('hidden'));
+    document.getElementById('dbg-close').addEventListener('click', () => dbgDrawer.classList.add('hidden'));
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+
+    document.getElementById('dbg-hotspots').addEventListener('click', (e) => {
+      State.debugHotspots = !State.debugHotspots;
+      document.getElementById('app').classList.toggle('debug-mode', State.debugHotspots);
+      e.currentTarget.textContent = `判定枠: ${State.debugHotspots ? 'ON' : 'OFF'}`;
+      toast(`判定枠：${State.debugHotspots ? '表示' : '非表示'}`);
+    });
+    document.getElementById('dbg-audio-test').addEventListener('click', () => AudioFX.testBoth());
+    document.getElementById('dbg-jingle-test').addEventListener('click', () => {
+      AudioFX.unlock(); AudioFX.setEnabled(true); AudioFX.itemGetJingle('amber');
+      toast('タラリーン♪（アイテム獲得ジングル試聴）');
+    });
+    document.getElementById('dbg-ghost-test').addEventListener('click', () => {
+      AudioFX.unlock(); dbgDrawer.classList.add('hidden');
+      if (window.__spawnGhostTest) window.__spawnGhostTest();
+      else toast('探索画面で押すと律の幽霊が出現します');
+    });
+    document.getElementById('dbg-phone-test').addEventListener('click', () => {
+      AudioFX.unlock(); dbgDrawer.classList.add('hidden');
+      openKeypadModal('payphone', () => {
+        flashEchoOverlay('1997.10.14 21:43', '留守電の残響 — 律');
+        AudioFX.memoryEcho(); toast('留守電の残留思念（テスト再生）');
+      });
+    });
+    document.getElementById('dbg-deduce-test').addEventListener('click', () => {
+      AudioFX.unlock(); dbgDrawer.classList.add('hidden');
+      State.items.letter = true; State.items.reply = true; State.flags.deductionSolved = false;
+      EP.echoes.order.forEach(k => { State.echoes[k] = true; });
+      transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode('s5'));
+    });
+
+    dbgDrawer.querySelectorAll('[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        AudioFX.unlock(); const target = btn.dataset.jump; dbgDrawer.classList.add('hidden');
+        if (target === 'title') renderTitle();
+        else if (target === 'mg1') launchMinigame('mg1');
+        else if (target === 'mg2b') { State.items.key = true; State.items.spray = true; launchMinigame('mg2b'); }
+        else if (target === 'mg4') { State.flags.s3Delivered = true; launchMinigame('mg4'); }
+        else if (target === 'ending') renderEnding();
+        else if (EP.areas[target]) { State.visited[target] = true; State.area = target; renderArea(target); }
+      });
+    });
+  }
+
+  async function boot() {
+    AudioFX.bindHost({ getState: () => State, toast });
+    wireControls();
+    const epId = new URLSearchParams(location.search).get('ep') || 'ep01';
+    try {
+      const res = await fetch(`episodes/${epId}.json`, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      EP = await res.json();
+      IMAGES = EP.images || {};
+      resetProgress();
+      renderTitle();
+      log(`loaded episode: ${epId}`);
+    } catch (err) {
+      document.getElementById('stage').innerHTML = `<div class="pane" style="justify-content:center;align-items:center;text-align:center;"><div class="story-box"><strong>シナリオ読み込みエラー</strong><p class="story-text">episodes/${escapeHtml(epId)}.json を読み込めませんでした。\n${escapeHtml(err.message)}</p></div></div>`;
+    }
+  }
+
+  boot();
+})();
