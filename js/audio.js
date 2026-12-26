@@ -9,6 +9,91 @@
   const _state = () => (_host.getState ? _host.getState() : { step: 'title', bpm: 88 });
   const toast = (msg, dur) => { if (_host.toast) _host.toast(msg, dur); };
 
+  /* =========================================================
+     Synthesized PCM WAV Data URI Generator (HTML5 <audio> fallback)
+     Works even when AudioContext is suspended/restricted in WebViews
+     ========================================================= */
+  function buildWavUrl(samples, sampleRate = 44100) {
+    const numSamples = samples.length;
+    const buffer = new ArrayBuffer(44 + numSamples * 2);
+    const view = new DataView(buffer);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, numSamples * 2, true);
+    for (let i = 0; i < numSamples; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    try {
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+        return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+      }
+    } catch (_) {}
+    let bin = '';
+    const bytes = new Uint8Array(buffer);
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return 'data:audio/wav;base64,' + btoa(bin);
+  }
+
+  function makeToneWav(notes, sr = 44100) {
+    const totalDur = Math.max(...notes.map(n => n.start + n.dur));
+    const len = Math.floor(totalDur * sr);
+    const buf = new Float32Array(len);
+    for (const n of notes) {
+      const i0 = Math.floor(n.start * sr);
+      const i1 = Math.min(len, Math.floor((n.start + n.dur) * sr));
+      for (let i = i0; i < i1; i++) {
+        const t = (i - i0) / sr;
+        const p = t / n.dur;
+        const freq = n.fEnd ? n.fStart * Math.pow(n.fEnd / n.fStart, p) : n.fStart;
+        const env = Math.min(1, t / 0.008) * Math.exp(-t * (n.decay || 6));
+        const val = n.noise ? (Math.random() * 2 - 1) : Math.sin(2 * Math.PI * freq * t);
+        buf[i] += val * (n.gain || 0.4) * env;
+      }
+    }
+    return buildWavUrl(buf, sr);
+  }
+
+  const WAV_BANK = {};
+  const initWavBank = () => {
+    try {
+      const uris = {
+        ping:    makeToneWav([{ start: 0, dur: 0.28, fStart: 740, gain: 0.55, decay: 7 }, { start: 0.09, dur: 0.36, fStart: 1110, gain: 0.5, decay: 6 }]),
+        tap:     makeToneWav([{ start: 0, dur: 0.07, fStart: 360, fEnd: 160, gain: 0.45, decay: 22 }]),
+        clue:    makeToneWav([{ start: 0, dur: 0.22, fStart: 523, gain: 0.45, decay: 8 }, { start: 0.08, dur: 0.28, fStart: 659, gain: 0.45, decay: 7 }]),
+        metal:   makeToneWav([{ start: 0, dur: 0.3, fStart: 1320, gain: 0.4, decay: 9 }, { start: 0, dur: 0.25, fStart: 1980, gain: 0.25, decay: 11 }]),
+        drop:    makeToneWav([{ start: 0, dur: 0.35, fStart: 460, fEnd: 75, gain: 0.45, decay: 5 }]),
+        purify:  makeToneWav([{ start: 0, dur: 0.8, fStart: 392, gain: 0.32, decay: 3 }, { start: 0.1, dur: 0.8, fStart: 494, gain: 0.3, decay: 3 }, { start: 0.2, dur: 0.9, fStart: 587, gain: 0.3, decay: 3 }]),
+        shutter: makeToneWav([{ start: 0, dur: 0.09, fStart: 0, noise: true, gain: 0.7, decay: 26 }, { start: 0.16, dur: 0.4, fStart: 1180, fEnd: 200, gain: 0.38, decay: 5 }]),
+        heart:   makeToneWav([{ start: 0, dur: 0.14, fStart: 128, fEnd: 46, gain: 0.52, decay: 11 }, { start: 0.18, dur: 0.12, fStart: 102, fEnd: 42, gain: 0.36, decay: 12 }]),
+      };
+      for (const [k, uri] of Object.entries(uris)) {
+        const a = new Audio();
+        a.preload = 'auto';
+        a.playsInline = true;
+        a.src = uri;
+        a.volume = 0.85;
+        WAV_BANK[k] = a;
+      }
+    } catch (e) {
+      console.warn('WAV bank err: ' + e.message);
+    }
+  };
+
+
   const AudioFX = {
     bindHost(h) { _host = { ..._host, ...(h || {}) }; },
     ctx: null,
