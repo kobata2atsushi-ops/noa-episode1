@@ -320,16 +320,91 @@
     clearTimeout(echoOverlayTimer);
     echoOverlayTimer = setTimeout(() => ov.classList.remove('active'), 3800);
   }
-  function triggerMemoryEcho(id, { showMessage, label, actionHtml, onAction, silentToast } = {}) {
+  let efOnAction = null, efTwTimer = null, efTwFull = '', efTwTyping = false;
+  const efFinishTw = () => {
+    if (!efTwTyping) return;
+    efTwTyping = false;
+    if (efTwTimer) { clearTimeout(efTwTimer); efTwTimer = null; }
+    const el = document.getElementById('ef-voice-text');
+    if (el) el.textContent = efTwFull;
+  };
+  function openEchoFlashback(id, { isNew = false, actionLabel = '', actionClass = '', onAction = null } = {}) {
+    const def = EP.echoes.defs[id];
+    if (!def) return;
+    const ov = document.getElementById('echo-flash-overlay');
+    const card = document.getElementById('ef-card');
+    const imgEl = document.getElementById('ef-img');
+    const actBtn = document.getElementById('ef-action');
+    const vTextEl = document.getElementById('ef-voice-text');
+    if (!ov || !card) return;
+
+    if (efTwTimer) { clearTimeout(efTwTimer); efTwTimer = null; }
+    efTwTyping = false;
+
+    const total = EP.echoes.order.length;
+    card.className = 'echo-flash-card' + (def.voice === 'aoi' ? ' aoi' : '');
+    document.getElementById('ef-eyebrow').textContent = isNew ? 'NEW RESIDUAL MEMORY // 残留思念' : 'MEMORY PLAYBACK // 記憶再生';
+    document.getElementById('ef-count').textContent = `${echoCount()} / ${total}`;
+    document.getElementById('ef-date').textContent = def.ts || '';
+    document.getElementById('ef-who').textContent = def.who || '残留思念';
+    document.getElementById('ef-place').textContent = def.place || '';
+    const capEl = document.getElementById('ef-caption');
+    capEl.textContent = def.caption || '';
+    capEl.classList.toggle('hidden', !def.caption);
+
+    imgEl.classList.remove('ef-zoom');
+    imgEl.src = getImage(def.img || 'cut_1997');
+    imgEl.alt = def.place || '';
+
+    if (actionLabel && onAction) {
+      actBtn.textContent = actionLabel;
+      actBtn.className = 'btn btn-sm ' + (actionClass || 'btn-ghost');
+      actBtn.style.width = '100%';
+      actBtn.classList.remove('hidden');
+      efOnAction = () => {
+        efFinishTw();
+        ov.classList.add('hidden');
+        const fn = onAction; efOnAction = null;
+        if (fn) fn();
+      };
+    } else {
+      actBtn.classList.add('hidden');
+      efOnAction = null;
+    }
+
+    vTextEl.textContent = '';
+    efTwFull = def.text || '';
+    efTwTyping = true;
+    let i = 0;
+    const voice = def.voice === 'aoi' ? 'aoi' : 'spirit';
+    const tick = () => {
+      if (!efTwTyping) return;
+      if (i >= efTwFull.length) { efTwTyping = false; return; }
+      const ch = efTwFull[i++];
+      vTextEl.textContent += ch;
+      AudioFX.textBlip(voice, ch);
+      const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 125 : (ch === '、' || ch === '…' || ch === '―') ? 80 : 30;
+      efTwTimer = setTimeout(tick, delay);
+    };
+    efTwTimer = setTimeout(tick, 320);
+
+    ov.classList.remove('hidden');
+    card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    card.scrollTop = 0;
+    requestAnimationFrame(() => imgEl.classList.add('ef-zoom'));
+    AudioFX.memoryEcho();
+    flash(0.32, 340);
+    vibrate([30, 50, 30]);
+  }
+
+  function triggerMemoryEcho(id, { showMessage, label, actionHtml, onAction, actionLabel, actionClass, silentToast } = {}) {
     const def = EP.echoes.defs[id];
     if (!def) return;
     const isNew = !State.echoes[id];
     State.echoes[id] = true;
     updateEchoChip();
     flashEchoOverlay(def.ts, def.who);
-    AudioFX.memoryEcho();
-    vibrate([25, 45, 25]);
-    if (isNew && !silentToast) toast(`残留思念に触れた（${echoCount()}/5）`, 2600);
+    if (isNew && !silentToast) toast(`残留思念に触れた（${echoCount()}/${EP.echoes.order.length}）`, 2600);
     if (showMessage) {
       showMessage({
         tag: `${def.ts} ／ ${def.who}`,
@@ -338,8 +413,10 @@
         text: def.text,
         actionHtml,
         onAction,
+        instant: true,
       });
     }
+    openEchoFlashback(id, { isNew, actionLabel, actionClass, onAction });
   }
   function openEchoLogModal(returnArea) {
     AudioFX.click();
@@ -348,12 +425,14 @@
       const d = EP.echoes.defs[id];
       const got = !!State.echoes[id];
       return `
-        <div class="echo-log-item ${got ? 'got' : ''} ${d.voice === 'aoi' ? 'aoi' : ''}">
+        <div class="echo-log-item ${got ? 'got' : ''} ${d.voice === 'aoi' ? 'aoi' : ''}" ${got ? `data-echo-replay="${id}"` : ''}>
           <div class="echo-log-head">
             <span>${got ? `${d.ts} ／ ${d.who}` : '？？？？.？？.？？ ／ 未回収'}</span>
             <span>${got ? d.place : '手がかり'}</span>
           </div>
-          <div class="echo-log-body">${got ? d.text : `場所ヒント：${d.hint}`}</div>
+          ${got && d.img
+            ? `<div class="echo-log-row"><img class="echo-log-thumb" src="${getImage(d.img)}" alt="" /><div style="flex:1;min-width:0;"><div class="echo-log-body">${d.caption || d.text}</div><div class="echo-replay-hint">タップで回想を再生 ▸</div></div></div>`
+            : `<div class="echo-log-body">${got ? d.text : `場所ヒント：${d.hint}`}</div>`}
         </div>
       `;
     }).join('');
@@ -365,6 +444,12 @@
         ? `<button class="btn btn-amber" style="width:100%;" id="el-go-deduce">状況推理モードで記憶を整理する</button>`
         : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${!lettersOk ? '手紙を2通集め、' : ''}残留思念をあと <strong>${needEchoCount()}つ</strong> 集めると状況推理モードに入れます（5/5で完全共鳴）。</div>`;
     openModal(`残留思念の記録（${c} / ${EP.echoes.order.length}）`, `<div class="echo-log-list">${rows}</div>${footerHtml}`);
+    document.querySelectorAll('[data-echo-replay]').forEach(card => {
+      card.addEventListener('click', () => {
+        const eid = card.dataset.echoReplay;
+        openEchoFlashback(eid, { isNew: false });
+      });
+    });
     const goBtn = document.getElementById('el-go-deduce');
     if (goBtn) {
       goBtn.addEventListener('click', () => {
@@ -661,6 +746,8 @@
         triggerMemoryEcho(act.id, {
           showMessage: ctx.showMessage,
           label: act.label,
+          actionLabel: act.actionLabel || '',
+          actionClass: act.actionClass || 'btn-ghost btn-sm',
           actionHtml: act.actionLabel ? `<button class="btn ${act.actionClass || 'btn-ghost btn-sm'}" style="width:100%;">${escapeHtml(act.actionLabel)}</button>` : '',
           onAction: act.onAction ? () => runActions([act.onAction], ctx) : undefined
         });
@@ -671,15 +758,17 @@
         const willAfter = echoCount() + (State.echoes.office ? 0 : 1);
         const canDedNow = hasBoth && !State.flags.deductionSolved && willAfter >= minEcho();
         const needAfter = Math.max(0, minEcho() - willAfter);
-        const actionHtml = !hasBoth ? ''
-          : State.flags.deductionSolved ? `<button class="btn btn-amber" style="width:100%;">伝言箱へ2通を重ねて届ける</button>`
-          : canDedNow ? `<button class="btn btn-amber" style="width:100%;">状況推理モードで記憶を整理する</button>`
-          : `<button class="btn btn-ghost btn-sm" style="width:100%;">残留思念の記録を見る（あと ${needAfter} つ）</button>`;
+        const actLbl = !hasBoth ? ''
+          : State.flags.deductionSolved ? '伝言箱へ2通を重ねて届ける'
+          : canDedNow ? '状況推理モードで記憶を整理する'
+          : `残留思念の記録を見る（あと ${needAfter} つ）`;
+        const actCls = !hasBoth ? '' : (State.flags.deductionSolved || canDedNow) ? 'btn-amber' : 'btn-ghost btn-sm';
+        const actionHtml = actLbl ? `<button class="btn ${actCls}" style="width:100%;">${escapeHtml(actLbl)}</button>` : '';
         const onAction = !hasBoth ? undefined
           : State.flags.deductionSolved ? () => openDeliverPanel(ctx.areaId, ctx.setImage)
           : canDedNow ? () => transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(ctx.areaId))
           : () => openEchoLogModal(ctx.areaId);
-        triggerMemoryEcho('office', { showMessage: ctx.showMessage, label: '木製の伝言箱', actionHtml, onAction });
+        triggerMemoryEcho('office', { showMessage: ctx.showMessage, label: '木製の伝言箱', actionLabel: actLbl, actionClass: actCls, actionHtml, onAction });
         continue;
       }
       if (t === 'itemGet') {
@@ -836,7 +925,7 @@
       step();
     };
 
-    const showMessage = ({ tag, type, text, label, actionHtml, onAction }) => {
+    const showMessage = ({ tag, type, text, label, actionHtml, onAction, instant }) => {
       const side = getPortraitSide(type, tag);
       msgBox.className = 'story-box ' + (type || 'narration') + (side === 'right' ? ' side-right' : '');
       msgTag.className = 'speaker-tag ' + (type || '');
@@ -844,13 +933,19 @@
       foundTag.textContent = label || '';
       applyPortraitPair(ptLeft, ptRight, side);
       actionSlot.innerHTML = '';
-      typeText(text, () => {
+      const bindAction = () => {
         actionSlot.innerHTML = actionHtml || '';
         if (onAction) {
           const btn = actionSlot.querySelector('button');
           if (btn) btn.addEventListener('click', (ev) => { ev.stopPropagation(); onAction(); });
         }
-      }, type || 'narration');
+      };
+      if (instant) {
+        stopTw(); twTyping = false; msgText.textContent = text || '';
+        bindAction();
+      } else {
+        typeText(text, bindAction, type || 'narration');
+      }
     };
 
     const refreshPouch = () => { renderCommonInventory(pouch, useSlot, showMessage); refreshDbgZones(); };
@@ -1249,6 +1344,7 @@
           if (!s4HasSoul) {
             triggerMemoryEcho('postbox', {
               showMessage, label: '赤いポストに残った思念',
+              actionLabel: sp.postboxIdleAction, actionClass: 'btn-ghost btn-sm',
               actionHtml: `<button class="btn btn-ghost btn-sm" style="width:100%;">${escapeHtml(sp.postboxIdleAction)}</button>`,
               onAction: () => showMessage({ tag: '観察', type: 'narration', label: '古い赤いポスト', text: sp.postboxIdleText })
             });
@@ -1265,7 +1361,7 @@
             }
           };
           if (!State.echoes.postbox) {
-            triggerMemoryEcho('postbox', { showMessage, label: '赤いポストの残留思念', actionHtml: `<button class="btn btn-amber" style="width:100%;">目の前の『右腕』に向き合う</button>`, onAction: showSoulPrompt });
+            triggerMemoryEcho('postbox', { showMessage, label: '赤いポストの残留思念', actionLabel: '目の前の『右腕』に向き合う', actionClass: 'btn-amber', actionHtml: `<button class="btn btn-amber" style="width:100%;">目の前の『右腕』に向き合う</button>`, onAction: showSoulPrompt });
           } else {
             showSoulPrompt();
           }
@@ -1575,6 +1671,12 @@
   function wireControls() {
     document.getElementById('ig-msg-box').addEventListener('click', () => { if (igTwTyping) igFinishTw(); });
     document.getElementById('ig-action').addEventListener('click', () => { AudioFX.click(); igFinishTw(); if (igOnAction) igOnAction(); });
+    document.getElementById('ef-voice-box').addEventListener('click', () => { if (efTwTyping) efFinishTw(); });
+    document.getElementById('ef-action').addEventListener('click', () => { AudioFX.click(); if (efOnAction) efOnAction(); });
+    document.getElementById('ef-ok').addEventListener('click', () => {
+      AudioFX.click(); efFinishTw(); efOnAction = null;
+      document.getElementById('echo-flash-overlay').classList.add('hidden');
+    });
     document.getElementById('ig-ok').addEventListener('click', () => {
       AudioFX.click(); igFinishTw();
       document.getElementById('item-get-overlay').classList.add('hidden');
@@ -1612,8 +1714,7 @@
     document.getElementById('dbg-phone-test').addEventListener('click', () => {
       AudioFX.unlock(); dbgDrawer.classList.add('hidden');
       openKeypadModal('payphone', () => {
-        flashEchoOverlay('1997.10.14 21:43', '留守電の残響 — 律');
-        AudioFX.memoryEcho(); toast('留守電の残留思念（テスト再生）');
+        openEchoFlashback('phone', { isNew: true });
       });
     });
     document.getElementById('dbg-deduce-test').addEventListener('click', () => {
