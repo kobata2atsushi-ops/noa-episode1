@@ -1325,64 +1325,161 @@
   function renderPrologue() {
     cleanupStage();
     const pr = EP.prologue;
-    State.step = 'prologue'; State.time = pr.beats[0].time; State.loc = pr.beats[0].loc;
-    State.signal = 'online'; State.usbActive = true;
-    setBPM(78); AudioFX.setRainMode('outside'); updateHUD();
+    const beats = pr.beats || [];
+    const first = beats[0] || { img: "cut_usb", time: "00:42", loc: "", act: "序章" };
+    State.step = "prologue"; State.time = first.time; State.loc = first.loc;
+    State.signal = "online"; State.usbActive = false;
+    setBPM(first.bpm || 74); AudioFX.setRainMode(first.rainMode || "outside"); updateHUD();
 
-    const stage = document.getElementById('stage');
+    const stage = document.getElementById("stage");
     stage.innerHTML = `
       <div class="scene-bar">
-        <span class="scene-bar-left"><strong>序章</strong> きっかけ</span>
-        <button class="hud-btn" id="pro-skip">スキップ</button>
+        <span class="scene-bar-left"><strong id="pro-act-badge">序章</strong> <span id="pro-act-title">${escapeHtml(first.act || "きっかけ")}</span></span>
+        <button class="hud-btn active" id="pro-skip" type="button">スキップ ▸</button>
       </div>
-      <div class="cut-frame" style="aspect-ratio:16/10;"><img id="pro-img" src="${getImage(pr.beats[0].img)}" alt="" /></div>
-      <div class="pane" id="pro-pane" style="justify-content:center;padding-top:18px;padding-bottom:28px;"></div>
+      <div class="pro-frame" id="pro-frame">
+        <img class="pro-img" id="pro-img-a" src="${getImage(first.img)}" alt="" />
+        <img class="pro-img fade-out" id="pro-img-b" src="${getImage(first.img)}" alt="" />
+        <canvas class="fx-canvas" id="pro-fx"></canvas>
+        <div class="pro-vignette"></div>
+        <div class="pro-progress"><div class="pro-progress-fill" id="pro-fill"></div></div>
+      </div>
+      <div class="pane" id="pro-pane" style="justify-content:center;padding-top:16px;padding-bottom:24px;"></div>
     `;
-    document.getElementById('pro-skip').addEventListener('click', () => {
-      AudioFX.click(); transitionTo(pr.skipTarget, pr.skipLabel, () => renderArea(pr.skipTarget));
-    });
 
-    const pImg = document.getElementById('pro-img');
-    const pane = document.getElementById('pro-pane');
+    const doSkip = () => {
+      AudioFX.click();
+      transitionTo(pr.skipTarget, pr.skipLabel, () => renderArea(pr.skipTarget));
+    };
+    document.getElementById("pro-skip").addEventListener("click", doSkip);
+
+    const frame = document.getElementById("pro-frame");
+    const imgA = document.getElementById("pro-img-a");
+    const imgB = document.getElementById("pro-img-b");
+    const fxCanvas = document.getElementById("pro-fx");
+    const fill = document.getElementById("pro-fill");
+    const actTitle = document.getElementById("pro-act-title");
+    const pane = document.getElementById("pro-pane");
+
+    let activeSlot = 0, curImgKey = first.img, curFxType = first.fx || "rain";
+    let stopFx = attachAmbientFX(fxCanvas, curFxType);
+
+    const swapImg = (imgKey) => {
+      const targetSrc = getImage(imgKey);
+      if (imgKey === curImgKey) return;
+      curImgKey = imgKey;
+      const front = activeSlot === 0 ? imgB : imgA;
+      const back = activeSlot === 0 ? imgA : imgB;
+      front.classList.remove("zoom");
+      front.src = targetSrc;
+      front.classList.remove("fade-out");
+      back.classList.add("fade-out");
+      void front.offsetWidth;
+      requestAnimationFrame(() => front.classList.add("zoom"));
+      activeSlot = 1 - activeSlot;
+    };
+    requestAnimationFrame(() => imgA.classList.add("zoom"));
+
     let bi = 0, twTimer = null;
     const renderBeat = () => {
       if (twTimer) { clearTimeout(twTimer); twTimer = null; }
-      const item = pr.beats[bi];
-      State.time = item.time; State.loc = item.loc; updateHUD();
-      const targetSrc = getImage(item.img);
-      if (pImg.src !== targetSrc) pImg.src = targetSrc;
-      if (item.flash) { AudioFX.noaPing(); flash(0.28, 220); }
-      const isLast = bi >= pr.beats.length - 1;
+      const item = beats[bi];
+      State.time = item.time; State.loc = item.loc;
+      if (item.type === "noa" || item.type === "log") State.usbActive = true;
+      if (item.bpm) setBPM(item.bpm);
+      if (item.rainMode) AudioFX.setRainMode(item.rainMode);
+      updateHUD();
+
+      if (actTitle && item.act) actTitle.textContent = item.act;
+      if (fill) fill.style.width = `${Math.round(((bi + 1) / beats.length) * 100)}%`;
+
+      swapImg(item.img);
+
+      const nextFx = item.fx || "rain";
+      if (nextFx !== curFxType) {
+        curFxType = nextFx;
+        if (stopFx) stopFx();
+        stopFx = attachAmbientFX(fxCanvas, curFxType);
+      }
+
+      if (item.flash) {
+        const a = typeof item.flash === "number" ? item.flash : 0.28;
+        flash(a, item.flashDur || 240);
+      }
+      if (item.sfx && AudioFX[item.sfx]) AudioFX[item.sfx]();
+      else if (item.type === "noa") AudioFX.noaPing();
+
+      if (item.glitch) {
+        const app = document.getElementById("app");
+        app.classList.add("glitch-flash");
+        setTimeout(() => app.classList.remove("glitch-flash"), 460);
+      }
+      if (item.shake) {
+        frame.classList.remove("pro-shake");
+        void frame.offsetWidth;
+        frame.classList.add("pro-shake");
+      }
+      if (item.vibrate) vibrate(item.vibrate);
+
+      const isLast = bi >= beats.length - 1;
       const sp = EP.speakers[item.type] || EP.speakers.narration;
-      const tag = sp.tag || 'モノローグ';
+      const tag = item.tag || sp.tag || "モノローグ";
       const side = getPortraitSide(item.type, tag);
-      const box = document.createElement('div');
-      box.className = 'story-box ' + item.type + (side === 'right' ? ' side-right' : '');
-      const leftPt = side === 'left' ? `<div class="dlg-portrait left"><img src="${getImage('face_mio')}" alt="天野 澪" /></div>` : '';
-      const rightPt = side === 'right' ? `<div class="dlg-portrait right"><img src="${getImage('face_noa')}" alt="N.O.A." /></div>` : '';
-      box.innerHTML = `<div class="dlg-row">${leftPt}<div class="dlg-main"><div class="speaker-row"><span class="speaker-tag ${item.type}">${escapeHtml(tag)}</span></div><p class="story-text"></p><div class="story-footer"><span>${bi + 1} / ${pr.beats.length}</span><span class="sp-hint">…</span></div></div>${rightPt}</div>`;
-      pane.innerHTML = ''; pane.appendChild(box);
-      const pEl = box.querySelector('.story-text'), hintEl = box.querySelector('.sp-hint');
-      const btn = document.createElement('button');
-      btn.className = 'btn ' + (item.btnClass || 'btn-primary'); btn.textContent = pr.doneLabel || '進む'; btn.classList.add('hidden');
-      btn.addEventListener('click', () => { AudioFX.click(); transitionTo(pr.skipTarget, pr.skipLabel, () => renderArea(pr.skipTarget)); });
+      const box = document.createElement("div");
+      box.className = "story-box " + (item.type || "narration") + (side === "right" ? " side-right" : "");
+      const leftPt = side === "left" ? `<div class="dlg-portrait left"><img src="${getImage("face_mio")}" alt="天野 澪" /></div>` : "";
+      const rightPt = side === "right" ? `<div class="dlg-portrait right"><img src="${getImage("face_noa")}" alt="N.O.A." /></div>` : "";
+      box.innerHTML = `<div class="dlg-row">${leftPt}<div class="dlg-main"><div class="speaker-row"><span class="speaker-tag ${item.type || ""}">${escapeHtml(tag)}</span></div><p class="story-text"></p><div class="story-footer"><span>${bi + 1} / ${beats.length}</span><span class="sp-hint">…</span></div></div>${rightPt}</div>`;
+      pane.innerHTML = "";
+      pane.appendChild(box);
+
+      const pEl = box.querySelector(".story-text"), hintEl = box.querySelector(".sp-hint");
+      const btn = document.createElement("button");
+      btn.className = "btn " + (item.btnClass || "btn-primary");
+      btn.textContent = pr.doneLabel || "進む";
+      btn.classList.add("hidden");
+      btn.addEventListener("click", doSkip);
       if (isLast) pane.appendChild(btn);
 
-      let typing = true, i = 0; const full = item.text || '';
-      const finish = () => { if (!typing) return; typing = false; if (twTimer) { clearTimeout(twTimer); twTimer = null; } pEl.textContent = full; hintEl.textContent = isLast ? '下のボタンで進行' : 'タップで次へ ▸'; if (isLast) btn.classList.remove('hidden'); };
+      if (!isLast) {
+        const sub = document.createElement("div");
+        sub.className = "pro-skip-hint";
+        sub.textContent = "枠タップで次へ ／ 右上の「スキップ」で本編へ";
+        pane.appendChild(sub);
+      }
+
+      let typing = true, i = 0;
+      const full = item.text || "";
+      const finish = () => {
+        if (!typing) return;
+        typing = false;
+        if (twTimer) { clearTimeout(twTimer); twTimer = null; }
+        pEl.textContent = full;
+        hintEl.textContent = isLast ? "下のボタンで本編へ" : "タップで次へ ▸";
+        if (isLast) btn.classList.remove("hidden");
+      };
       const tick = () => {
         if (!typing) return;
         if (i >= full.length) { finish(); return; }
-        const ch = full[i++]; pEl.textContent += ch; AudioFX.textBlip(item.type || 'narration', ch);
-        const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 120 : (ch === '、' || ch === '…' || ch === '―') ? 75 : 28;
+        const ch = full[i++];
+        pEl.textContent += ch;
+        AudioFX.textBlip(item.type || "narration", ch);
+        const delay = (ch === "。" || ch === "！" || ch === "？" || ch === "\n") ? 115 : (ch === "、" || ch === "…" || ch === "―") ? 70 : 27;
         twTimer = setTimeout(tick, delay);
       };
       tick();
-      box.style.cursor = 'pointer';
-      box.addEventListener('click', () => { if (typing) { finish(); return; } if (!isLast) { AudioFX.click(); bi++; renderBeat(); } });
+      box.style.cursor = "pointer";
+      box.addEventListener("click", () => {
+        if (typing) { finish(); return; }
+        if (!isLast) { AudioFX.click(); bi++; renderBeat(); }
+      });
     };
+
     renderBeat();
-    State.cleanupFn = () => { if (twTimer) clearTimeout(twTimer); };
+    State.cleanupFn = () => {
+      if (twTimer) clearTimeout(twTimer);
+      if (stopFx) stopFx();
+    };
   }
 
   function launchMinigame(id) {

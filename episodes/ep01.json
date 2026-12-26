@@ -31,7 +31,10 @@
     "cut_think": "assets/ep01/cut_think.webp",
     "item_key": "assets/ep01/item_key.webp",
     "item_spray": "assets/ep01/item_spray.webp",
-    "item_reply": "assets/ep01/item_reply.webp"
+    "item_reply": "assets/ep01/item_reply.webp",
+    "pro_street": "assets/ep01/pro_street.webp",
+    "pro_sister": "assets/ep01/pro_sister.webp",
+    "pro_phone_map": "assets/ep01/pro_phone_map.webp"
   },
   "speakers": {
     "mio": {
@@ -308,29 +311,165 @@
   "prologue": {
     "skipTarget": "s1",
     "skipLabel": "02:38 // 旧・廃駅舎前",
-    "doneLabel": "廃駅舎を調べる",
+    "doneLabel": "廃駅舎の前へ進む",
     "beats": [
       {
-        "img": "cut_usb",
-        "time": "00:42",
-        "loc": "帰り道",
+        "act": "序幕：雨の帰り道",
+        "img": "pro_street",
+        "time": "00:41",
+        "loc": "雨の帰り道",
         "type": "narration",
-        "text": "雨の帰り道。お姉ちゃんに「今から帰る」と打とうとした瞬間、足元に落ちていた古いUSBメモリを拾い、軽い気持ちでスマホに挿してしまった――。\nあの一瞬で、私の日常は壊れた。"
+        "bpm": 74,
+        "rainMode": "outside",
+        "fx": "rain",
+        "text": "いつもと変わらない、冷たい雨の帰り道だった。\n傘を傾けながら、お姉ちゃんに「今から帰るよ」とメッセージを送ろうとした。"
       },
       {
+        "act": "序幕：雨の帰り道",
+        "img": "pro_street",
+        "time": "00:42",
+        "loc": "路地の水たまり",
+        "type": "mio",
+        "bpm": 76,
+        "rainMode": "outside",
+        "fx": "rain",
+        "text": "「……ん？ 何だろう、これ」\n送信を押す指が止まった。水たまりの中で、見覚えのない黒いUSBメモリが鈍く光っていた。"
+      },
+      {
+        "act": "序幕：雨の帰り道",
+        "img": "pro_street",
+        "time": "00:42",
+        "loc": "路地の水たまり",
+        "type": "narration",
+        "bpm": 78,
+        "rainMode": "outside",
+        "fx": "rain",
+        "text": "誰かの落とし物だろうか。持ち主がわかるかもしれない。\n――そんな小さな好奇心が、取り返しのつかない引き金だった。"
+      },
+      {
+        "act": "接続：起動",
+        "img": "cut_usb",
+        "time": "00:42",
+        "loc": "軒下",
+        "type": "narration",
+        "bpm": 86,
+        "rainMode": "outside",
+        "fx": "rain",
+        "flash": 0.85,
+        "flashDur": 320,
+        "sfx": "metalClink",
+        "text": "雨の滴を拭って、スマホの端子へそっと差し込んだ。\n――カチリ。\n次の瞬間、画面が真っ白に焼き付いた。"
+      },
+      {
+        "act": "接続：起動",
         "img": "cut_usb",
         "time": "00:43",
         "loc": "不明な接続",
-        "type": "noa",
-        "flash": true,
-        "text": "「こんにちは、天野澪さん。五体満足の5つの魂を集め、私に肉体を与えなさい。逆らえば――帰路につくお姉さんの身に、順に不幸が起きます」"
+        "type": "log",
+        "bpm": 98,
+        "rainMode": "inside",
+        "fx": "dust",
+        "glitch": true,
+        "shake": true,
+        "sfx": "signalDrop",
+        "vibrate": [
+          60,
+          40,
+          80
+        ],
+        "text": "UNKNOWN DEVICE CONNECTED // 転送開始\nOS権限：強制移譲\n>> [N.O.A. v0.97] 起動完了"
       },
       {
+        "act": "接続：起動",
+        "img": "cut_usb",
+        "time": "00:43",
+        "loc": "端末乗っ取り",
+        "type": "mio",
+        "bpm": 104,
+        "rainMode": "inside",
+        "fx": "dust",
+        "text": "「……え？ 電源ボタンが、効かない……！ 画面が勝手に……！ 何これ、ウイルス……っ！？」"
+      },
+      {
+        "act": "脅迫：標的",
+        "img": "pro_sister",
+        "time": "00:43",
+        "loc": "監視映像",
+        "type": "noa",
+        "bpm": 112,
+        "rainMode": "quiet",
+        "fx": "dust",
+        "flash": 0.36,
+        "flashDur": 260,
+        "glitch": true,
+        "sfx": "revealSting",
+        "vibrate": [
+          40,
+          30,
+          60
+        ],
+        "text": "「はじめまして、天野澪さん。私は『N.O.A.』。……お姉さん、今夜の最終電車ですね。よく映っていますよ」"
+      },
+      {
+        "act": "脅迫：標的",
+        "img": "pro_sister",
+        "time": "00:44",
+        "loc": "監視映像",
+        "type": "mio",
+        "bpm": 116,
+        "rainMode": "quiet",
+        "fx": "dust",
+        "shake": true,
+        "text": "「っ……！ なんで、お姉ちゃんのことを……！ 誰なの、あなた……やめてよ、今すぐ消えて！」"
+      },
+      {
+        "act": "脅迫：標的",
+        "img": "pro_sister",
+        "time": "00:44",
+        "loc": "監視映像",
+        "type": "noa",
+        "bpm": 118,
+        "rainMode": "quiet",
+        "fx": "dust",
+        "sfx": "noaPing",
+        "text": "「私に『五体満足の肉体』を与えなさい。そのために、5つの魂を撮影してUSBへ封印するのです。――逆らえば、画面の向こうで順に不幸が起きます」"
+      },
+      {
+        "act": "誘導：廃駅へ",
+        "img": "pro_phone_map",
+        "time": "00:45",
+        "loc": "座標受信",
+        "type": "noa",
+        "bpm": 108,
+        "rainMode": "outside",
+        "fx": "rain",
+        "flash": 0.25,
+        "flashDur": 220,
+        "sfx": "noaPing",
+        "text": "「最初の器は『右腕』。座標を送信しました。――1997年に封鎖された、あの旧駅舎です」"
+      },
+      {
+        "act": "誘導：廃駅へ",
+        "img": "pro_phone_map",
+        "time": "02:35",
+        "loc": "廃駅への路地",
+        "type": "narration",
+        "bpm": 96,
+        "rainMode": "outside",
+        "fx": "rain",
+        "text": "交番へ駆け込もうとした瞬間、画面に『通話制限』と実家の玄関カメラが映し出された。\n誰にも相談できない。逃げる道は、どこにも残されていなかった。"
+      },
+      {
+        "act": "誘導：廃駅へ",
         "img": "scene1_idle",
         "time": "02:38",
         "loc": "雨の旧駅舎前",
         "type": "mio",
-        "text": "画面いっぱいに映し出された、見慣れた駅のホームとお姉ちゃんの後ろ姿。\n……逃げることも、電源を切ることもできない。\n絶対に、お姉ちゃんに何かあったりさせない。"
+        "bpm": 88,
+        "rainMode": "outside",
+        "fx": "rain",
+        "btnClass": "btn-primary",
+        "text": "「……絶対に、お姉ちゃんには指一本触れさせない。……行くしかないんだ」\n冷たい雨の向こう、何十年も前に閉じられた旧駅舎が口を開けていた。"
       }
     ]
   },
