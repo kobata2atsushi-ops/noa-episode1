@@ -733,13 +733,13 @@
           osc.connect(g); g.connect(this.master);
           osc.start(t); osc.stop(t + 0.052);
         } else if (speaker === 'aoi') {
-          // Gentle nostalgic slightly lower male voice blip (Aoi)
-          const f = 310 + jitter * 32;
-          osc.type = 'triangle';
+          // Gentle soft nostalgic young-woman voice blip (Aoi)
+          const f = 490 + jitter * 48;
+          osc.type = 'sine';
           osc.frequency.setValueAtTime(f, t);
-          osc.frequency.exponentialRampToValueAtTime(f * 0.96, t + 0.05);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.03, t + 0.048);
           const lp = this.ctx.createBiquadFilter();
-          lp.type = 'lowpass'; lp.frequency.value = 1100;
+          lp.type = 'lowpass'; lp.frequency.value = 1650;
           g.gain.setValueAtTime(0.0001, t);
           g.gain.exponentialRampToValueAtTime(0.11, t + 0.008);
           g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
