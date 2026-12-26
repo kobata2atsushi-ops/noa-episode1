@@ -982,6 +982,7 @@
   function openDeliverPanel(areaId, setImageFn) {
     const pane = document.getElementById('stage').querySelector('.pane');
     const d = EP.delivery;
+    State.step = 'deliver';
     pane.innerHTML = `
       <div class="mail-box">
         <div style="font-size:13px;color:var(--amber);font-weight:700;">${escapeHtml(d.title)}</div>
@@ -1003,7 +1004,10 @@
       if (setImageFn && d.cutImage) setImageFn(getImage(d.cutImage));
       setTimeout(() => {
         pane.innerHTML = '';
-        createStoryPlayer(pane, d.story, () => moveToArea(areaId), '閉じる');
+        const cfg = EP.areas[areaId];
+        createStoryPlayer(pane, d.story, () => {
+          transitionTo(areaId, (cfg && cfg.transitionLabel) || '部屋へ戻る', () => renderArea(areaId));
+        }, '閉じる');
       }, 340);
     });
   }
