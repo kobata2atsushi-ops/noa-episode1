@@ -129,29 +129,77 @@
     </div>
   </div>
 
-  <!-- Residual Memory Flashback Overlay (1997 Film Memory) -->
+  <!-- N.O.A. Psychic Camera Viewfinder Overlay -->
+  <div class="cam-vf-backdrop hidden" id="camera-vf-overlay">
+    <div class="cam-vf-card" id="cvf-card">
+      <div class="cam-vf-head">
+        <span class="cam-vf-rec"><i class="rec-dot"></i>N.O.A. LENS // 残響撮影</span>
+        <span class="cam-vf-sync" id="cvf-sync">残響同期 98%</span>
+        <button class="hud-btn" id="cvf-close" type="button">閉じる</button>
+      </div>
+      <div class="cam-vf-frame" id="cvf-frame">
+        <img class="cam-vf-present" id="cvf-present-img" alt="" draggable="false" />
+        <img class="cam-vf-ghost" id="cvf-ghost-img" alt="" draggable="false" />
+        <div class="cam-vf-scan"></div>
+        <div class="cam-vf-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="cam-vf-reticle" aria-hidden="true"><span></span></div>
+        <div class="cam-vf-hud-bottom">
+          <span id="cvf-place">コンコース・券売機</span>
+          <span class="cam-vf-tag" id="cvf-tag">1997.10.14 反応検知</span>
+        </div>
+        <div class="cam-vf-dev-banner hidden" id="cvf-dev-banner">DEVELOPING // 1997年写真 現像中…</div>
+      </div>
+      <p class="cam-vf-prompt" id="cvf-prompt">肉眼では何もない空間に、レンズ越しだけ微かな残像が揺らいでいる……。</p>
+      <div class="cam-vf-controls">
+        <button class="cam-shutter-btn" id="cvf-shutter" type="button" aria-label="シャッターを切る">
+          <span class="cam-shutter-core">📷</span>
+          <span class="cam-shutter-label">シャッターを切る（撮影）</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Residual Memory Photo Inspector Overlay (1997 Film Photo + Present Diff) -->
   <div class="echo-flash-backdrop hidden" id="echo-flash-overlay">
     <div class="echo-flash-card" id="ef-card">
       <div class="echo-flash-head">
-        <span class="echo-flash-eyebrow" id="ef-eyebrow">RESIDUAL MEMORY</span>
-        <span class="echo-flash-count" id="ef-count">1 / 5</span>
+        <span class="echo-flash-eyebrow" id="ef-eyebrow">PHOTO DEVELOPED // 1997写真解析</span>
+        <span class="echo-flash-count" id="ef-count">解析 0 / 5</span>
       </div>
-      <div class="echo-film-frame">
-        <img id="ef-img" alt="" />
+      <div class="echo-film-frame inspectable" id="ef-frame">
+        <img id="ef-img" alt="" draggable="false" />
+        <img class="ef-present-layer" id="ef-present-img" alt="" draggable="false" />
         <div class="echo-film-grain"></div>
+        <div class="ef-marker hidden" id="ef-marker">
+          <span class="ef-marker-ring"></span>
+          <span class="ef-marker-tag" id="ef-marker-tag">発見</span>
+        </div>
+        <div class="ef-dbg-zone" id="ef-dbg-zone"></div>
         <div class="echo-film-date" id="ef-date">1997.10.14 21:41</div>
+        <div class="ef-mode-pill" id="ef-mode-pill">1997年（写真）</div>
+      </div>
+      <div class="ef-inspect-bar">
+        <button class="ef-compare-btn" id="ef-compare-btn" type="button">👁 現代と見比べる</button>
+        <span class="ef-status-pill" id="ef-status-pill">🔍 違いをタップ</span>
       </div>
       <div class="echo-flash-meta">
         <span class="echo-flash-who" id="ef-who">律</span>
         <span class="echo-flash-place" id="ef-place"></span>
       </div>
+      <div class="ef-tabs hidden" id="ef-tabs">
+        <button class="ef-tab active" data-tab="discover" type="button">🔍 澪の気づき</button>
+        <button class="ef-tab" data-tab="voice" type="button">🎙 1997年の声</button>
+      </div>
       <p class="echo-flash-caption" id="ef-caption"></p>
       <div class="echo-voice-box" id="ef-voice-box">
-        <p class="echo-voice-text" id="ef-voice-text"></p>
+        <div class="ef-voice-row">
+          <div class="dlg-portrait left hidden" id="ef-pt-left"><img alt="天野 澪" /></div>
+          <p class="echo-voice-text" id="ef-voice-text"></p>
+        </div>
       </div>
       <div class="ef-actions">
         <button class="btn btn-ghost btn-sm hidden" style="width:100%;" id="ef-action"></button>
-        <button class="btn btn-primary" style="width:100%;" id="ef-ok">記憶を心に留める（閉じる）</button>
+        <button class="btn btn-primary" style="width:100%;" id="ef-ok">アルバムに収めて閉じる</button>
       </div>
     </div>
   </div>

@@ -24,11 +24,13 @@
     items: {},
     flags: {},
     echoes: {},
+    echoAnalyzed: {},
     equippedItem: null,
     tapCounts: {},
     logLines: [],
     cleanupFn: null,
     activeLoops: [],
+    refreshExploreBar: null,
   };
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
@@ -68,14 +70,23 @@
     if (!EP || !EP.echoes) return 0;
     return EP.echoes.order.filter(id => !!State.echoes[id]).length;
   }
+  function analyzedCount() {
+    if (!EP || !EP.echoes) return 0;
+    return EP.echoes.order.filter(id => !!State.echoAnalyzed[id]).length;
+  }
+  function pendingAnalysisCount() {
+    if (!EP || !EP.echoes) return 0;
+    return EP.echoes.order.filter(id => !!State.echoes[id] && !State.echoAnalyzed[id]).length;
+  }
   function minEcho() { return (EP && EP.meta && EP.meta.minEchoForDeduction) || 3; }
-  function needEchoCount() { return Math.max(0, minEcho() - echoCount()); }
+  function needEchoCount() { return Math.max(0, minEcho() - analyzedCount()); }
   function canStartDeduction() {
-    return !!State.items.letter && !!State.items.reply && echoCount() >= minEcho() && !State.flags.deductionSolved;
+    return !!State.items.letter && !!State.items.reply && analyzedCount() >= minEcho() && !State.flags.deductionSolved;
   }
   function fmt(str) {
     return String(str || '')
       .replaceAll('{echoCount}', String(echoCount()))
+      .replaceAll('{analyzedCount}', String(analyzedCount()))
       .replaceAll('{needEcho}', String(needEchoCount()));
   }
 
@@ -89,9 +100,12 @@
     if (w.notItem !== undefined) return !State.items[w.notItem];
     if (w.hasEcho !== undefined) return !!State.echoes[w.hasEcho];
     if (w.notEcho !== undefined) return !State.echoes[w.notEcho];
+    if (w.analyzedEcho !== undefined) return !!State.echoAnalyzed[w.analyzedEcho];
+    if (w.notAnalyzedEcho !== undefined) return !State.echoAnalyzed[w.notAnalyzedEcho];
     if (w.equipped !== undefined) return State.equippedItem === w.equipped;
     if (w.canDeduce !== undefined) return canStartDeduction() === !!w.canDeduce;
     if (w.echoCountGte !== undefined) return echoCount() >= w.echoCountGte;
+    if (w.analyzedCountGte !== undefined) return analyzedCount() >= w.analyzedCountGte;
     return true;
   }
 
@@ -151,6 +165,7 @@
   function setBPM(val) { State.bpm = clamp(val, 68, 145); updateHUD(); }
   function cleanupStage() {
     if (State.cleanupFn) { try { State.cleanupFn(); } catch (_) {} State.cleanupFn = null; }
+    State.refreshExploreBar = null;
     State.activeLoops.forEach(id => cancelAnimationFrame(id)); State.activeLoops = [];
   }
 
@@ -180,7 +195,11 @@
     State.items = {};
     Object.keys(EP.items || {}).forEach(k => { State.items[k] = false; });
     State.echoes = {};
-    (EP.echoes.order || []).forEach(k => { State.echoes[k] = false; });
+    State.echoAnalyzed = {};
+    (EP.echoes.order || []).forEach(k => {
+      State.echoes[k] = false;
+      State.echoAnalyzed[k] = false;
+    });
     State.visited = {};
     State.tapCounts = {};
     Object.keys(EP.areas || {}).forEach(k => {
@@ -300,16 +319,55 @@
   }
 
   /* =========================================================
-     Residual Memory Echo System
+     Psychic Camera Viewfinder & Photo Evidence Inspector
      ========================================================= */
   let echoOverlayTimer = null;
+  function getAreaCameraState(areaId) {
+    const areaCfg = EP && EP.areas && EP.areas[areaId];
+    const targets = (areaCfg && areaCfg.cameraTargets) || [];
+    for (const t of targets) {
+      if (t.when && !evalWhen(t.when)) continue;
+      if (!State.echoes[t.echo]) return { mode: 'shoot', echo: t.echo };
+    }
+    for (const t of targets) {
+      if (t.when && !evalWhen(t.when)) continue;
+      if (State.echoes[t.echo] && !State.echoAnalyzed[t.echo]) return { mode: 'inspect', echo: t.echo };
+    }
+    return { mode: 'none', echo: null };
+  }
   function updateEchoChip() {
     const el = document.getElementById('ex-echo-chip');
-    if (!el) return;
-    const c = echoCount();
-    const ready = canStartDeduction();
-    el.textContent = ready ? `残留思念 ${c}/5 ・推理OK` : `残留思念 ${c}/5`;
-    el.className = 'echo-chip' + (ready ? ' ready' : c >= 5 ? ' full' : '');
+    const total = (EP && EP.echoes && EP.echoes.order) ? EP.echoes.order.length : 5;
+    if (el) {
+      const a = analyzedCount();
+      const pend = pendingAnalysisCount();
+      const ready = canStartDeduction();
+      if (ready) {
+        el.textContent = `🖼 写真 ${a}/${total}・推理OK`;
+        el.className = 'album-chip-btn ready';
+      } else if (pend > 0) {
+        el.textContent = `🖼 写真 ${a}/${total}（未解析${pend}）`;
+        el.className = 'album-chip-btn pending';
+      } else {
+        el.textContent = `🖼 写真アルバム ${a}/${total}`;
+        el.className = 'album-chip-btn' + (a >= total ? ' full' : '');
+      }
+    }
+    const camBtn = document.getElementById('ex-cam-btn');
+    if (camBtn) {
+      const st = getAreaCameraState(State.area);
+      if (st.mode === 'shoot') {
+        camBtn.className = 'cam-trigger-btn has-signal';
+        camBtn.innerHTML = `<span class="cam-signal-dot"></span><span>📷 思念反応・撮影</span>`;
+      } else if (st.mode === 'inspect') {
+        camBtn.className = 'cam-trigger-btn has-signal';
+        camBtn.innerHTML = `<span class="cam-signal-dot"></span><span>🔍 写真を解析する</span>`;
+      } else {
+        camBtn.className = 'cam-trigger-btn';
+        camBtn.innerHTML = `<span class="cam-signal-dot"></span><span>📷 カメラ</span>`;
+      }
+    }
+    if (State.refreshExploreBar) State.refreshExploreBar();
   }
   function flashEchoOverlay(ts, who) {
     const ov = document.getElementById('echo-overlay');
@@ -318,9 +376,85 @@
     document.getElementById('echo-who').textContent = who || '残留思念';
     ov.classList.add('active');
     clearTimeout(echoOverlayTimer);
-    echoOverlayTimer = setTimeout(() => ov.classList.remove('active'), 3800);
+    echoOverlayTimer = setTimeout(() => ov.classList.remove('active'), 3600);
   }
-  let efOnAction = null, efTwTimer = null, efTwFull = '', efTwTyping = false;
+
+  // Camera Viewfinder state & launcher
+  let cvfActiveId = null, cvfOpts = {}, cvfShooting = false;
+  function openCameraViewfinder(echoId, opts = {}) {
+    const def = EP && EP.echoes && EP.echoes.defs && EP.echoes.defs[echoId];
+    if (!def) return;
+    if (State.echoes[echoId] && !opts.forceShoot) {
+      openEchoFlashback(echoId, { ...opts, isNew: false });
+      return;
+    }
+    cvfActiveId = echoId;
+    cvfOpts = opts || {};
+    cvfShooting = false;
+    const ov = document.getElementById('camera-vf-overlay');
+    const frame = document.getElementById('cvf-frame');
+    const shutter = document.getElementById('cvf-shutter');
+    const banner = document.getElementById('cvf-dev-banner');
+    if (!ov || !frame) return;
+
+    frame.classList.remove('developed');
+    banner.classList.add('hidden');
+    shutter.disabled = false;
+    document.getElementById('cvf-present-img').src = getImage(def.presentImg || def.img);
+    document.getElementById('cvf-ghost-img').src = getImage(def.img || 'cut_1997');
+    document.getElementById('cvf-place').textContent = def.place || '';
+    document.getElementById('cvf-tag').textContent = `${def.ts || '1997.10.14'} 反応検知`;
+    document.getElementById('cvf-sync').textContent = State.signal === 'offline' ? '圏外・ローカル保存' : '残響同期 98%';
+    document.getElementById('cvf-prompt').textContent = def.camPrompt || '肉眼では何もない空間に、レンズ越しだけ1997年の残像が揺らいでいる……シャッターを切って現像しよう。';
+
+    ov.classList.remove('hidden');
+    AudioFX.noaPing();
+    vibrate(20);
+  }
+  function fireCameraShutter() {
+    if (!cvfActiveId || cvfShooting) return;
+    const id = cvfActiveId;
+    const def = EP.echoes.defs[id];
+    const opts = cvfOpts;
+    cvfShooting = true;
+
+    const frame = document.getElementById('cvf-frame');
+    const shutter = document.getElementById('cvf-shutter');
+    const banner = document.getElementById('cvf-dev-banner');
+    shutter.disabled = true;
+
+    AudioFX.shutter();
+    flash(0.96, 360);
+    vibrate([30, 40, 25]);
+    frame.classList.add('developed');
+    banner.classList.remove('hidden');
+
+    const isNew = !State.echoes[id];
+    State.echoes[id] = true;
+    updateEchoChip();
+    flashEchoOverlay(def.ts, def.who);
+
+    setTimeout(() => {
+      document.getElementById('camera-vf-overlay').classList.add('hidden');
+      cvfActiveId = null;
+      cvfShooting = false;
+      if (opts.showMessage) {
+        opts.showMessage({
+          tag: `${def.ts} ／ ${def.who}`,
+          type: def.voice === 'aoi' ? 'aoi' : 'echo',
+          label: opts.label || '1997年写真・撮影済',
+          text: def.text,
+          actionHtml: opts.actionHtml,
+          onAction: opts.onAction,
+          instant: true,
+        });
+      }
+      openEchoFlashback(id, { ...opts, isNew });
+    }, 560);
+  }
+
+  // Interactive 1997 Photo Inspector
+  let efCurrentId = null, efCurrentOpts = {}, efOnAction = null, efTwTimer = null, efTwFull = '', efTwTyping = false, efComparing = false, efActiveTab = 'discover';
   const efFinishTw = () => {
     if (!efTwTyping) return;
     efTwTyping = false;
@@ -328,111 +462,283 @@
     const el = document.getElementById('ef-voice-text');
     if (el) el.textContent = efTwFull;
   };
-  function openEchoFlashback(id, { isNew = false, actionLabel = '', actionClass = '', onAction = null } = {}) {
-    const def = EP.echoes.defs[id];
-    if (!def) return;
-    const ov = document.getElementById('echo-flash-overlay');
-    const card = document.getElementById('ef-card');
-    const imgEl = document.getElementById('ef-img');
-    const actBtn = document.getElementById('ef-action');
-    const vTextEl = document.getElementById('ef-voice-text');
-    if (!ov || !card) return;
-
+  function efTypeText(text, speaker = 'spirit', showMioPortrait = false) {
     if (efTwTimer) { clearTimeout(efTwTimer); efTwTimer = null; }
-    efTwTyping = false;
-
-    const total = EP.echoes.order.length;
-    card.className = 'echo-flash-card' + (def.voice === 'aoi' ? ' aoi' : '');
-    document.getElementById('ef-eyebrow').textContent = isNew ? 'NEW RESIDUAL MEMORY // 残留思念' : 'MEMORY PLAYBACK // 記憶再生';
-    document.getElementById('ef-count').textContent = `${echoCount()} / ${total}`;
-    document.getElementById('ef-date').textContent = def.ts || '';
-    document.getElementById('ef-who').textContent = def.who || '残留思念';
-    document.getElementById('ef-place').textContent = def.place || '';
-    const capEl = document.getElementById('ef-caption');
-    capEl.textContent = def.caption || '';
-    capEl.classList.toggle('hidden', !def.caption);
-
-    imgEl.classList.remove('ef-zoom');
-    imgEl.src = getImage(def.img || 'cut_1997');
-    imgEl.alt = def.place || '';
-
-    if (actionLabel && onAction) {
-      actBtn.textContent = actionLabel;
-      actBtn.className = 'btn btn-sm ' + (actionClass || 'btn-ghost');
+    const vTextEl = document.getElementById('ef-voice-text');
+    const ptLeft = document.getElementById('ef-pt-left');
+    if (ptLeft) {
+      const img = ptLeft.querySelector('img');
+      if (showMioPortrait) { const s = getImage('face_mio'); if (img && img.src !== s) img.src = s; ptLeft.classList.remove('hidden'); }
+      else ptLeft.classList.add('hidden');
+    }
+    vTextEl.textContent = '';
+    efTwFull = text || '';
+    efTwTyping = true;
+    let i = 0;
+    const tick = () => {
+      if (!efTwTyping) return;
+      if (i >= efTwFull.length) { efTwTyping = false; return; }
+      const ch = efTwFull[i++];
+      vTextEl.textContent += ch;
+      AudioFX.textBlip(speaker, ch);
+      const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 115 : (ch === '、' || ch === '…' || ch === '―') ? 72 : 26;
+      efTwTimer = setTimeout(tick, delay);
+    };
+    efTwTimer = setTimeout(tick, 180);
+  }
+  function setEfComparing(on) {
+    efComparing = !!on;
+    const frame = document.getElementById('ef-frame');
+    const btn = document.getElementById('ef-compare-btn');
+    const pill = document.getElementById('ef-mode-pill');
+    const dateEl = document.getElementById('ef-date');
+    const marker = document.getElementById('ef-marker');
+    const def = efCurrentId ? EP.echoes.defs[efCurrentId] : null;
+    if (frame) frame.classList.toggle('comparing', efComparing);
+    if (btn) {
+      btn.classList.toggle('active', efComparing);
+      btn.textContent = efComparing ? '🎞 1997年の写真へ戻す' : '👁 現代と見比べる';
+    }
+    if (pill) pill.textContent = efComparing ? '現代（廃駅）' : '1997年（写真）';
+    if (dateEl && def) dateEl.textContent = efComparing ? `PRESENT // ${State.time}` : (def.ts || '');
+    if (marker && efCurrentId) marker.classList.toggle('hidden', efComparing || !State.echoAnalyzed[efCurrentId]);
+  }
+  function renderEfTab(tab) {
+    if (!efCurrentId) return;
+    const def = EP.echoes.defs[efCurrentId];
+    if (!def) return;
+    efActiveTab = tab;
+    document.querySelectorAll('#ef-tabs .ef-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    if (tab === 'discover' && def.inspect && def.inspect.discoverText) {
+      efTypeText(fmt(def.inspect.discoverText), 'mio', true);
+    } else {
+      efTypeText(def.text || '', def.voice === 'aoi' ? 'aoi' : 'spirit', false);
+    }
+  }
+  function updateEfActionButton(opts = {}) {
+    const ov = document.getElementById('echo-flash-overlay');
+    const actBtn = document.getElementById('ef-action');
+    if (canStartDeduction() && !opts.suppressDeduceBtn) {
+      actBtn.textContent = '状況推理モードで記憶を整理する';
+      actBtn.className = 'btn btn-amber btn-sm';
       actBtn.style.width = '100%';
       actBtn.classList.remove('hidden');
       efOnAction = () => {
         efFinishTw();
         ov.classList.add('hidden');
-        const fn = onAction; efOnAction = null;
+        closeModal();
+        efOnAction = null;
+        transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(State.area));
+      };
+      return;
+    }
+    if (opts.actionLabel && opts.onAction) {
+      actBtn.textContent = opts.actionLabel;
+      actBtn.className = 'btn btn-sm ' + (opts.actionClass || 'btn-ghost');
+      actBtn.style.width = '100%';
+      actBtn.classList.remove('hidden');
+      efOnAction = () => {
+        efFinishTw();
+        ov.classList.add('hidden');
+        const fn = opts.onAction; efOnAction = null;
         if (fn) fn();
       };
     } else {
       actBtn.classList.add('hidden');
       efOnAction = null;
     }
+  }
+  function openEchoFlashback(id, opts = {}) {
+    const def = EP.echoes.defs[id];
+    if (!def) return;
+    const ov = document.getElementById('echo-flash-overlay');
+    const card = document.getElementById('ef-card');
+    const imgEl = document.getElementById('ef-img');
+    const presentEl = document.getElementById('ef-present-img');
+    const marker = document.getElementById('ef-marker');
+    const markerTag = document.getElementById('ef-marker-tag');
+    const dbgZone = document.getElementById('ef-dbg-zone');
+    const statusPill = document.getElementById('ef-status-pill');
+    const tabsEl = document.getElementById('ef-tabs');
+    const capEl = document.getElementById('ef-caption');
+    if (!ov || !card) return;
 
-    vTextEl.textContent = '';
-    efTwFull = def.text || '';
-    efTwTyping = true;
-    let i = 0;
-    const voice = def.voice === 'aoi' ? 'aoi' : 'spirit';
-    const tick = () => {
-      if (!efTwTyping) return;
-      if (i >= efTwFull.length) { efTwTyping = false; return; }
-      const ch = efTwFull[i++];
-      vTextEl.textContent += ch;
-      AudioFX.textBlip(voice, ch);
-      const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 125 : (ch === '、' || ch === '…' || ch === '―') ? 80 : 30;
-      efTwTimer = setTimeout(tick, delay);
-    };
-    efTwTimer = setTimeout(tick, 320);
+    efCurrentId = id;
+    efCurrentOpts = opts || {};
+    if (efTwTimer) { clearTimeout(efTwTimer); efTwTimer = null; }
+    efTwTyping = false;
 
+    const total = EP.echoes.order.length;
+    const isAnalyzed = !!State.echoAnalyzed[id];
+    const ins = def.inspect || null;
+
+    card.className = 'echo-flash-card' + (def.voice === 'aoi' ? ' aoi' : '');
+    document.getElementById('ef-eyebrow').textContent = isAnalyzed
+      ? 'ANALYZED PHOTO // 解析済み写真'
+      : (opts.isNew ? 'PHOTO DEVELOPED // 1997写真現像' : 'PHOTO INSPECT // 写真の違和感を探せ');
+    document.getElementById('ef-count').textContent = `解析 ${analyzedCount()} / ${total}`;
+    document.getElementById('ef-who').textContent = def.who || '残留思念';
+    document.getElementById('ef-place').textContent = def.place || '';
+
+    imgEl.src = getImage(def.img || 'cut_1997');
+    imgEl.alt = def.place || '';
+    presentEl.src = getImage(def.presentImg || def.img || 'cut_1997');
+    setEfComparing(false);
+
+    if (ins && ins.rects && ins.rects[0]) {
+      const r0 = ins.rects[0];
+      dbgZone.style.left = r0.x1 + '%';
+      dbgZone.style.top = r0.y1 + '%';
+      dbgZone.style.width = (r0.x2 - r0.x1) + '%';
+      dbgZone.style.height = (r0.y2 - r0.y1) + '%';
+    } else {
+      dbgZone.style.width = '0';
+    }
+
+    if (isAnalyzed && ins) {
+      const mx = ins.markerX || 50;
+      marker.style.left = mx + '%';
+      marker.style.top = (ins.markerY || 50) + '%';
+      marker.className = 'ef-marker' + (mx > 72 ? ' align-right' : mx < 25 ? ' align-left' : '');
+      markerTag.textContent = `🔍 ${ins.markerLabel || '発見'}`;
+      statusPill.textContent = '✓ 解析完了';
+      statusPill.className = 'ef-status-pill done';
+      tabsEl.classList.remove('hidden');
+      capEl.textContent = def.caption || '';
+      capEl.classList.toggle('hidden', !def.caption);
+      renderEfTab('discover');
+    } else {
+      marker.className = 'ef-marker hidden';
+      statusPill.textContent = '🔍 現代との違いをタップ';
+      statusPill.className = 'ef-status-pill';
+      tabsEl.classList.add('hidden');
+      capEl.textContent = (ins && ins.prompt) || '「👁 現代と見比べる」で違いを確かめ、怪しい箇所をタップしよう';
+      capEl.classList.remove('hidden');
+      efTypeText(def.text || '', def.voice === 'aoi' ? 'aoi' : 'spirit', false);
+    }
+
+    updateEfActionButton(opts);
     ov.classList.remove('hidden');
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
     card.scrollTop = 0;
-    requestAnimationFrame(() => imgEl.classList.add('ef-zoom'));
-    AudioFX.memoryEcho();
-    flash(0.32, 340);
-    vibrate([30, 50, 30]);
+    if (opts.isNew) { AudioFX.memoryEcho(); }
   }
+  function handleEfPhotoTap(e) {
+    if (!efCurrentId) return;
+    const def = EP.echoes.defs[efCurrentId];
+    const ins = def && def.inspect;
+    if (!ins || !Array.isArray(ins.rects)) return;
+    if (State.echoAnalyzed[efCurrentId]) {
+      setEfComparing(!efComparing);
+      AudioFX.click();
+      return;
+    }
 
-  function triggerMemoryEcho(id, { showMessage, label, actionHtml, onAction, actionLabel, actionClass, silentToast } = {}) {
-    const def = EP.echoes.defs[id];
-    if (!def) return;
-    const isNew = !State.echoes[id];
-    State.echoes[id] = true;
+    const frame = document.getElementById('ef-frame');
+    const rect = frame.getBoundingClientRect();
+    const px = clamp(((e.clientX - rect.left) / rect.width) * 100, 0, 100);
+    const py = clamp(((e.clientY - rect.top) / rect.height) * 100, 0, 100);
+    log(`photo tap ${efCurrentId}: x=${px.toFixed(1)}% y=${py.toFixed(1)}%`);
+
+    const hit = ins.rects.some(r => px >= r.x1 && px <= r.x2 && py >= r.y1 && py <= r.y2);
+    const dot = document.createElement('div');
+    dot.className = 'ef-tap-dot' + (hit ? ' ok' : '');
+    dot.style.left = px + '%';
+    dot.style.top = py + '%';
+    frame.appendChild(dot);
+    setTimeout(() => dot.remove(), 520);
+
+    if (!hit) {
+      AudioFX.click();
+      vibrate(14);
+      const capEl = document.getElementById('ef-caption');
+      if (capEl) capEl.textContent = ins.missHint || 'そこは現代と変わらないようだ。「👁 現代と見比べる」で違いを確かめて、怪しい箇所をタップしよう。';
+      return;
+    }
+
+    // HIT! Discovery unlocked!
+    setEfComparing(false);
+    State.echoAnalyzed[efCurrentId] = true;
+    if (ins.setFlags) {
+      Object.entries(ins.setFlags).forEach(([k, v]) => { State.flags[k] = v; });
+    }
+    updateHUD();
     updateEchoChip();
-    flashEchoOverlay(def.ts, def.who);
-    if (isNew && !silentToast) toast(`残留思念に触れた（${echoCount()}/${EP.echoes.order.length}）`, 2600);
-    if (showMessage) {
-      showMessage({
-        tag: `${def.ts} ／ ${def.who}`,
-        type: def.voice === 'aoi' ? 'aoi' : 'echo',
-        label: label || '残留思念',
-        text: def.text,
-        actionHtml,
-        onAction,
+
+    const total = EP.echoes.order.length;
+    const marker = document.getElementById('ef-marker');
+    const markerTag = document.getElementById('ef-marker-tag');
+    const statusPill = document.getElementById('ef-status-pill');
+    const tabsEl = document.getElementById('ef-tabs');
+    const capEl = document.getElementById('ef-caption');
+
+    const mx = ins.markerX || px;
+    marker.style.left = mx + '%';
+    marker.style.top = (ins.markerY || py) + '%';
+    marker.className = 'ef-marker' + (mx > 72 ? ' align-right' : mx < 25 ? ' align-left' : '');
+    markerTag.textContent = `🔍 ${ins.markerLabel || '発見'}`;
+
+    document.getElementById('ef-eyebrow').textContent = 'CLUE DISCOVERED // 写真解析完了！';
+    document.getElementById('ef-count').textContent = `解析 ${analyzedCount()} / ${total}`;
+    statusPill.textContent = '✓ 解析完了';
+    statusPill.className = 'ef-status-pill done';
+    tabsEl.classList.remove('hidden');
+    if (capEl) capEl.textContent = ins.discoverBanner || `発見：${ins.markerLabel}`;
+
+    AudioFX.inspectTap(true);
+    AudioFX.itemGetJingle('cyan');
+    flash(0.28, 240);
+    vibrate([22, 35, 22]);
+    toast(`写真解析完了：${ins.markerLabel}（${analyzedCount()}/${total}）`, 2800);
+
+    renderEfTab('discover');
+    updateEfActionButton(efCurrentOpts);
+
+    if (efCurrentOpts.showMessage && ins.discoverText) {
+      efCurrentOpts.showMessage({
+        tag: '天野 澪',
+        type: 'mio',
+        label: `写真解析：${ins.markerLabel}`,
+        text: fmt(ins.discoverText),
+        actionHtml: efCurrentOpts.actionHtml,
+        onAction: efCurrentOpts.onAction,
         instant: true,
       });
     }
-    openEchoFlashback(id, { isNew, actionLabel, actionClass, onAction });
+  }
+
+  function triggerMemoryEcho(id, opts = {}) {
+    const def = EP.echoes.defs[id];
+    if (!def) return;
+    if (!State.echoes[id]) {
+      openCameraViewfinder(id, opts);
+    } else {
+      openEchoFlashback(id, { ...opts, isNew: false });
+    }
   }
   function openEchoLogModal(returnArea) {
     AudioFX.click();
-    const c = echoCount();
+    const a = analyzedCount();
+    const total = EP.echoes.order.length;
     const rows = EP.echoes.order.map(id => {
       const d = EP.echoes.defs[id];
       const got = !!State.echoes[id];
+      const done = !!State.echoAnalyzed[id];
+      const badge = !got ? ''
+        : done ? `<span class="echo-badge-done">✓ 解析済</span>`
+        : `<span class="echo-badge-unanalyzed">未解析！</span>`;
+      const summary = done && d.inspect && d.inspect.markerLabel
+        ? `発見：${d.inspect.markerLabel}`
+        : (d.caption || d.text);
       return `
         <div class="echo-log-item ${got ? 'got' : ''} ${d.voice === 'aoi' ? 'aoi' : ''}" ${got ? `data-echo-replay="${id}"` : ''}>
           <div class="echo-log-head">
-            <span>${got ? `${d.ts} ／ ${d.who}` : '？？？？.？？.？？ ／ 未回収'}</span>
-            <span>${got ? d.place : '手がかり'}</span>
+            <span>${got ? `${d.ts} ／ ${d.place}` : '？？？？.？？.？？ ／ 未撮影'}</span>
+            <span>${badge || '手がかり'}</span>
           </div>
           ${got && d.img
-            ? `<div class="echo-log-row"><img class="echo-log-thumb" src="${getImage(d.img)}" alt="" /><div style="flex:1;min-width:0;"><div class="echo-log-body">${d.caption || d.text}</div><div class="echo-replay-hint">タップで回想を再生 ▸</div></div></div>`
-            : `<div class="echo-log-body">${got ? d.text : `場所ヒント：${d.hint}`}</div>`}
+            ? `<div class="echo-log-row"><img class="echo-log-thumb" src="${getImage(d.img)}" alt="" /><div style="flex:1;min-width:0;"><div class="echo-log-body">${escapeHtml(summary)}</div><div class="echo-replay-hint">${done ? 'タップで写真・気づきを見返す ▸' : 'タップで現代と見比べて解析する ▸'}</div></div></div>`
+            : `<div class="echo-log-body">撮影ヒント：${escapeHtml(d.hint)}</div>`}
         </div>
       `;
     }).join('');
@@ -442,11 +748,12 @@
       ? `<div style="font-size:12px;color:var(--cyan);text-align:center;margin-top:4px;">✓ 1997.10.14 状況整理済み（駅務室の伝言箱で成仏可能）</div>`
       : canGo
         ? `<button class="btn btn-amber" style="width:100%;" id="el-go-deduce">状況推理モードで記憶を整理する</button>`
-        : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${!lettersOk ? '手紙を2通集め、' : ''}残留思念をあと <strong>${needEchoCount()}つ</strong> 集めると状況推理モードに入れます（5/5で完全共鳴）。</div>`;
-    openModal(`残留思念の記録（${c} / ${EP.echoes.order.length}）`, `<div class="echo-log-list">${rows}</div>${footerHtml}`);
+        : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${!lettersOk ? '手紙を2通集め、' : ''}1997年の写真をあと <strong>${needEchoCount()}枚</strong> 撮影＆解析すると状況推理モードに入れます（5/5で完全共鳴）。</div>`;
+    openModal(`📷 心霊写真アルバム（解析 ${a} / ${total}）`, `<div class="echo-log-list">${rows}</div>${footerHtml}`);
     document.querySelectorAll('[data-echo-replay]').forEach(card => {
       card.addEventListener('click', () => {
         const eid = card.dataset.echoReplay;
+        closeModal();
         openEchoFlashback(eid, { isNew: false });
       });
     });
@@ -742,33 +1049,37 @@
         openKeypadModal(act.id, (successActs) => runActions(successActs, ctx));
         continue;
       }
-      if (t === 'echo') {
-        triggerMemoryEcho(act.id, {
+      if (t === 'echo' || t === 'camera') {
+        const opts = {
           showMessage: ctx.showMessage,
           label: act.label,
           actionLabel: act.actionLabel || '',
           actionClass: act.actionClass || 'btn-ghost btn-sm',
           actionHtml: act.actionLabel ? `<button class="btn ${act.actionClass || 'btn-ghost btn-sm'}" style="width:100%;">${escapeHtml(act.actionLabel)}</button>` : '',
           onAction: act.onAction ? () => runActions([act.onAction], ctx) : undefined
-        });
+        };
+        if (t === 'camera') openCameraViewfinder(act.id, opts);
+        else triggerMemoryEcho(act.id, opts);
         continue;
       }
       if (t === 'officeDeliverEcho') {
         const hasBoth = State.items.letter && State.items.reply;
-        const willAfter = echoCount() + (State.echoes.office ? 0 : 1);
-        const canDedNow = hasBoth && !State.flags.deductionSolved && willAfter >= minEcho();
-        const needAfter = Math.max(0, minEcho() - willAfter);
+        const canDedNow = canStartDeduction();
         const actLbl = !hasBoth ? ''
           : State.flags.deductionSolved ? '伝言箱へ2通を重ねて届ける'
           : canDedNow ? '状況推理モードで記憶を整理する'
-          : `残留思念の記録を見る（あと ${needAfter} つ）`;
+          : `写真アルバムを開く（解析あと ${needEchoCount()} 枚）`;
         const actCls = !hasBoth ? '' : (State.flags.deductionSolved || canDedNow) ? 'btn-amber' : 'btn-ghost btn-sm';
         const actionHtml = actLbl ? `<button class="btn ${actCls}" style="width:100%;">${escapeHtml(actLbl)}</button>` : '';
         const onAction = !hasBoth ? undefined
           : State.flags.deductionSolved ? () => openDeliverPanel(ctx.areaId, ctx.setImage)
           : canDedNow ? () => transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(ctx.areaId))
           : () => openEchoLogModal(ctx.areaId);
-        triggerMemoryEcho('office', { showMessage: ctx.showMessage, label: '木製の伝言箱', actionLabel: actLbl, actionClass: actCls, actionHtml, onAction });
+        if (State.echoAnalyzed.office && hasBoth && State.flags.deductionSolved) {
+          openDeliverPanel(ctx.areaId, ctx.setImage);
+        } else {
+          triggerMemoryEcho('office', { showMessage: ctx.showMessage, label: '木製の伝言箱', actionLabel: actLbl, actionClass: actCls, actionHtml, onAction });
+        }
         continue;
       }
       if (t === 'itemGet') {
@@ -839,9 +1150,12 @@
         <div class="explore-panel">
           <div id="ex-use-slot"></div>
           <div class="pouch-row" id="ex-pouch"></div>
-          <div class="hint-toggle-row" style="justify-content:space-between;align-items:center;">
+          <div class="cam-album-row">
+            <button class="cam-trigger-btn" id="ex-cam-btn" type="button"><span class="cam-signal-dot"></span><span>📷 カメラ</span></button>
+            <button class="album-chip-btn" id="ex-echo-chip" type="button" title="撮影した1997年の写真を見る">🖼 写真アルバム 0/5</button>
+          </div>
+          <div class="hint-toggle-row" style="justify-content:flex-start;align-items:center;">
             <button class="btn btn-ghost btn-sm" id="ex-hint-btn">観察メモ／ヒント</button>
-            <button class="echo-chip ${canStartDeduction() ? 'ready' : echoCount() >= EP.echoes.order.length ? 'full' : ''}" id="ex-echo-chip" type="button" title="残留思念の記録を見る">${canStartDeduction() ? `残留思念 ${echoCount()}/${EP.echoes.order.length} ・推理OK` : `残留思念 ${echoCount()}/${EP.echoes.order.length}`}</button>
           </div>
           <div class="hint-text hidden" id="ex-hint-box">${escapeHtml(getHint())}</div>
         </div>
@@ -861,6 +1175,7 @@
     const useSlot = document.getElementById('ex-use-slot');
     const hintBtn = document.getElementById('ex-hint-btn');
     const hintBox = document.getElementById('ex-hint-box');
+    const camBtn = document.getElementById('ex-cam-btn');
     const echoChipBtn = document.getElementById('ex-echo-chip');
     const tapCountEl = document.getElementById('ex-tap-count');
     const ptLeft = document.getElementById('ex-pt-left');
@@ -948,8 +1263,36 @@
       }
     };
 
+    if (camBtn) {
+      camBtn.addEventListener('click', () => {
+        AudioFX.unlock();
+        const st = getAreaCameraState(areaId);
+        if (st.mode === 'shoot' && st.echo) {
+          openCameraViewfinder(st.echo, { showMessage });
+        } else if (st.mode === 'inspect' && st.echo) {
+          AudioFX.click();
+          openEchoFlashback(st.echo, { showMessage, isNew: false });
+        } else {
+          AudioFX.click();
+          const noSigMsg = areaCfg.cameraEmptyMsg || (areaId === 's1'
+            ? 'ここでは強い思念反応が検知されない。駅舎の中へ入って調べてみよう。'
+            : 'この場所の思念写真はすでに撮影・解析済みだ。「🖼 写真アルバム」からいつでも見返せる。');
+          showMessage({
+            tag: 'N.O.A. カメラ', type: 'mio', label: '反応なし', text: noSigMsg,
+            actionHtml: echoCount() > 0 ? `<button class="btn btn-ghost btn-sm" style="width:100%;">🖼 写真アルバムを開く</button>` : '',
+            onAction: echoCount() > 0 ? () => openEchoLogModal(areaId) : undefined
+          });
+        }
+      });
+    }
+
     const refreshPouch = () => { renderCommonInventory(pouch, useSlot, showMessage); refreshDbgZones(); };
+    State.refreshExploreBar = () => {
+      refreshDbgZones();
+      if (hintBox) hintBox.textContent = getHint();
+    };
     refreshPouch();
+    updateEchoChip();
     showMessage({ tag: initialMsg.tag, type: initialMsg.type, text: initialMsg.text, label: '絵をタップして調査' });
 
     let hintOpen = false;
@@ -1125,7 +1468,7 @@
         <div class="deduce-hero-scrim"></div>
         <div class="deduce-top-row">
           <span class="deduce-badge" id="ded-badge">STEP 1 / ${ded.questions.length}</span>
-          <span class="echo-chip ${echoCount() >= EP.echoes.order.length ? 'full' : ''}">思念 ${echoCount()}/${EP.echoes.order.length}</span>
+          <span class="echo-chip ${analyzedCount() >= EP.echoes.order.length ? 'full' : ''}">写真解析 ${analyzedCount()}/${EP.echoes.order.length}</span>
         </div>
         <div class="deduce-step-bar"><div class="deduce-step-fill" id="ded-fill" style="width:0%"></div></div>
       </div>
@@ -1181,9 +1524,9 @@
       AudioFX.setBgmMood('platform'); AudioFX.purifyChord(); flash(0.45, 420); vibrate([25, 40, 25]);
       typeMsg(ded.solvedMsg);
       const total = EP.echoes.order.length;
-      const bonusHtml = echoCount() >= total
-        ? `<div style="font-size:11.5px;color:#9de6bc;border-top:1px dashed rgba(157,230,188,0.35);padding-top:7px;margin-top:3px;"><strong>★ 完全共鳴ボーナス（残留思念 ${total}/${total}）</strong><br>${escapeHtml(ded.bonusFull)}</div>`
-        : `<div style="font-size:11px;color:var(--muted);padding-top:4px;">※ 残留思念はあと ${total - echoCount()} つ残っています（${total}/${total}で完全復号）。</div>`;
+      const bonusHtml = analyzedCount() >= total
+        ? `<div style="font-size:11.5px;color:#9de6bc;border-top:1px dashed rgba(157,230,188,0.35);padding-top:7px;margin-top:3px;"><strong>★ 完全解析ボーナス（1997写真 ${total}/${total}）</strong><br>${escapeHtml(ded.bonusFull)}</div>`
+        : `<div style="font-size:11px;color:var(--muted);padding-top:4px;">※ 未解析の1997写真はあと ${total - analyzedCount()} 枚あります（${total}/${total}で完全復号）。</div>`;
       const tlRows = ded.timeline.map(r => `<div class="tl-row"><span class="tl-time">${escapeHtml(r.time)}</span><span><span class="${escapeHtml(r.whoClass)}">${escapeHtml(r.who)}</span>：${escapeHtml(r.text)}</span></div>`).join('');
       choicesEl.innerHTML = `<div class="timeline-card"><div style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.1em;color:var(--amber);">1997.10.14 ―― 整理された真相</div>${tlRows}${bonusHtml}</div><button class="btn btn-amber" style="width:100%;" id="ded-go-next">${escapeHtml(ded.nextLabel)}</button>`;
       document.getElementById('ded-go-next').addEventListener('click', () => { AudioFX.click(); moveToArea(ded.nextArea || 's5'); });
@@ -1641,7 +1984,7 @@
           <div class="eyebrow">EPISODE 01 CLEAR</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
             ${routeBadge}
-            <span class="echo-chip ${echoCount() >= totalEcho ? 'full' : ''}">残留思念 ${echoCount()}/${totalEcho}</span>
+            <span class="echo-chip ${analyzedCount() >= totalEcho ? 'full' : ''}">写真解析 ${analyzedCount()}/${totalEcho}</span>
           </div>
           <div class="silhouette-stage">
             <svg width="86" height="122" viewBox="0 0 86 122" aria-label="右腕だけが赤く点灯した人型シルエット">
@@ -1674,7 +2017,7 @@
       if (!purified) {
         openModal('復号データ：1997.10.14_log', `<div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / CORRUPTED</div><span style="color:#8b2c2c;font-weight:700;">[復号失敗：未成仏のまま封印されたため破損]</span><br><br>${escapeHtml(end.logCorrupted)}</div>`);
       } else {
-        const allNote = echoCount() >= totalEcho ? end.logAllEchoes : `<br><br><span style="color:#666;">[残留思念記録：${echoCount()}/${totalEcho}]（すべて集めると完全復号）</span>`;
+        const allNote = analyzedCount() >= totalEcho ? end.logAllEchoes : `<br><br><span style="color:#666;">[1997年写真解析：${analyzedCount()}/${totalEcho}]（すべて解析すると完全復号）</span>`;
         openModal('復号データ：1997.10.14_log', `<img class="inv-preview-img" src="${getImage('cut_1997')}" alt="" style="margin-bottom:10px;" /><div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / RECOVERED</div>${end.logRecovered}${logExtra}${allNote}</div>`);
       }
     });
@@ -1693,11 +2036,35 @@
   function wireControls() {
     document.getElementById('ig-msg-box').addEventListener('click', () => { if (igTwTyping) igFinishTw(); });
     document.getElementById('ig-action').addEventListener('click', () => { AudioFX.click(); igFinishTw(); if (igOnAction) igOnAction(); });
+
+    // Camera viewfinder controls
+    document.getElementById('cvf-close').addEventListener('click', () => {
+      if (cvfShooting) return;
+      AudioFX.click();
+      cvfActiveId = null;
+      document.getElementById('camera-vf-overlay').classList.add('hidden');
+    });
+    document.getElementById('cvf-shutter').addEventListener('click', fireCameraShutter);
+    document.getElementById('cvf-frame').addEventListener('click', fireCameraShutter);
+
+    // Interactive photo inspector controls
+    document.getElementById('ef-frame').addEventListener('click', handleEfPhotoTap);
+    document.getElementById('ef-compare-btn').addEventListener('click', () => {
+      AudioFX.click();
+      setEfComparing(!efComparing);
+    });
+    document.querySelectorAll('#ef-tabs .ef-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        AudioFX.click();
+        renderEfTab(btn.dataset.tab);
+      });
+    });
     document.getElementById('ef-voice-box').addEventListener('click', () => { if (efTwTyping) efFinishTw(); });
     document.getElementById('ef-action').addEventListener('click', () => { AudioFX.click(); if (efOnAction) efOnAction(); });
     document.getElementById('ef-ok').addEventListener('click', () => {
-      AudioFX.click(); efFinishTw(); efOnAction = null;
+      AudioFX.click(); efFinishTw(); efOnAction = null; efCurrentId = null;
       document.getElementById('echo-flash-overlay').classList.add('hidden');
+      updateEchoChip();
     });
     document.getElementById('ig-ok').addEventListener('click', () => {
       AudioFX.click(); igFinishTw();
@@ -1736,13 +2103,13 @@
     document.getElementById('dbg-phone-test').addEventListener('click', () => {
       AudioFX.unlock(); dbgDrawer.classList.add('hidden');
       openKeypadModal('payphone', () => {
-        openEchoFlashback('phone', { isNew: true });
+        openCameraViewfinder('phone', { forceShoot: true });
       });
     });
     document.getElementById('dbg-deduce-test').addEventListener('click', () => {
       AudioFX.unlock(); dbgDrawer.classList.add('hidden');
       State.items.letter = true; State.items.reply = true; State.flags.deductionSolved = false;
-      EP.echoes.order.forEach(k => { State.echoes[k] = true; });
+      EP.echoes.order.forEach(k => { State.echoes[k] = true; State.echoAnalyzed[k] = true; });
       transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode('s5'));
     });
 

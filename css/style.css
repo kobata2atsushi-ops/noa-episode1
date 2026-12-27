@@ -1172,3 +1172,304 @@
 .echo-replay-hint {
   font-family: var(--font-mono); font-size: 9.5px; color: #e9d9b2; margin-top: 2px;
 }
+.echo-badge-unanalyzed {
+  display: inline-block; padding: 1px 6px; border-radius: 999px;
+  background: rgba(212, 155, 90, 0.24); border: 1px solid rgba(212, 155, 90, 0.72);
+  color: #f8d8a8; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+}
+.echo-badge-done {
+  display: inline-block; padding: 1px 6px; border-radius: 999px;
+  background: rgba(111, 211, 216, 0.18); border: 1px solid rgba(111, 211, 216, 0.58);
+  color: #b8f2f6; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+}
+
+/* Explore Camera & Photo Album Action Row */
+.cam-album-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 100%;
+}
+.cam-trigger-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 10px; border-radius: 9px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+  border: 1px solid rgba(130, 154, 170, 0.34);
+  background: rgba(16, 23, 30, 0.92); color: var(--muted);
+  cursor: pointer; touch-action: manipulation;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.08s ease;
+}
+.cam-trigger-btn:active { transform: scale(0.98); }
+.cam-trigger-btn.has-signal {
+  border-color: rgba(111, 211, 216, 0.82);
+  background: linear-gradient(180deg, rgba(16, 48, 56, 0.96), rgba(10, 30, 38, 0.98));
+  color: #d6f7fa;
+  box-shadow: 0 0 18px rgba(111, 211, 216, 0.28);
+  animation: camPulse 1.9s ease-in-out infinite;
+}
+.cam-signal-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+  background: var(--dim);
+}
+.cam-trigger-btn.has-signal .cam-signal-dot {
+  background: #7cf0f7; box-shadow: 0 0 8px #7cf0f7;
+}
+@keyframes camPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(111, 211, 216, 0.22); }
+  50% { box-shadow: 0 0 22px rgba(111, 211, 216, 0.52); }
+}
+.album-chip-btn {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 8px 10px; border-radius: 9px;
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+  border: 1px solid rgba(226, 209, 168, 0.36);
+  background: rgba(24, 28, 32, 0.92); color: #e9d9b2;
+  cursor: pointer; touch-action: manipulation;
+  transition: border-color 0.2s ease, transform 0.08s ease;
+}
+.album-chip-btn:active { transform: scale(0.98); }
+.album-chip-btn.pending {
+  border-color: rgba(212, 155, 90, 0.85);
+  background: linear-gradient(180deg, rgba(46, 34, 18, 0.95), rgba(26, 20, 12, 0.98));
+  color: #ffe0ad;
+  box-shadow: 0 0 14px rgba(212, 155, 90, 0.28);
+}
+.album-chip-btn.ready {
+  border-color: rgba(111, 211, 216, 0.85);
+  background: linear-gradient(180deg, rgba(18, 46, 52, 0.95), rgba(11, 28, 34, 0.98));
+  color: #c8f7fa;
+}
+.album-chip-btn.full {
+  border-color: rgba(157, 230, 188, 0.72);
+  color: #c8f7df;
+}
+
+/* N.O.A. Psychic Camera Viewfinder Overlay */
+.cam-vf-backdrop {
+  position: absolute; inset: 0; z-index: 88;
+  background: rgba(4, 7, 11, 0.96);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px;
+  animation: efFadeIn 0.24s ease-out;
+}
+.cam-vf-backdrop.hidden { display: none; }
+.cam-vf-card {
+  width: 100%; max-width: 378px;
+  background: linear-gradient(180deg, rgba(13, 20, 27, 0.99), rgba(7, 11, 16, 0.99));
+  border: 1px solid rgba(111, 211, 216, 0.52);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 0 38px rgba(111, 211, 216, 0.18), 0 22px 54px rgba(0, 0, 0, 0.88);
+}
+.cam-vf-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.cam-vf-rec {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  color: #e2f5f8;
+}
+.rec-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #e84b4b;
+  box-shadow: 0 0 8px #e84b4b; animation: blinkRec 1.1s steps(2, start) infinite;
+}
+@keyframes blinkRec { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.2; } }
+.cam-vf-sync {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px;
+  background: rgba(111, 211, 216, 0.16); color: #9ceef5;
+  border: 1px solid rgba(111, 211, 216, 0.48);
+}
+.cam-vf-frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  border-radius: 9px; overflow: hidden; background: #030609;
+  border: 1px solid rgba(111, 211, 216, 0.45);
+  cursor: pointer; touch-action: manipulation;
+}
+.cam-vf-present, .cam-vf-ghost {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.cam-vf-ghost {
+  opacity: 0.26; mix-blend-mode: screen;
+  filter: sepia(0.28) contrast(1.12);
+  animation: doubleExposure 2.6s ease-in-out infinite;
+  transition: opacity 0.22s ease, filter 0.22s ease;
+}
+.cam-vf-frame.developed .cam-vf-ghost {
+  animation: none; opacity: 1; mix-blend-mode: normal; filter: sepia(0.12) contrast(1.04);
+}
+@keyframes doubleExposure {
+  0%, 100% { opacity: 0.14; transform: translate(0, 0); }
+  35% { opacity: 0.36; transform: translate(1.2px, -0.6px); }
+  52% { opacity: 0.19; transform: translate(-1px, 0.6px); }
+  74% { opacity: 0.42; transform: translate(0.6px, 0); }
+}
+.cam-vf-scan {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(111, 211, 216, 0.05) 0px, rgba(111, 211, 216, 0.05) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, transparent 48%, rgba(2, 6, 10, 0.6) 100%);
+}
+.cam-vf-corners i {
+  position: absolute; width: 16px; height: 16px; pointer-events: none;
+  border-color: rgba(124, 240, 247, 0.85); border-style: solid; border-width: 0;
+}
+.cam-vf-corners i:nth-child(1) { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
+.cam-vf-corners i:nth-child(2) { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
+.cam-vf-corners i:nth-child(3) { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; }
+.cam-vf-corners i:nth-child(4) { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; }
+.cam-vf-reticle {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1.5px dashed rgba(124, 240, 247, 0.72);
+  pointer-events: none; display: flex; align-items: center; justify-content: center;
+  animation: reticlePulse 1.6s ease-in-out infinite;
+}
+.cam-vf-reticle span {
+  width: 6px; height: 6px; border-radius: 50%; background: rgba(124, 240, 247, 0.9);
+}
+@keyframes reticlePulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.72; }
+  50% { transform: translate(-50%, -50%) scale(0.88); opacity: 1; }
+}
+.cam-vf-hud-bottom {
+  position: absolute; left: 10px; right: 10px; bottom: 7px; pointer-events: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 10px; color: #dff8fa;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+.cam-vf-tag {
+  color: #ffc57a; font-weight: 700;
+}
+.cam-vf-dev-banner {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 12, 18, 0.45);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.14em;
+  color: #e9fbff; text-shadow: 0 0 12px rgba(111, 211, 216, 0.85);
+}
+.cam-vf-dev-banner.hidden { display: none; }
+.cam-vf-prompt {
+  margin: 0; font-family: var(--font-serif); font-size: 12.5px; line-height: 1.62;
+  color: #c8dce6; text-align: center;
+}
+.cam-vf-controls { display: flex; justify-content: center; }
+.cam-shutter-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 11px 14px; border-radius: 999px;
+  border: 2px solid rgba(124, 240, 247, 0.85);
+  background: linear-gradient(180deg, rgba(24, 72, 84, 0.98), rgba(14, 44, 54, 0.99));
+  color: #effcff; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 0 22px rgba(111, 211, 216, 0.34);
+  transition: transform 0.08s ease;
+}
+.cam-shutter-btn:active { transform: scale(0.97); }
+.cam-shutter-btn:disabled { opacity: 0.55; cursor: default; }
+.cam-shutter-core {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #effcff; color: #0b222a;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+}
+
+/* Interactive Photo Inspector Additions */
+.echo-film-frame.inspectable { cursor: crosshair; touch-action: manipulation; }
+.echo-film-frame.inspectable img { transform: none !important; transition: opacity 0.22s ease; }
+.ef-present-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  filter: none !important;
+}
+.echo-film-frame.comparing .ef-present-layer { opacity: 1; }
+.ef-mode-pill {
+  position: absolute; left: 8px; top: 7px; pointer-events: none;
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em;
+  padding: 2px 7px; border-radius: 999px;
+  background: rgba(12, 16, 20, 0.82); color: #ffcf8f;
+  border: 1px solid rgba(255, 190, 110, 0.55);
+}
+.echo-film-frame.comparing .ef-mode-pill {
+  color: #a6f0f5; border-color: rgba(111, 211, 216, 0.65);
+}
+.ef-marker {
+  position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.ef-marker.hidden { display: none; }
+.ef-marker-ring {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 2.5px solid #7cf0f7;
+  box-shadow: 0 0 18px rgba(124, 240, 247, 0.85), inset 0 0 12px rgba(124, 240, 247, 0.35);
+  animation: efMarkerPop 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+@keyframes efMarkerPop {
+  0% { transform: scale(1.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.ef-marker-tag {
+  white-space: nowrap; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px;
+  background: rgba(6, 18, 24, 0.92); color: #c8f9fc;
+  border: 1px solid rgba(124, 240, 247, 0.72);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+.ef-marker.align-right .ef-marker-tag { transform: translateX(-34%); }
+.ef-marker.align-left .ef-marker-tag { transform: translateX(28%); }
+.ef-dbg-zone {
+  position: absolute; display: none; pointer-events: none; z-index: 4;
+  border: 1.5px dashed rgba(124, 240, 247, 0.9);
+  background: rgba(124, 240, 247, 0.14);
+}
+.app.debug-mode .ef-dbg-zone { display: block; }
+.ef-tap-dot {
+  position: absolute; width: 28px; height: 28px; border-radius: 50%;
+  transform: translate(-50%, -50%); pointer-events: none; z-index: 6;
+  border: 2px solid rgba(255, 145, 145, 0.9);
+  animation: efTapOut 0.5s ease-out forwards;
+}
+.ef-tap-dot.ok { border-color: #7cf0f7; }
+@keyframes efTapOut {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.7); opacity: 0; }
+}
+.ef-inspect-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.ef-compare-btn {
+  padding: 6px 11px; border-radius: 8px; white-space: nowrap; flex-shrink: 0;
+  border: 1px solid rgba(111, 211, 216, 0.52);
+  background: rgba(14, 34, 42, 0.92); color: #bff4f8;
+  font-size: 11.5px; font-weight: 700; cursor: pointer; touch-action: manipulation;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.ef-compare-btn.active {
+  background: var(--cyan); color: #06141a; border-color: var(--cyan);
+}
+.ef-status-pill {
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+  white-space: nowrap; flex-shrink: 0;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(212, 155, 90, 0.16); color: #f8d49c;
+  border: 1px solid rgba(212, 155, 90, 0.55);
+}
+.ef-status-pill.done {
+  background: rgba(108, 196, 148, 0.18); color: #b8f5d1;
+  border-color: rgba(108, 196, 148, 0.62);
+}
+.ef-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+}
+.ef-tabs.hidden { display: none; }
+.ef-tab {
+  padding: 5px 8px; border-radius: 7px; font-size: 11px; font-weight: 700;
+  border: 1px solid rgba(160, 184, 198, 0.28);
+  background: rgba(15, 22, 28, 0.85); color: var(--muted);
+  cursor: pointer; touch-action: manipulation;
+}
+.ef-tab.active {
+  border-color: rgba(111, 211, 216, 0.72);
+  background: rgba(18, 46, 54, 0.94); color: #d6f7fa;
+}
+.ef-voice-row {
+  display: flex; align-items: flex-start; gap: 9px;
+}
+.ef-voice-row .echo-voice-text { flex: 1; min-width: 0; }
+
