@@ -78,13 +78,15 @@
     if (!EP || !EP.echoes) return 0;
     return EP.echoes.order.filter(id => !!State.echoes[id] && !State.echoAnalyzed[id]).length;
   }
-  function minEcho() { return (EP && EP.meta && EP.meta.minEchoForDeduction) || 3; }
+  function totalEchoCount() { return (EP && EP.echoes && EP.echoes.order) ? EP.echoes.order.length : 6; }
+  function minEcho() { return (EP && EP.meta && EP.meta.minEchoForDeduction) || 4; }
   function needEchoCount() { return Math.max(0, minEcho() - analyzedCount()); }
   function canStartDeduction() {
     return !!State.items.letter && !!State.items.reply && analyzedCount() >= minEcho() && !State.flags.deductionSolved;
   }
   function fmt(str) {
     return String(str || '')
+      .replaceAll('{totalEcho}', String(totalEchoCount()))
       .replaceAll('{echoCount}', String(echoCount()))
       .replaceAll('{analyzedCount}', String(analyzedCount()))
       .replaceAll('{needEcho}', String(needEchoCount()));
@@ -94,6 +96,7 @@
     if (!w) return true;
     if (w.all) return w.all.every(evalWhen);
     if (w.any) return w.any.some(evalWhen);
+    if (w.inArea !== undefined) return State.area === w.inArea;
     if (w.flag !== undefined) return !!State.flags[w.flag];
     if (w.notFlag !== undefined) return !State.flags[w.notFlag];
     if (w.hasItem !== undefined) return !!State.items[w.hasItem];
@@ -532,6 +535,25 @@
       };
       return;
     }
+    const def = efCurrentId ? EP.echoes.defs[efCurrentId] : null;
+    const postRule = (def && State.echoAnalyzed[efCurrentId] && def.inspect && Array.isArray(def.inspect.postActions))
+      ? pickRule(def.inspect.postActions)
+      : null;
+    if (postRule) {
+      actBtn.textContent = postRule.label;
+      actBtn.className = 'btn btn-sm ' + (postRule.btnClass || 'btn-amber');
+      actBtn.style.width = '100%';
+      actBtn.classList.remove('hidden');
+      efOnAction = () => {
+        efFinishTw();
+        ov.classList.add('hidden');
+        closeModal();
+        efOnAction = null;
+        if (postRule.action === 'gotoMinigame') launchMinigame(postRule.id);
+        else if (postRule.action === 'gotoArea') moveToArea(postRule.id);
+      };
+      return;
+    }
     if (opts.actionLabel && opts.onAction) {
       actBtn.textContent = opts.actionLabel;
       actBtn.className = 'btn btn-sm ' + (opts.actionClass || 'btn-ghost');
@@ -745,10 +767,10 @@
     const lettersOk = State.items.letter && State.items.reply;
     const canGo = canStartDeduction();
     const footerHtml = State.flags.deductionSolved
-      ? `<div style="font-size:12px;color:var(--cyan);text-align:center;margin-top:4px;">✓ 1997.10.14 状況整理済み（駅務室の伝言箱で成仏可能）</div>`
+      ? `<div style="font-size:12px;color:var(--cyan);text-align:center;margin-top:4px;">✓ 1997.10.14–15 状況整理済み（駅務室の伝言箱で成仏可能）</div>`
       : canGo
         ? `<button class="btn btn-amber" style="width:100%;" id="el-go-deduce">状況推理モードで記憶を整理する</button>`
-        : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${!lettersOk ? '手紙を2通集め、' : ''}1997年の写真をあと <strong>${needEchoCount()}枚</strong> 撮影＆解析すると状況推理モードに入れます（5/5で完全共鳴）。</div>`;
+        : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${!lettersOk ? '手紙を2通集め、' : ''}過去の写真をあと <strong>${needEchoCount()}枚</strong> 撮影＆解析すると状況推理モードに入れます（${total}/${total}で完全共鳴）。</div>`;
     openModal(`📷 心霊写真アルバム（解析 ${a} / ${total}）`, `<div class="echo-log-list">${rows}</div>${footerHtml}`);
     document.querySelectorAll('[data-echo-replay]').forEach(card => {
       card.addEventListener('click', () => {
