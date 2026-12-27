@@ -1446,30 +1446,33 @@
 .ef-status-pill {
   font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
   white-space: nowrap; flex-shrink: 0;
-  padding: 4px 10px; border-radius: 999px;
-  background: rgba(212, 155, 90, 0.16); color: #f8d49c;
-  border: 1px solid rgba(212, 155, 90, 0.55);
+  padding: 3px 6px; border-radius: 6px;
+  background: transparent; color: #f6cf94;
+  border: none; letter-spacing: 0.02em;
 }
 .ef-status-pill.done {
-  background: rgba(108, 196, 148, 0.18); color: #b8f5d1;
-  border-color: rgba(108, 196, 148, 0.62);
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(108, 196, 148, 0.16); color: #b8f5d1;
+  border: 1px solid rgba(108, 196, 148, 0.52);
 }
-.ef-tabs {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+.ef-box-label {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+  color: #9adff0; margin-bottom: 5px;
 }
-.ef-tabs.hidden { display: none; }
-.ef-tab {
-  padding: 5px 8px; border-radius: 7px; font-size: 11px; font-weight: 700;
-  border: 1px solid rgba(160, 184, 198, 0.28);
-  background: rgba(15, 22, 28, 0.85); color: var(--muted);
-  cursor: pointer; touch-action: manipulation;
+.ef-box-label.hidden { display: none; }
+.echo-flash-card.aoi .ef-box-label:not(.mio) { color: #a7d5c2; }
+.ef-box-label.mio { color: #f3d29c; }
+.ef-discover-box {
+  width: 100%; border-radius: 9px; padding: 9px 11px; cursor: pointer;
+  border: 1px solid rgba(212, 155, 90, 0.44);
+  border-left: 3px solid var(--amber);
+  background: linear-gradient(180deg, rgba(28, 24, 18, 0.92), rgba(16, 15, 14, 0.94));
+  animation: efCardIn 0.34s ease-out;
 }
-.ef-tab.active {
-  border-color: rgba(111, 211, 216, 0.72);
-  background: rgba(18, 46, 54, 0.94); color: #d6f7fa;
-}
+.ef-discover-box.hidden { display: none; }
 .ef-voice-row {
   display: flex; align-items: flex-start; gap: 9px;
 }
 .ef-voice-row .echo-voice-text { flex: 1; min-width: 0; }
+
 
