@@ -1130,13 +1130,14 @@
         <div class="deduce-step-bar"><div class="deduce-step-fill" id="ded-fill" style="width:0%"></div></div>
       </div>
       <div class="pane" style="gap:10px;">
-        <div class="story-box mio" id="ded-msg-box" style="cursor:pointer;">
-          <div class="speaker-row">
-            <span class="speaker-tag mio">天野 澪</span>
-            <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);" id="ded-sub"></span>
+        <div class="deduce-q-box" id="ded-msg-box">
+          <div class="deduce-q-head">
+            <span class="deduce-q-pill" id="ded-q-pill">QUESTION 1</span>
+            <span class="deduce-q-sub" id="ded-sub"></span>
           </div>
           <p class="story-text" id="ded-text"></p>
         </div>
+        <div class="deduce-divider" id="ded-divider">答えをタップして選択</div>
         <div class="deduce-choices" id="ded-choices"></div>
       </div>
     `;
@@ -1144,14 +1145,17 @@
 
     const badge = document.getElementById('ded-badge');
     const fill = document.getElementById('ded-fill');
+    const qBox = document.getElementById('ded-msg-box');
+    const qPill = document.getElementById('ded-q-pill');
     const sub = document.getElementById('ded-sub');
+    const divider = document.getElementById('ded-divider');
     const textEl = document.getElementById('ded-text');
     const choicesEl = document.getElementById('ded-choices');
     const heroEl = document.getElementById('ded-hero');
 
     let qIdx = 0, twTimer = null, twFull = '', typing = false, locked = false;
     const finishTw = () => { if (!typing) return; typing = false; if (twTimer) { clearTimeout(twTimer); twTimer = null; } textEl.textContent = twFull; };
-    document.getElementById('ded-msg-box').addEventListener('click', finishTw);
+    qBox.addEventListener('click', finishTw);
     const typeMsg = (msg) => {
       if (twTimer) { clearTimeout(twTimer); twTimer = null; }
       twFull = msg; typing = true; textEl.textContent = ''; let i = 0;
@@ -1168,8 +1172,11 @@
     const renderSolved = () => {
       State.flags.deductionSolved = true;
       heroEl.classList.add('solved');
+      qBox.className = 'deduce-q-box state-ok';
+      qPill.textContent = '✓ 推理完了';
       badge.textContent = 'SOLVED // 整理完了';
-      sub.textContent = '成仏の方法が判明！';
+      sub.textContent = '解放の方法が判明！';
+      divider.textContent = '整理された真相';
       fill.style.width = '100%';
       AudioFX.setBgmMood('platform'); AudioFX.purifyChord(); flash(0.45, 420); vibrate([25, 40, 25]);
       typeMsg(ded.solvedMsg);
@@ -1182,27 +1189,42 @@
       document.getElementById('ded-go-next').addEventListener('click', () => { AudioFX.click(); moveToArea(ded.nextArea || 's5'); });
     };
 
+    const OPT_KEYS = ['A', 'B', 'C', 'D'];
     const renderQ = () => {
       locked = false;
       const q = ded.questions[qIdx];
+      qBox.className = 'deduce-q-box';
+      qPill.textContent = `問い ${qIdx + 1} / ${ded.questions.length}`;
       badge.textContent = `STEP ${qIdx + 1} / ${ded.questions.length}`;
-      sub.textContent = q.title;
+      sub.textContent = q.title.replace(/^推理\s*\d+\s*\/\s*\d+：\s*/, '');
+      divider.textContent = '答えをタップして選択';
       fill.style.width = `${Math.round((qIdx / ded.questions.length) * 100)}%`;
       typeMsg(q.ask);
       choicesEl.innerHTML = '';
-      q.choices.forEach(ch => {
+      q.choices.forEach((ch, idx) => {
         const b = document.createElement('button');
         b.className = 'deduce-card';
-        b.innerHTML = `<span class="deduce-card-tag ${ch.tagCls || ''}">[${escapeHtml(ch.tag)}]</span><span class="deduce-card-text">${escapeHtml(ch.text)}</span>`;
+        b.innerHTML = `
+          <span class="deduce-opt-key">${OPT_KEYS[idx] || (idx + 1)}</span>
+          <span class="deduce-opt-body">
+            <span class="deduce-card-tag ${ch.tagCls || ''}">[${escapeHtml(ch.tag)}]</span>
+            <span class="deduce-card-text">${escapeHtml(ch.text)}</span>
+          </span>
+          <span class="deduce-opt-arrow">›</span>
+        `;
         b.addEventListener('click', () => {
           if (locked) return;
           if (ch.ok) {
             locked = true; b.classList.add('picked-ok');
+            qBox.className = 'deduce-q-box state-ok';
+            qPill.textContent = '✓ 正解';
             AudioFX.lockClick(true); vibrate([20, 30, 20]); typeMsg(q.okMsg);
             fill.style.width = `${Math.round(((qIdx + 1) / ded.questions.length) * 100)}%`;
             setTimeout(() => { qIdx++; if (qIdx >= ded.questions.length) renderSolved(); else renderQ(); }, 1450);
           } else {
             b.classList.remove('picked-ng'); void b.offsetWidth; b.classList.add('picked-ng');
+            qBox.className = 'deduce-q-box state-ng';
+            qPill.textContent = '✗ もう一度';
             AudioFX.click(); setBPM(State.bpm + 4); vibrate(45); typeMsg(q.ngMsg);
           }
         });

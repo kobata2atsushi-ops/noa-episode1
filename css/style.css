@@ -846,26 +846,100 @@
     height: 100%; background: linear-gradient(90deg, var(--cyan), var(--amber));
     transition: width 0.35s ease;
   }
+  .deduce-q-box {
+    background: linear-gradient(180deg, rgba(10, 27, 36, 0.97) 0%, rgba(7, 18, 25, 0.99) 100%);
+    border: 1px solid rgba(111, 211, 216, 0.45);
+    border-left: 3.5px solid var(--cyan);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    min-height: 86px;
+    display: flex; flex-direction: column; gap: 6px;
+    box-shadow: inset 0 0 22px rgba(111, 211, 216, 0.07), 0 6px 18px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .deduce-q-box.state-ok {
+    border-color: rgba(110, 214, 158, 0.65);
+    border-left-color: var(--ok);
+    background: linear-gradient(180deg, rgba(11, 34, 27, 0.97) 0%, rgba(8, 22, 18, 0.99) 100%);
+  }
+  .deduce-q-box.state-ng {
+    border-color: rgba(212, 77, 77, 0.65);
+    border-left-color: var(--danger);
+    background: linear-gradient(180deg, rgba(36, 14, 18, 0.97) 0%, rgba(22, 10, 12, 0.99) 100%);
+  }
+  .deduce-q-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .deduce-q-pill {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 2px 8px; border-radius: 5px;
+    background: rgba(111, 211, 216, 0.16); color: #bff4f8;
+    border: 1px solid rgba(111, 211, 216, 0.48);
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .deduce-q-box.state-ok .deduce-q-pill {
+    background: rgba(108, 196, 148, 0.2); color: #b8f5d1; border-color: rgba(108, 196, 148, 0.6);
+  }
+  .deduce-q-box.state-ng .deduce-q-pill {
+    background: rgba(212, 77, 77, 0.22); color: #ffc2c2; border-color: rgba(212, 77, 77, 0.6);
+  }
+  .deduce-q-sub {
+    font-family: var(--font-mono); font-size: 10.5px; color: #b5cad6;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .deduce-divider {
+    display: flex; align-items: center; gap: 8px;
+    margin: 2px 0 -2px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+    color: var(--amber);
+  }
+  .deduce-divider::before, .deduce-divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 155, 90, 0.42), transparent);
+  }
   .deduce-choices { display: flex; flex-direction: column; gap: 8px; }
   .deduce-card {
     width: 100%; text-align: left;
-    padding: 11px 12px; border-radius: 10px;
-    border: 1px solid rgba(160, 182, 196, 0.28);
-    background: rgba(15, 22, 29, 0.92);
+    padding: 10px 11px; border-radius: 10px;
+    border: 1px solid rgba(186, 206, 224, 0.32);
+    border-bottom: 2px solid rgba(186, 206, 224, 0.42);
+    background: linear-gradient(180deg, rgba(28, 38, 50, 0.96) 0%, rgba(19, 27, 36, 0.98) 100%);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
     color: var(--text); cursor: pointer; touch-action: manipulation;
-    display: flex; flex-direction: column; gap: 4px;
+    display: flex; align-items: center; gap: 10px;
     transition: border-color 0.16s ease, background 0.16s ease, transform 0.08s ease;
   }
-  .deduce-card:active { transform: scale(0.985); }
+  .deduce-card:active { transform: translateY(1.5px) scale(0.99); }
+  .deduce-opt-key {
+    width: 26px; height: 26px; border-radius: 7px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    background: rgba(212, 155, 90, 0.16); color: #f6d3a0;
+    border: 1px solid rgba(212, 155, 90, 0.5);
+  }
+  .deduce-opt-body {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;
+  }
+  .deduce-opt-arrow {
+    font-family: var(--font-mono); font-size: 16px; color: rgba(212, 155, 90, 0.72);
+    flex-shrink: 0; line-height: 1;
+  }
   .deduce-card.picked-ok {
-    border-color: rgba(111, 211, 216, 0.85);
-    background: rgba(20, 48, 56, 0.92);
-    box-shadow: 0 0 20px rgba(111, 211, 216, 0.22);
+    border-color: rgba(111, 211, 216, 0.9);
+    background: linear-gradient(180deg, rgba(22, 58, 66, 0.96) 0%, rgba(14, 38, 45, 0.98) 100%);
+    box-shadow: 0 0 22px rgba(111, 211, 216, 0.25);
+  }
+  .deduce-card.picked-ok .deduce-opt-key {
+    background: var(--cyan); color: #061318; border-color: var(--cyan);
   }
   .deduce-card.picked-ng {
-    border-color: rgba(212, 77, 77, 0.85);
-    background: rgba(54, 18, 22, 0.88);
+    border-color: rgba(212, 77, 77, 0.88);
+    background: linear-gradient(180deg, rgba(64, 22, 26, 0.94) 0%, rgba(42, 14, 18, 0.96) 100%);
     animation: cardShake 0.32s ease;
+  }
+  .deduce-card.picked-ng .deduce-opt-key {
+    background: rgba(212, 77, 77, 0.3); color: #ffc2c2; border-color: rgba(212, 77, 77, 0.75);
   }
   @keyframes cardShake {
     0%,100% { transform: translateX(0); }
@@ -880,7 +954,7 @@
   .deduce-card-tag.echo { color: #e9d9b2; }
   .deduce-card-tag.aoi { color: #a7d5c2; }
   .deduce-card-tag.sys { color: var(--cyan); }
-  .deduce-card-text { font-size: 13px; line-height: 1.5; color: var(--text); }
+  .deduce-card-text { font-size: 13px; line-height: 1.48; color: var(--text); }
   .timeline-card {
     border-radius: 11px; padding: 11px 12px;
     border: 1px solid rgba(226, 209, 168, 0.42);
