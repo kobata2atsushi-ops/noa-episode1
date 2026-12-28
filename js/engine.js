@@ -660,6 +660,8 @@
     ov.classList.remove('hidden');
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
     card.scrollTop = 0;
+    const dlgScroll = document.getElementById('ef-dlg-scroll');
+    if (dlgScroll) dlgScroll.scrollTop = 0;
   }
   function handleEfPhotoTap(e) {
     if (!efCurrentId) return;
@@ -715,6 +717,7 @@
     const ptLeft = document.getElementById('ef-pt-left');
     const discBox = document.getElementById('ef-discover-box');
     const discText = document.getElementById('ef-discover-text');
+    const dlgScroll = document.getElementById('ef-dlg-scroll');
 
     card.className = 'echo-flash-card' + (def.voice === 'aoi' ? ' aoi' : '');
     const mx = ins.markerX || px;
@@ -740,6 +743,7 @@
     if (vLabel) { vLabel.textContent = `🎙 ${def.ts} ／ ${def.who}`; vLabel.classList.remove('hidden'); }
     if (ptLeft) ptLeft.classList.add('hidden');
     if (discBox) discBox.classList.add('hidden');
+    if (dlgScroll) dlgScroll.scrollTop = 0;
     updateEfActionButton(efCurrentOpts);
 
     const speaker = def.voice === 'aoi' ? 'aoi' : 'spirit';
@@ -748,7 +752,7 @@
       if (discBox && discText && ins.discoverText) {
         discBox.classList.remove('hidden');
         efTypeInto(discText, fmt(ins.discoverText), 'mio');
-        setTimeout(() => { card.scrollTop = card.scrollHeight; }, 60);
+        if (dlgScroll) setTimeout(() => { dlgScroll.scrollTo({ top: discBox.offsetTop - 4, behavior: 'smooth' }); }, 60);
       }
     });
 
@@ -1305,6 +1309,7 @@
       msgTag.textContent = tag || '天野 澪';
       foundTag.textContent = label || '';
       applyPortraitPair(ptLeft, ptRight, side);
+      msgText.scrollTop = 0;
       actionSlot.innerHTML = '';
       const bindAction = () => {
         actionSlot.innerHTML = actionHtml || '';
