@@ -340,19 +340,19 @@
   }
   function updateEchoChip() {
     const el = document.getElementById('ex-echo-chip');
-    const total = (EP && EP.echoes && EP.echoes.order) ? EP.echoes.order.length : 5;
+    const total = (EP && EP.echoes && EP.echoes.order) ? EP.echoes.order.length : 6;
     if (el) {
       const a = analyzedCount();
       const pend = pendingAnalysisCount();
       const ready = canStartDeduction();
       if (ready) {
-        el.textContent = `🖼 写真 ${a}/${total}・推理OK`;
+        el.textContent = `🖼 ${a}/${total}・推理OK`;
         el.className = 'album-chip-btn ready';
       } else if (pend > 0) {
-        el.textContent = `🖼 写真 ${a}/${total}（未解析${pend}）`;
+        el.textContent = `🖼 ${a}/${total} (未解析${pend})`;
         el.className = 'album-chip-btn pending';
       } else {
-        el.textContent = `🖼 写真アルバム ${a}/${total}`;
+        el.textContent = `🖼 写真 ${a}/${total}`;
         el.className = 'album-chip-btn' + (a >= total ? ' full' : '');
       }
     }
@@ -361,16 +361,25 @@
       const st = getAreaCameraState(State.area);
       if (st.mode === 'shoot') {
         camBtn.className = 'cam-trigger-btn has-signal';
-        camBtn.innerHTML = `<span class="cam-signal-dot"></span><span>📷 思念反応・撮影</span>`;
+        camBtn.innerHTML = `<span class="cam-signal-dot"></span><span>📷 撮影反応</span>`;
       } else if (st.mode === 'inspect') {
         camBtn.className = 'cam-trigger-btn has-signal';
-        camBtn.innerHTML = `<span class="cam-signal-dot"></span><span>🔍 写真を解析する</span>`;
+        camBtn.innerHTML = `<span class="cam-signal-dot"></span><span>🔍 写真解析</span>`;
       } else {
         camBtn.className = 'cam-trigger-btn';
         camBtn.innerHTML = `<span class="cam-signal-dot"></span><span>📷 カメラ</span>`;
       }
     }
     if (State.refreshExploreBar) State.refreshExploreBar();
+  }
+  function updateEfScrollHint() {
+    const sc = document.getElementById('ef-dlg-scroll');
+    const wrap = document.getElementById('ef-dlg-wrap');
+    const hint = document.getElementById('ef-scroll-hint');
+    if (!sc || !wrap || !hint) return;
+    const more = sc.scrollHeight - sc.scrollTop - sc.clientHeight > 12;
+    wrap.classList.toggle('has-more', more);
+    hint.classList.toggle('hidden', !more);
   }
   function flashEchoOverlay(ts, who) {
     const ov = document.getElementById('echo-overlay');
@@ -466,6 +475,7 @@
     if (!efTwTyping) return;
     efStopTw();
     if (efTwTarget) efTwTarget.textContent = efTwFull;
+    updateEfScrollHint();
     const cb = efTwOnDone; efTwOnDone = null;
     if (cb) cb();
   };
@@ -481,12 +491,14 @@
       if (!efTwTyping) return;
       if (i >= efTwFull.length) {
         efTwTyping = false;
+        updateEfScrollHint();
         const cb = efTwOnDone; efTwOnDone = null;
         if (cb) cb();
         return;
       }
       const ch = efTwFull[i++];
       if (el) el.textContent += ch;
+      if (i % 6 === 0) updateEfScrollHint();
       AudioFX.textBlip(speaker, ch);
       const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 110 : (ch === '、' || ch === '…' || ch === '―') ? 68 : 25;
       efTwTimer = setTimeout(tick, delay);
@@ -597,7 +609,7 @@
 
     card.className = 'echo-flash-card' + (isAnalyzed && def.voice === 'aoi' ? ' aoi' : '');
     document.getElementById('ef-eyebrow').textContent = isAnalyzed
-      ? 'RESIDUAL MEMORY // 獲得済みの残留思念'
+      ? 'MEMORY ARCHIVE // 残留思念'
       : (opts.isNew ? 'PHOTO DEVELOPED // 違和感を探せ' : 'PHOTO INSPECT // 違和感を探せ');
     document.getElementById('ef-count').textContent = `残留思念 ${analyzedCount()} / ${total}`;
     document.getElementById('ef-who').textContent = isAnalyzed ? (def.who || '残留思念') : '未解析の写真';
@@ -662,6 +674,7 @@
     card.scrollTop = 0;
     const dlgScroll = document.getElementById('ef-dlg-scroll');
     if (dlgScroll) dlgScroll.scrollTop = 0;
+    requestAnimationFrame(updateEfScrollHint);
   }
   function handleEfPhotoTap(e) {
     if (!efCurrentId) return;
@@ -726,7 +739,7 @@
     marker.className = 'ef-marker' + (mx > 72 ? ' align-right' : mx < 25 ? ' align-left' : '');
     markerTag.textContent = `🔍 ${ins.markerLabel || '発見'}`;
 
-    document.getElementById('ef-eyebrow').textContent = 'RESIDUAL MEMORY ACQUIRED // 残留思念獲得！';
+    document.getElementById('ef-eyebrow').textContent = 'MEMORY ACQUIRED // 残留思念獲得！';
     document.getElementById('ef-count').textContent = `残留思念 ${analyzedCount()} / ${total}`;
     document.getElementById('ef-who').textContent = def.who || '残留思念';
     statusPill.textContent = '✓ 残留思念獲得';
@@ -751,8 +764,8 @@
       // Stage 2: Follow immediately with Mio's realization!
       if (discBox && discText && ins.discoverText) {
         discBox.classList.remove('hidden');
-        efTypeInto(discText, fmt(ins.discoverText), 'mio');
-        if (dlgScroll) setTimeout(() => { dlgScroll.scrollTo({ top: discBox.offsetTop - 4, behavior: 'smooth' }); }, 60);
+        efTypeInto(discText, fmt(ins.discoverText), 'mio', updateEfScrollHint);
+        if (dlgScroll) setTimeout(() => { dlgScroll.scrollTo({ top: discBox.offsetTop - 4, behavior: 'smooth' }); updateEfScrollHint(); }, 60);
       }
     });
 
@@ -1040,12 +1053,29 @@
 
   function renderCommonInventory(container, useSlot, showMessage) {
     const equip = (id, label) => {
-      State.equippedItem = id; closeModal();
+      State.equippedItem = State.equippedItem === id ? null : id;
+      closeModal();
       renderCommonInventory(container, useSlot, showMessage);
-      toast(`${label}を構えた（使う場所をタップ）`);
-      if (showMessage) {
-        showMessage({ tag: '使う', type: 'clue', label: '対象を選択', text: `『${label}』を手に持った。絵の中の使いたい場所をタップしてください。` });
+      if (State.equippedItem === id) {
+        toast(`${label}を構えた（使う場所をタップ）`);
+        if (showMessage) {
+          showMessage({ tag: '使う', type: 'clue', label: '対象を選択', text: `『${label}』を手に持った。絵の中の使いたい場所をタップしてください。`, instant: true });
+        }
+      } else {
+        toast(`${label}をしまった`);
       }
+    };
+    const openDetail = (it) => {
+      AudioFX.click();
+      const allowUse = it.canEquip || (it.canEquipWhenNotFlag && !State.flags[it.canEquipWhenNotFlag]);
+      const imgHtml = it.img ? `<img class="inv-preview-img" src="${getImage(it.img)}" alt="${escapeHtml(it.modalTitle)}" style="margin-bottom:8px;" />` : '';
+      const bodyHtml = it.paperBody
+        ? `<div class="paper-card"><div class="paper-date">${escapeHtml(it.paperDate || '')}</div>${escapeHtml(it.paperBody).replaceAll('\n', '<br>')}</div>`
+        : `<p style="margin:0;line-height:1.8;">${escapeHtml(it.desc || '')}</p>`;
+      const btnHtml = allowUse ? `<button class="btn ${it.useBtnClass || 'btn-amber'}" style="width:100%;" id="m-equip-btn">${escapeHtml(it.useLabel || '使う')}</button>` : '';
+      openModal(it.modalTitle || it.shortName, imgHtml + bodyHtml + btnHtml);
+      const eb = document.getElementById('m-equip-btn');
+      if (eb) eb.addEventListener('click', () => { AudioFX.click(); equip(it.id, it.shortName); });
     };
 
     const owned = Object.values(EP.items).filter(it => !!State.items[it.id]);
@@ -1064,22 +1094,32 @@
     container.innerHTML = '';
     if (!owned.length) { container.innerHTML = `<span class="pouch-empty">所持品：なし</span>`; return; }
     owned.forEach(it => {
-      const chip = document.createElement('button');
-      chip.className = 'inv-chip' + (State.equippedItem === it.id ? ' equipped' : '');
-      chip.innerHTML = `${it.icon} ${escapeHtml(it.shortName)}`;
-      chip.addEventListener('click', () => {
-        AudioFX.click();
-        const allowUse = it.canEquip || (it.canEquipWhenNotFlag && !State.flags[it.canEquipWhenNotFlag]);
-        const imgHtml = it.img ? `<img class="inv-preview-img" src="${getImage(it.img)}" alt="${escapeHtml(it.modalTitle)}" style="margin-bottom:8px;" />` : '';
-        const bodyHtml = it.paperBody
-          ? `<div class="paper-card"><div class="paper-date">${escapeHtml(it.paperDate || '')}</div>${escapeHtml(it.paperBody).replaceAll('\n', '<br>')}</div>`
-          : `<p style="margin:0;line-height:1.8;">${escapeHtml(it.desc || '')}</p>`;
-        const btnHtml = allowUse ? `<button class="btn ${it.useBtnClass || 'btn-amber'}" style="width:100%;" id="m-equip-btn">${escapeHtml(it.useLabel || '使う')}</button>` : '';
-        openModal(it.modalTitle || it.shortName, imgHtml + bodyHtml + btnHtml);
-        const eb = document.getElementById('m-equip-btn');
-        if (eb) eb.addEventListener('click', () => equip(it.id, it.shortName));
-      });
-      container.appendChild(chip);
+      if (it.canEquip && !it.paperBody) {
+        // 1-tap equip tool + compact detail button
+        const grp = document.createElement('div');
+        grp.className = 'inv-chip-group' + (State.equippedItem === it.id ? ' equipped' : '');
+        const chip = document.createElement('button');
+        chip.className = 'inv-chip';
+        chip.type = 'button';
+        chip.innerHTML = `${it.icon} ${escapeHtml(it.shortName)}`;
+        chip.addEventListener('click', () => { AudioFX.click(); equip(it.id, it.shortName); });
+        const info = document.createElement('button');
+        info.className = 'inv-info-btn';
+        info.type = 'button';
+        info.title = `${it.shortName}の詳細`;
+        info.textContent = 'i';
+        info.addEventListener('click', () => openDetail(it));
+        grp.appendChild(chip);
+        grp.appendChild(info);
+        container.appendChild(grp);
+      } else {
+        const chip = document.createElement('button');
+        chip.className = 'inv-chip' + (State.equippedItem === it.id ? ' equipped' : '');
+        chip.type = 'button';
+        chip.innerHTML = `${it.icon} ${escapeHtml(it.shortName)}`;
+        chip.addEventListener('click', () => openDetail(it));
+        container.appendChild(chip);
+      }
     });
   }
 
@@ -1176,10 +1216,6 @@
     const stage = document.getElementById('stage');
     const areaCfg = EP.areas[areaId];
     stage.innerHTML = `
-      <div class="scene-bar">
-        <span class="scene-bar-left"><strong>${escapeHtml(badgeNo)}</strong> ${escapeHtml(badgeLabel)}</span>
-        <span class="scene-bar-right" id="ex-tap-count">${State.tapCounts[areaId] || 0}</span>
-      </div>
       <div class="explore-wrap" id="ex-wrap">
         <img class="explore-img" id="ex-img-a" src="${imgSrc}" alt="${escapeHtml(imgAlt)}" draggable="false" />
         <img class="explore-img fade-out" id="ex-img-b" src="${imgSrc}" alt="" draggable="false" />
@@ -1214,10 +1250,8 @@
           <div class="pouch-row" id="ex-pouch"></div>
           <div class="cam-album-row">
             <button class="cam-trigger-btn" id="ex-cam-btn" type="button"><span class="cam-signal-dot"></span><span>📷 カメラ</span></button>
-            <button class="album-chip-btn" id="ex-echo-chip" type="button" title="撮影した1997年の写真を見る">🖼 写真アルバム 0/5</button>
-          </div>
-          <div class="hint-toggle-row" style="justify-content:flex-start;align-items:center;">
-            <button class="btn btn-ghost btn-sm" id="ex-hint-btn">観察メモ／ヒント</button>
+            <button class="album-chip-btn" id="ex-echo-chip" type="button" title="撮影した1997年の写真を見る">🖼 写真 0/6</button>
+            <button class="hint-chip-btn" id="ex-hint-btn" type="button">💡 ヒント</button>
           </div>
           <div class="hint-text hidden" id="ex-hint-box">${escapeHtml(getHint())}</div>
         </div>
@@ -1239,7 +1273,6 @@
     const hintBox = document.getElementById('ex-hint-box');
     const camBtn = document.getElementById('ex-cam-btn');
     const echoChipBtn = document.getElementById('ex-echo-chip');
-    const tapCountEl = document.getElementById('ex-tap-count');
     const ptLeft = document.getElementById('ex-pt-left');
     const ptRight = document.getElementById('ex-pt-right');
 
@@ -1310,19 +1343,20 @@
       foundTag.textContent = label || '';
       applyPortraitPair(ptLeft, ptRight, side);
       msgText.scrollTop = 0;
-      actionSlot.innerHTML = '';
-      const bindAction = () => {
-        actionSlot.innerHTML = actionHtml || '';
-        if (onAction) {
-          const btn = actionSlot.querySelector('button');
-          if (btn) btn.addEventListener('click', (ev) => { ev.stopPropagation(); onAction(); });
-        }
-      };
+      // Show action buttons immediately (no waiting for typewriter to finish!)
+      actionSlot.innerHTML = actionHtml || '';
+      if (onAction) {
+        const btn = actionSlot.querySelector('button');
+        if (btn) btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          finishTw();
+          onAction();
+        });
+      }
       if (instant) {
         stopTw(); twTyping = false; msgText.textContent = text || '';
-        bindAction();
       } else {
-        typeText(text, bindAction, type || 'narration');
+        typeText(text, null, type || 'narration');
       }
     };
 
@@ -1339,7 +1373,7 @@
           AudioFX.click();
           const noSigMsg = areaCfg.cameraEmptyMsg || (areaId === 's1'
             ? 'ここでは強い思念反応が検知されない。駅舎の中へ入って調べてみよう。'
-            : 'この場所の思念写真はすでに撮影・解析済みだ。「🖼 写真アルバム」からいつでも見返せる。');
+            : 'この場所の思念写真はすでに撮影・解析済みだ。「🖼 写真」からいつでも見返せる。');
           showMessage({
             tag: 'N.O.A. カメラ', type: 'mio', label: '反応なし', text: noSigMsg,
             actionHtml: echoCount() > 0 ? `<button class="btn btn-ghost btn-sm" style="width:100%;">🖼 写真アルバムを開く</button>` : '',
@@ -1363,7 +1397,8 @@
       AudioFX.click(); hintOpen = !hintOpen;
       hintBox.textContent = getHint();
       hintBox.classList.toggle('hidden', !hintOpen);
-      hintBtn.textContent = hintOpen ? 'ヒントを閉じる' : '観察メモ／ヒント';
+      hintBtn.classList.toggle('open', hintOpen);
+      hintBtn.textContent = hintOpen ? '💡 閉じる' : '💡 ヒント';
     });
 
     const spawnRipple = (px, py, kind) => {
@@ -1390,7 +1425,6 @@
       const px = clamp(((e.clientX - r.left) / r.width) * 100, 0, 100);
       const py = clamp(((e.clientY - r.top) / r.height) * 100, 0, 100);
       State.tapCounts[areaId] = (State.tapCounts[areaId] || 0) + 1;
-      tapCountEl.textContent = String(State.tapCounts[areaId]);
       log(`tap ${areaId}: x=${px.toFixed(1)}% y=${py.toFixed(1)}%`);
 
       const hit = zones.find(z => px >= z.x1 && px <= z.x2 && py >= z.y1 && py <= z.y2);
@@ -2096,9 +2130,30 @@
   /* =========================================================
      Bootstrap & Global Controls
      ========================================================= */
+  function preloadEpisodeImages() {
+    const urls = Object.values(IMAGES || {});
+    let idx = 0;
+    const next = () => {
+      if (idx >= urls.length) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = urls[idx++];
+      setTimeout(next, 60);
+    };
+    setTimeout(next, 250);
+  }
+
   function wireControls() {
     document.getElementById('ig-msg-box').addEventListener('click', () => { if (igTwTyping) igFinishTw(); });
-    document.getElementById('ig-action').addEventListener('click', () => { AudioFX.click(); igFinishTw(); if (igOnAction) igOnAction(); });
+    document.getElementById('ig-action').addEventListener('click', () => {
+      AudioFX.click(); igFinishTw();
+      // Auto-close item-get overlay before opening letter/action so modals never double-stack
+      document.getElementById('item-get-overlay').classList.add('hidden');
+      const act = igOnAction; const cls = igOnClose;
+      igOnAction = null; igOnClose = null;
+      if (cls) cls();
+      if (act) act();
+    });
 
     // Camera viewfinder controls
     document.getElementById('cvf-close').addEventListener('click', () => {
@@ -2115,6 +2170,11 @@
     document.getElementById('ef-compare-btn').addEventListener('click', () => {
       AudioFX.click();
       setEfComparing(!efComparing);
+    });
+    document.getElementById('ef-dlg-scroll').addEventListener('scroll', updateEfScrollHint, { passive: true });
+    document.getElementById('ef-scroll-hint').addEventListener('click', () => {
+      const sc = document.getElementById('ef-dlg-scroll');
+      if (sc) sc.scrollBy({ top: 140, behavior: 'smooth' });
     });
     document.getElementById('ef-voice-box').addEventListener('click', () => { if (efTwTyping) efFinishTw(); });
     document.getElementById('ef-discover-box').addEventListener('click', () => { if (efTwTyping) efFinishTw(); });
@@ -2195,6 +2255,7 @@
       IMAGES = EP.images || {};
       resetProgress();
       renderTitle();
+      preloadEpisodeImages();
       log(`loaded episode: ${epId}`);
     } catch (err) {
       document.getElementById('stage').innerHTML = `<div class="pane" style="justify-content:center;align-items:center;text-align:center;"><div class="story-box"><strong>シナリオ読み込みエラー</strong><p class="story-text">episodes/${escapeHtml(epId)}.json を読み込めませんでした。\n${escapeHtml(err.message)}</p></div></div>`;
