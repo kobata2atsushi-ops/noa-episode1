@@ -24,6 +24,7 @@
     items: {},
     flags: {},
     echoes: {},
+    echoSpotted: {},
     echoAnalyzed: {},
     equippedItem: null,
     tapCounts: {},
@@ -198,9 +199,11 @@
     State.items = {};
     Object.keys(EP.items || {}).forEach(k => { State.items[k] = false; });
     State.echoes = {};
+    State.echoSpotted = {};
     State.echoAnalyzed = {};
     (EP.echoes.order || []).forEach(k => {
       State.echoes[k] = false;
+      State.echoSpotted[k] = false;
       State.echoAnalyzed[k] = false;
     });
     State.visited = {};
@@ -330,11 +333,15 @@
     const targets = (areaCfg && areaCfg.cameraTargets) || [];
     for (const t of targets) {
       if (t.when && !evalWhen(t.when)) continue;
-      if (!State.echoes[t.echo]) return { mode: 'shoot', echo: t.echo };
+      if (State.echoSpotted[t.echo] && !State.echoes[t.echo]) return { mode: 'shoot', echo: t.echo };
     }
     for (const t of targets) {
       if (t.when && !evalWhen(t.when)) continue;
       if (State.echoes[t.echo] && !State.echoAnalyzed[t.echo]) return { mode: 'inspect', echo: t.echo };
+    }
+    for (const t of targets) {
+      if (t.when && !evalWhen(t.when)) continue;
+      if (!State.echoes[t.echo]) return { mode: 'unspotted', echo: t.echo };
     }
     return { mode: 'none', echo: null };
   }
@@ -1133,6 +1140,7 @@
       const t = act.type;
       if (t === 'branch') { runActions(act.do, ctx); continue; }
       if (t === 'setFlag') { State.flags[act.key] = act.value; updateHUD(); continue; }
+      if (t === 'spotEcho') { State.echoSpotted[act.id] = true; updateEchoChip(); continue; }
       if (t === 'giveItem') { State.items[act.id] = true; ctx.refreshPouch(); continue; }
       if (t === 'consumeEquip') { State.equippedItem = null; ctx.refreshPouch(); continue; }
       if (t === 'bpmDelta') { setBPM(State.bpm + (act.value || 0)); continue; }
@@ -1369,10 +1377,16 @@
         } else if (st.mode === 'inspect' && st.echo) {
           AudioFX.click();
           openEchoFlashback(st.echo, { showMessage, isNew: false });
+        } else if (st.mode === 'unspotted') {
+          AudioFX.click();
+          showMessage({
+            tag: 'N.O.A. カメラ', type: 'mio', label: '対象未特定',
+            text: '闇雲に撮っても何も写らなさそうだ……。まずは絵の中で気になる場所をタップして、思念反応のある箇所を探してみよう。'
+          });
         } else {
           AudioFX.click();
           const noSigMsg = areaCfg.cameraEmptyMsg || (areaId === 's1'
-            ? 'ここでは強い思念反応が検知されない。駅舎の中へ入って調べてみよう。'
+            ? 'ここではまだ強い思念反応が検知されない。まずは絵の中の気になる場所や駅舎の中を調べてみよう。'
             : 'この場所の思念写真はすでに撮影・解析済みだ。「🖼 写真」からいつでも見返せる。');
           showMessage({
             tag: 'N.O.A. カメラ', type: 'mio', label: '反応なし', text: noSigMsg,
@@ -1804,12 +1818,28 @@
         label: pb.label, isKey: s4HasSoul, x1: pb.x1, y1: pb.y1, x2: pb.x2, y2: pb.y2,
         onInspect: ({ showMessage }) => {
           if (!s4HasSoul) {
-            triggerMemoryEcho('postbox', {
-              showMessage, label: '赤いポストに残った思念',
-              actionLabel: sp.postboxIdleAction, actionClass: 'btn-ghost btn-sm',
-              actionHtml: `<button class="btn btn-ghost btn-sm" style="width:100%;">${escapeHtml(sp.postboxIdleAction)}</button>`,
-              onAction: () => showMessage({ tag: '観察', type: 'narration', label: '古い赤いポスト', text: sp.postboxIdleText })
-            });
+            if (!State.echoes.postbox) {
+              State.echoSpotted.postbox = true;
+              updateEchoChip();
+              AudioFX.noaPing();
+              showMessage({
+                tag: '天野 澪', type: 'mio', label: '思念反応検知',
+                text: '蔦の絡まった古い赤いポスト。近づいた瞬間、スマホが微かに震えて強い思念反応が出た……！ 1997年の気配がここに残っているみたいだ。',
+                actionHtml: `<button class="btn btn-primary" style="width:100%;">📷 ポスト前をカメラで撮る</button>`,
+                onAction: () => openCameraViewfinder('postbox', {
+                  showMessage, label: '赤いポストの写真',
+                  actionLabel: sp.postboxIdleAction, actionClass: 'btn-ghost btn-sm',
+                  actionHtml: `<button class="btn btn-ghost btn-sm" style="width:100%;">${escapeHtml(sp.postboxIdleAction)}</button>`,
+                  onAction: () => showMessage({ tag: '観察', type: 'narration', label: '古い赤いポスト', text: sp.postboxIdleText })
+                })
+              });
+            } else {
+              openEchoFlashback('postbox', {
+                showMessage, isNew: false,
+                actionLabel: sp.postboxIdleAction, actionClass: 'btn-ghost btn-sm',
+                onAction: () => showMessage({ tag: '観察', type: 'narration', label: '古い赤いポスト', text: sp.postboxIdleText })
+              });
+            }
             return { kind: 'key-event', silent: true };
           }
           State.flags.s4SpiritSpotted = true;
@@ -1823,7 +1853,20 @@
             }
           };
           if (!State.echoes.postbox) {
-            triggerMemoryEcho('postbox', { showMessage, label: '赤いポストの残留思念', actionLabel: '目の前の『右腕』に向き合う', actionClass: 'btn-amber', actionHtml: `<button class="btn btn-amber" style="width:100%;">目の前の『右腕』に向き合う</button>`, onAction: showSoulPrompt });
+            State.echoSpotted.postbox = true;
+            updateEchoChip();
+            AudioFX.noaPing();
+            showMessage({
+              tag: '天野 澪', type: 'mio', label: '思念反応検知',
+              text: '赤いポストの足元から、強い1997年の思念反応が出ている……。『右腕』に向き合う前に、まずカメラでここを撮ってみようか。',
+              actionHtml: `<button class="btn btn-primary" style="width:100%;">📷 ポスト前をカメラで撮る</button>`,
+              onAction: () => openCameraViewfinder('postbox', {
+                showMessage, label: '赤いポストの写真',
+                actionLabel: '目の前の『右腕』に向き合う', actionClass: 'btn-amber',
+                actionHtml: `<button class="btn btn-amber" style="width:100%;">目の前の『右腕』に向き合う</button>`,
+                onAction: showSoulPrompt
+              })
+            });
           } else {
             showSoulPrompt();
           }
