@@ -333,10 +333,10 @@
   .story-box.clue { border-color: rgba(212, 155, 90, 0.48); background: linear-gradient(180deg, rgba(26, 22, 16, 0.96) 0%, rgba(16, 15, 13, 0.98) 100%); }
   .story-box.mio { border-color: rgba(212, 155, 90, 0.26); }
 
-  /* Fixed-height dialogue windows so artwork never squashes or jumps */
+  /* Responsive fixed-bound dialogue windows: fill remaining screen height without squashing artwork */
   #ex-msg-box {
-    height: 136px; min-height: 136px; max-height: 136px;
-    flex-shrink: 0; overflow: hidden;
+    flex: 1 1 140px; min-height: 136px; max-height: 260px;
+    overflow: hidden;
   }
   #ex-msg-box .dlg-row, #pro-pane .story-box .dlg-row {
     height: 100%; min-height: 0; flex: 1;
@@ -351,8 +351,8 @@
   #ex-action-slot { flex-shrink: 0; }
   #ex-action-slot:not(:empty) { margin-top: 2px; }
   #pro-pane .story-box {
-    height: 142px; min-height: 142px; max-height: 142px;
-    flex-shrink: 0; overflow: hidden;
+    flex: 1 1 150px; min-height: 142px; max-height: 320px;
+    overflow: hidden;
   }
 
   .dlg-row { display: flex; align-items: flex-start; gap: 10px; width: 100%; }
@@ -1087,10 +1087,10 @@
 /* Residual Memory Flashback Overlay (1997 Film Memory) */
 .echo-flash-backdrop {
   position: absolute; inset: 0; z-index: 90;
-  background: radial-gradient(ellipse at center, rgba(22, 30, 36, 0.92) 0%, rgba(6, 8, 12, 0.97) 78%);
+  background: radial-gradient(ellipse at center, rgba(22, 30, 36, 0.94) 0%, rgba(6, 8, 12, 0.98) 78%);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  display: flex; align-items: center; justify-content: center;
-  padding: 16px 14px;
+  display: flex; align-items: stretch; justify-content: center;
+  padding: calc(var(--safe-top) + 8px) 10px calc(var(--safe-bottom) + 8px);
   animation: efFadeIn 0.32s ease-out;
 }
 .echo-flash-backdrop.hidden { display: none; }
@@ -1100,19 +1100,19 @@
   100% { opacity: 1; filter: brightness(1) saturate(1); }
 }
 @keyframes efCardIn {
-  0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+  0% { opacity: 0; transform: scale(0.96) translateY(8px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 .echo-flash-card {
-  width: 100%; max-width: 376px;
-  max-height: calc(100dvh - 28px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  width: 100%; max-width: 410px;
+  height: 100%; max-height: 100%; overflow: hidden;
   background: linear-gradient(180deg, rgba(20, 26, 32, 0.98) 0%, rgba(11, 14, 18, 0.99) 100%);
   border: 1px solid rgba(127, 214, 230, 0.58);
   box-shadow: 0 0 42px rgba(127, 214, 230, 0.2), 0 24px 54px rgba(0, 0, 0, 0.85);
   border-radius: 14px;
-  padding: 13px 13px 14px;
+  padding: 12px 12px 12px;
   display: flex; flex-direction: column; gap: 8px;
-  animation: efCardIn 0.38s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+  animation: efCardIn 0.32s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
 }
 .echo-flash-card.aoi {
   border-color: rgba(159, 217, 190, 0.62);
@@ -1176,14 +1176,10 @@
 }
 .ef-dlg-scroll {
   width: 100%;
-  height: 196px; min-height: 196px; max-height: 196px;
+  flex: 1 1 0; min-height: 0;
   overflow-y: auto; -webkit-overflow-scrolling: touch;
-  flex-shrink: 0;
   display: flex; flex-direction: column; gap: 7px;
   padding-right: 2px;
-}
-@media (max-height: 700px) {
-  .ef-dlg-scroll { height: 156px; min-height: 156px; max-height: 156px; }
 }
 .echo-voice-box {
   width: 100%; border-radius: 9px; padding: 10px 12px; cursor: pointer;
