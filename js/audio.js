@@ -355,6 +355,35 @@
       });
     },
 
+    pianoNote(note) {
+      const FREQ = {
+        C4: 261.63, 'C#4': 277.18, D4: 293.66, 'D#4': 311.13, E4: 329.63,
+        F4: 349.23, 'F#4': 369.99, G4: 392.00, 'G#4': 415.30, A4: 440.00,
+        'A#4': 466.16, B4: 493.88, C5: 523.25
+      };
+      const f = FREQ[note] || 261.63;
+      this._play('piano', () => {
+        const t = this.ctx.currentTime;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(Math.min(3400, f * 7), t);
+        lp.frequency.exponentialRampToValueAtTime(Math.max(520, f * 1.9), t + 1.15);
+        lp.connect(this.master);
+        [[1, 0.28, 'triangle'], [2, 0.11, 'sine'], [3, 0.045, 'sine']].forEach(([mult, amp, type]) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f * mult, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(amp, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(amp * 0.32, t + 0.28);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
+          osc.connect(g); g.connect(lp);
+          osc.start(t); osc.stop(t + 1.38);
+        });
+      });
+    },
+
     purifyChord() {
       this._play('purify', () => {
         const t = this.ctx.currentTime;

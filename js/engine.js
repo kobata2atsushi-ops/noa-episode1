@@ -8,6 +8,11 @@
 
   let EP = null;
   let IMAGES = {};
+  let currentEpId = 'ep02';
+  const EPISODE_CATALOG = [
+    { id: 'ep01', num: 'EP.01', title: '第1話『起動』', sub: '旧・廃駅舎 ／ 右腕' },
+    { id: 'ep02', num: 'EP.02', title: '第2話『残響』', sub: '旧校舎 ／ 左腕', isNew: true },
+  ];
 
   const State = {
     step: 'title',
@@ -87,6 +92,7 @@
     return !!State.items.letter && !!State.items.reply && analyzedCount() >= minEcho() && !State.flags.deductionSolved;
   }
   function isOfflineArea() { return State.signal === 'offline'; }
+  function offlineZonesLabel() { return (EP && EP.meta && EP.meta.offlineZonesHint) || 'ロッカー室／駅務室'; }
 
   let noaPushTimer = null;
   function showNoaPushBanner(mode, title, body, dur = 3400) {
@@ -101,6 +107,7 @@
 
   function handleSignalTransition(prevSig, nextSig, suppressSfx = false) {
     if (!prevSig || prevSig === nextSig) return;
+    const offHint = offlineZonesLabel();
     if (nextSig === 'offline') {
       if (!suppressSfx) { AudioFX.signalDrop(); vibrate([35, 25]); }
       showNoaPushBanner('offline', 'SIGNAL LOST // 圏外（監視遮断）', 'N.O.A.の監視リンクを遮断 ―― 手紙の確認や状況推理が安全にできます。', 3600);
@@ -108,7 +115,7 @@
       if (!suppressSfx) { AudioFX.noaPing(); vibrate([30, 25]); }
       showNoaPushBanner('online', '● N.O.A. // 監視再開', 'オンライン復帰を検知。端末の監視を再開しました。', 3200);
     } else if (nextSig === 'weak' && prevSig === 'offline') {
-      showNoaPushBanner('weak', 'SIGNAL WEAK // 監視不安定', '電波が戻り始めています。改札の奥へ戻れば再び圏外です。', 3000);
+      showNoaPushBanner('weak', 'SIGNAL WEAK // 監視不安定', `電波が戻り始めています。${offHint}へ戻れば再び圏外です。`, 3000);
     }
   }
 
@@ -121,6 +128,7 @@
     vibrate([45, 30, 55]);
     flash(0.28, 220);
     const sigLabel = State.signal === 'online' ? 'オンライン（N.O.A. 監視中）' : '電波不安定（監視圏内）';
+    const offHint = offlineZonesLabel();
     showNoaPushBanner('online', '● N.O.A. // 監視警告', '不審な思考ログ・作戦立案を検知。不要な行動は控えなさい。', 3800);
     openModal('⚠ 圏外でないと推理できない', `
       <div class="modal-surv-bar ${State.signal === 'online' ? 'online' : 'weak'}">● ${sigLabel} ―― 監視リンク接続中</div>
@@ -129,7 +137,7 @@
         今ここでN.O.A.を出し抜く作戦を整理したら、画面ごと監視に気づかれてしまう。」
       </p>
       <p style="margin:0;line-height:1.65;font-size:12.5px;color:#9df0f5;">
-        電波の届かない<strong>「圏外エリア（ロッカー室／駅務室）」</strong>へ移動してから、写真アルバムまたは伝言箱で状況推理を始めよう！
+        電波の届かない<strong>「圏外エリア（${escapeHtml(offHint)}）」</strong>へ移動してから、写真アルバムで状況推理を始めよう！
       </p>
     `);
     return false;
@@ -196,10 +204,13 @@
       survText.textContent = State.signal === 'online' ? 'N.O.A. 監視中' : State.signal === 'weak' ? '監視不安定' : '監視遮断・安全';
     }
 
+    const vesselBase = (EP && EP.meta && EP.meta.vesselCountBase) || 0;
+    const vesselNow = vesselBase + (State.flags.rightArmSaved ? 1 : 0);
+
     const usbEl = document.getElementById('hud-usb');
     usbEl.classList.toggle('hidden', !State.usbActive);
     usbEl.classList.toggle('usb-on', State.usbActive);
-    usbEl.textContent = State.flags.rightArmSaved ? 'USB 1/5' : 'USB接続中';
+    usbEl.textContent = State.flags.rightArmSaved ? `USB ${vesselNow}/5` : 'USB接続中';
 
     const bpmInt = Math.round(State.bpm);
     const bpmVal = document.getElementById('bpm-val');
@@ -214,17 +225,17 @@
     document.getElementById('panic-vignette').style.opacity = String(clamp((State.bpm - 102) / 36, 0, 1) * 0.9);
 
     const vesselLabel = (EP && EP.meta && EP.meta.vesselLabel) || '右腕';
-    const arm = document.getElementById('hud-arm-r');
+    const armR = document.getElementById('hud-arm-r');
+    const armL = document.getElementById('hud-arm-l');
     const vChip = document.getElementById('vessel-chip');
     const vCount = document.getElementById('vessel-count');
-    if (State.flags.rightArmSaved) {
-      arm.setAttribute('fill', '#e04f4f'); vChip.classList.add('lit'); vCount.textContent = `${vesselLabel} 1/5`;
-    } else {
-      arm.setAttribute('fill', '#4f606e'); vChip.classList.remove('lit'); vCount.textContent = `${vesselLabel} 0/5`;
-    }
+    if (armR) armR.setAttribute('fill', vesselNow >= 1 ? '#e04f4f' : '#4f606e');
+    if (armL) armL.setAttribute('fill', vesselNow >= 2 ? '#e04f4f' : '#4f606e');
+    vChip.classList.toggle('lit', State.flags.rightArmSaved || vesselNow >= 1);
+    vCount.textContent = `${vesselLabel} ${vesselNow}/5`;
     AudioFX.updateStatusUI();
     const st = document.getElementById('dbg-state');
-    if (st) st.textContent = `state: ${State.step} | bpm:${bpmInt} | sig:${State.signal}`;
+    if (st) st.textContent = `ep:${currentEpId} | state:${State.step} | bpm:${bpmInt} | sig:${State.signal}`;
   }
 
   function setBPM(val) { State.bpm = clamp(val, 68, 145); updateHUD(); }
@@ -539,11 +550,12 @@
         }
       }
       if (opts.showMessage && !State.echoAnalyzed[id]) {
+        const py = (EP && EP.meta && EP.meta.pastYear) || '1997年';
         opts.showMessage({
           tag: '天野 澪',
           type: 'mio',
-          label: '1997年写真・現像済',
-          text: '1997年の写真を現像した！ 「👁 現代と見比べる」で違いを確かめて、怪しい箇所をタップしてみよう。',
+          label: `${py}写真・現像済`,
+          text: `${py}の写真を現像した！ 「👁 現代と見比べる」で違いを確かめて、怪しい箇所をタップしてみよう。`,
           instant: true,
         });
       }
@@ -551,7 +563,7 @@
     }, 560);
   }
 
-  // Interactive 1997 Photo Inspector
+  // Interactive Past Photo Inspector
   let efCurrentId = null, efCurrentOpts = {}, efOnAction = null;
   let efTwTimer = null, efTwFull = '', efTwTyping = false, efTwTarget = null, efTwOnDone = null;
   let efComparing = false;
@@ -602,12 +614,14 @@
     const dateEl = document.getElementById('ef-date');
     const marker = document.getElementById('ef-marker');
     const def = efCurrentId ? EP.echoes.defs[efCurrentId] : null;
+    const py = (EP && EP.meta && EP.meta.pastYear) || '1997年';
+    const pp = (EP && EP.meta && EP.meta.presentPlace) || '現代（廃駅）';
     if (frame) frame.classList.toggle('comparing', efComparing);
     if (btn) {
       btn.classList.toggle('active', efComparing);
-      btn.textContent = efComparing ? '🎞 1997年の写真へ戻す' : '👁 現代と見比べる';
+      btn.textContent = efComparing ? `🎞 ${py}の写真へ戻す` : '👁 現代と見比べる';
     }
-    if (pill) pill.textContent = efComparing ? '現代（廃駅）' : '1997年（写真）';
+    if (pill) pill.textContent = efComparing ? pp : `${py}（写真）`;
     if (dateEl && def) dateEl.textContent = efComparing ? `PRESENT // ${State.time}` : (def.ts || '');
     if (marker && efCurrentId) marker.classList.toggle('hidden', efComparing || !State.echoAnalyzed[efCurrentId]);
   }
@@ -910,16 +924,19 @@
     const lettersOk = State.items.letter && State.items.reply;
     const canGo = canStartDeduction();
     const offline = isOfflineArea();
+    const offHint = offlineZonesLabel();
+    const deliverSpot = (EP && EP.meta && EP.meta.deliverSpotLabel) || '駅務室の伝言箱';
+    const solvedYear = (EP && EP.meta && EP.meta.yearSpan) || '1997.10.14–15';
     const need = needEchoCount();
     const lockMsg = need > 0
-      ? `${!lettersOk ? '2通の手紙を集め、' : ''}過去の写真をすべて（あと <strong>${need}枚</strong>）解析して残留思念を集めると、圏外エリアで状況推理モードに入れます。`
-      : `すべての残留思念（${total}/${total}）が揃いました！ あとは2通の手紙を集めると、圏外エリアで状況推理モードに入れます。`;
+      ? `${!lettersOk ? '2つの手がかり文書を集め、' : ''}過去の写真をすべて（あと <strong>${need}枚</strong>）解析して残留思念を集めると、圏外エリア（${escapeHtml(offHint)}）で状況推理モードに入れます。`
+      : `すべての残留思念（${total}/${total}）が揃いました！ あとは2つの手がかり文書を集めると、圏外エリアで状況推理モードに入れます。`;
     const footerHtml = State.flags.deductionSolved
-      ? `<div style="font-size:12px;color:var(--cyan);text-align:center;margin-top:4px;">✓ 1997.10.14–15 状況整理済み（駅務室の伝言箱で成仏可能）</div>`
+      ? `<div style="font-size:12px;color:var(--cyan);text-align:center;margin-top:4px;">✓ ${escapeHtml(solvedYear)} 状況整理済み（${escapeHtml(deliverSpot)}で解放可能）</div>`
       : canGo
         ? (offline
             ? `<button class="btn btn-amber" style="width:100%;" id="el-go-deduce">状況推理モードで記憶を整理する</button>`
-            : `<button class="btn btn-ghost" style="width:100%;border-color:rgba(212,155,90,0.6);color:#f7d9a7;" id="el-go-deduce">⚠ 状況推理は圏外（ロッカー室／駅務室）限定</button>`)
+            : `<button class="btn btn-ghost" style="width:100%;border-color:rgba(212,155,90,0.6);color:#f7d9a7;" id="el-go-deduce">⚠ 状況推理は圏外（${escapeHtml(offHint)}）限定</button>`)
         : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${lockMsg}</div>`;
     openModal(`📷 心霊写真アルバム（残留思念 ${a} / ${total}）`, `<div class="echo-log-list">${rows}</div>${footerHtml}`);
     document.querySelectorAll('[data-echo-replay]').forEach(card => {
@@ -939,24 +956,25 @@
   }
 
   /* =========================================================
-     Item Reader & Keypad Modals
+     Item Reader & Keypad / Piano Modals
      ========================================================= */
   function openItemReadModal(id) {
     const it = EP.items[id];
     if (!it) return;
-    const isPrivatePaper = (id === 'letter' || id === 'reply');
+    const isPrivatePaper = (id === 'letter' || id === 'reply' || !!it.surveillanceWarn);
     let survBarHtml = '';
     let survNoteHtml = '';
     if (isPrivatePaper) {
+      const offHint = offlineZonesLabel();
       if (State.signal === 'online') {
         AudioFX.noaPing();
         vibrate([35, 25, 35]);
-        const warnText = id === 'letter'
-          ? '「1997年の私信データは収集対象外です。無駄な寄り道をせず、速やかに『右腕』を回収しなさい」'
-          : '「不要なメモの閲覧を検知。お姉さんの安全を忘れないように」';
+        const warnText = it.surveillanceWarn || (id === 'letter'
+          ? '「過去の私信データは収集対象外です。無駄な寄り道をせず、速やかに器を回収しなさい」'
+          : '「不要なメモの閲覧を検知。お姉さんの安全を忘れないように」');
         showNoaPushBanner('online', '● N.O.A. // 画面閲覧を検知', warnText, 3800);
         survBarHtml = `<div class="modal-surv-bar online">● N.O.A. 監視中 ―― 画面の閲覧ログが送信されています</div>`;
-        survNoteHtml = `<p class="modal-surv-note">※ ここはオンラインのためN.O.A.に見られている。落ち着いて確認・推理するなら圏外の「ロッカー室」か「駅務室」へ戻ろう。</p>`;
+        survNoteHtml = `<p class="modal-surv-note">※ ここはオンラインのためN.O.A.に見られている。落ち着いて確認・推理するなら圏外の「${escapeHtml(offHint)}」へ戻ろう。</p>`;
       } else if (State.signal === 'weak') {
         survBarHtml = `<div class="modal-surv-bar weak">▲ 電波不安定 ―― 一部ログがN.O.A.へ断続送信中</div>`;
       } else {
@@ -975,7 +993,72 @@
     const cfg = EP.keypads[id];
     if (!cfg) return;
     let buf = '';
-    if (cfg.kind === 'phone') {
+    if (cfg.kind === 'piano') {
+      const WHITES = [
+        { note: 'C4', label: 'ド' }, { note: 'D4', label: 'レ' }, { note: 'E4', label: 'ミ' },
+        { note: 'F4', label: 'ファ' }, { note: 'G4', label: 'ソ' }, { note: 'A4', label: 'ラ' },
+        { note: 'B4', label: 'シ' }, { note: 'C5', label: 'ド' }
+      ];
+      const BLACKS = [
+        { note: 'C#4', left: '8.0%' }, { note: 'D#4', left: '20.5%' },
+        { note: 'F#4', left: '45.5%' }, { note: 'G#4', left: '58.0%' }, { note: 'A#4', left: '70.5%' }
+      ];
+      const NOTE_JA = { C4:'ド','C#4':'ド#',D4:'レ','D#4':'レ#',E4:'ミ',F4:'ファ','F#4':'ファ#',G4:'ソ','G#4':'ソ#',A4:'ラ','A#4':'ラ#',B4:'シ',C5:'高ド' };
+      const targetSeq = cfg.sequence || ['C4', 'E4', 'G4'];
+      const played = [];
+      let solved = false;
+      openModal(cfg.title || '古いアップライトピアノ', `
+        <p style="margin:0 0 8px;font-size:12px;line-height:1.6;color:var(--muted);">${escapeHtml(cfg.desc || '')}</p>
+        <div class="piano-lcd" id="pn-lcd">♪ ―― ―― ――</div>
+        <div style="text-align:center;font-size:11.5px;min-height:18px;color:var(--muted);" id="pn-status">${escapeHtml(cfg.hint || '鍵盤をタップして音を鳴らしてみよう')}</div>
+        <div class="piano-wrap">
+          <div class="piano-whites">
+            ${WHITES.map(k => `<button type="button" class="piano-key white" data-note="${k.note}">${k.label}</button>`).join('')}
+          </div>
+          <div class="piano-blacks">
+            ${BLACKS.map(k => `<button type="button" class="piano-key black" data-note="${k.note}" style="left:${k.left};"></button>`).join('')}
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-sm" id="pn-clear" style="flex:1;">リセット</button>
+        </div>
+      `);
+      const lcd = document.getElementById('pn-lcd');
+      const st = document.getElementById('pn-status');
+      const renderLcd = () => {
+        const slots = [];
+        for (let i = 0; i < targetSeq.length; i++) slots.push(played[i] ? (NOTE_JA[played[i]] || played[i]) : '――');
+        lcd.textContent = '♪ ' + slots.join(' ・ ');
+      };
+      document.getElementById('pn-clear').addEventListener('click', () => {
+        if (solved) return;
+        AudioFX.click(); played.length = 0; renderLcd();
+        st.style.color = 'var(--muted)'; st.textContent = cfg.hint || '';
+      });
+      document.querySelectorAll('.piano-key').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          const note = btn.dataset.note;
+          AudioFX.pianoNote(note); vibrate(12);
+          played.push(note);
+          if (played.length > targetSeq.length) played.shift();
+          renderLcd();
+          if (played.length === targetSeq.length) {
+            const match = targetSeq.every((t, idx) => played[idx] === t);
+            if (match) {
+              solved = true;
+              st.style.color = '#9de6bc';
+              st.textContent = cfg.okStatus || '……ふわりと温かい和音が響き、メトロノームの底板がカチリと開いた！';
+              setTimeout(() => { AudioFX.purifyChord(); }, 220);
+              setTimeout(() => { closeModal(); if (onSuccess) onSuccess(cfg.onSuccess); }, 980);
+            } else {
+              st.style.color = '#f4d09b';
+              st.textContent = cfg.ngStatus || '綺麗な音だが、少し違うようだ……音楽室の過去写真を思い出してみよう。';
+            }
+          }
+        });
+      });
+    } else if (cfg.kind === 'phone') {
       openModal(cfg.title, `
         <img class="phone-modal-img" src="${getImage(cfg.img)}" alt="${escapeHtml(cfg.imgAlt || '')}" />
         <p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:var(--muted);">${escapeHtml(cfg.desc)}</p>
@@ -1284,8 +1367,11 @@
       if (t === 'officeDeliverEcho') {
         const hasBoth = State.items.letter && State.items.reply;
         const canDedNow = canStartDeduction();
+        const delEchoId = act.echoId || (EP.meta && EP.meta.deliverEchoId) || 'office';
+        const delLabel = act.deliverLabel || (EP.meta && EP.meta.deliverActionLabel) || '伝言箱へ2通を重ねて届ける';
+        const delTitle = act.label || (EP.meta && EP.meta.deliverSpotLabel) || '木製の伝言箱';
         const actLbl = !hasBoth ? ''
-          : State.flags.deductionSolved ? '伝言箱へ2通を重ねて届ける'
+          : State.flags.deductionSolved ? delLabel
           : canDedNow ? '状況推理モードで記憶を整理する'
           : `写真アルバムを開く（解析あと ${needEchoCount()} 枚）`;
         const actCls = !hasBoth ? '' : (State.flags.deductionSolved || canDedNow) ? 'btn-amber' : 'btn-ghost btn-sm';
@@ -1294,10 +1380,10 @@
           : State.flags.deductionSolved ? () => openDeliverPanel(ctx.areaId, ctx.setImage)
           : canDedNow ? () => tryStartDeduction(ctx.areaId)
           : () => openEchoLogModal(ctx.areaId);
-        if (State.echoAnalyzed.office && hasBoth && State.flags.deductionSolved) {
+        if (State.echoAnalyzed[delEchoId] && hasBoth && State.flags.deductionSolved) {
           openDeliverPanel(ctx.areaId, ctx.setImage);
         } else {
-          triggerMemoryEcho('office', { showMessage: ctx.showMessage, label: '木製の伝言箱', actionLabel: actLbl, actionClass: actCls, actionHtml, onAction });
+          triggerMemoryEcho(delEchoId, { showMessage: ctx.showMessage, label: delTitle, actionLabel: actLbl, actionClass: actCls, actionHtml, onAction });
         }
         continue;
       }
@@ -1408,7 +1494,17 @@
       const b = document.createElement('button');
       b.className = 'move-btn' + (State.visited[ex.to] ? ' visited' : '') + (ex.offline ? ' offline-tag' : '');
       b.innerHTML = `<span>${ex.dir} ${escapeHtml(ex.label)}</span><span class="mv-sub">${escapeHtml(ex.via)}</span>`;
-      b.addEventListener('click', () => moveToArea(ex.to));
+      b.addEventListener('click', () => {
+        if (ex.lockFlag && !State.flags[ex.lockFlag]) {
+          AudioFX.metalClink();
+          showMessage({
+            tag: '天野 澪', type: 'mio', label: '施錠中',
+            text: ex.lockedMsg || '固く鍵がかかっていて開かない。先に鍵を見つけて扉に使おう。'
+          });
+          return;
+        }
+        moveToArea(ex.to);
+      });
       moveGrid.appendChild(b);
     });
 
@@ -1744,11 +1840,13 @@
       AudioFX.setBgmMood('platform'); AudioFX.purifyChord(); flash(0.45, 420); vibrate([25, 40, 25]);
       typeMsg(ded.solvedMsg);
       const total = EP.echoes.order.length;
+      const yearLbl = ded.photoYearLabel || '1997写真';
+      const tlTitle = ded.timelineTitle || '1997.10.14 ―― 整理された真相';
       const bonusHtml = analyzedCount() >= total
-        ? `<div style="font-size:11.5px;color:#9de6bc;border-top:1px dashed rgba(157,230,188,0.35);padding-top:7px;margin-top:3px;"><strong>✓ 全${total}枚の記憶を完全復元（1997写真 ${total}/${total}）</strong><br>${escapeHtml(ded.bonusFull)}</div>`
-        : `<div style="font-size:11px;color:var(--muted);padding-top:4px;">※ 未解析の1997写真はあと ${total - analyzedCount()} 枚あります（${total}/${total}で完全復号）。</div>`;
+        ? `<div style="font-size:11.5px;color:#9de6bc;border-top:1px dashed rgba(157,230,188,0.35);padding-top:7px;margin-top:3px;"><strong>✓ 全${total}枚の記憶を完全復元（${escapeHtml(yearLbl)} ${total}/${total}）</strong><br>${escapeHtml(ded.bonusFull)}</div>`
+        : `<div style="font-size:11px;color:var(--muted);padding-top:4px;">※ 未解析の${escapeHtml(yearLbl)}はあと ${total - analyzedCount()} 枚あります（${total}/${total}で完全復号）。</div>`;
       const tlRows = ded.timeline.map(r => `<div class="tl-row"><span class="tl-time">${escapeHtml(r.time)}</span><span><span class="${escapeHtml(r.whoClass)}">${escapeHtml(r.who)}</span>：${escapeHtml(r.text)}</span></div>`).join('');
-      choicesEl.innerHTML = `<div class="timeline-card"><div style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.1em;color:var(--amber);">1997.10.14 ―― 整理された真相</div>${tlRows}${bonusHtml}</div><button class="btn btn-amber" style="width:100%;" id="ded-go-next">${escapeHtml(ded.nextLabel)}</button>`;
+      choicesEl.innerHTML = `<div class="timeline-card"><div style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.1em;color:var(--amber);">${escapeHtml(tlTitle)}</div>${tlRows}${bonusHtml}</div><button class="btn btn-amber" style="width:100%;" id="ded-go-next">${escapeHtml(ded.nextLabel)}</button>`;
       document.getElementById('ded-go-next').addEventListener('click', () => { AudioFX.click(); moveToArea(ded.nextArea || 's5'); });
     };
 
@@ -1813,7 +1911,8 @@
     cleanupStage();
     const cfg = EP.areas[areaId];
     if (!cfg) return;
-    if (areaId === 's4' && EP.s4Special) { renderScene4Special(cfg, EP.s4Special); return; }
+    const climaxArea = (EP.meta && EP.meta.climaxArea) || 's4';
+    if (areaId === climaxArea && EP.s4Special) { renderScene4Special(areaId, cfg, EP.s4Special); return; }
 
     const prevSig = State.lastSignal;
     State.step = areaId; State.area = areaId;
@@ -1863,14 +1962,19 @@
     });
   }
 
-  function renderScene4Special(cfg, sp) {
+  function renderScene4Special(areaId, cfg, sp) {
     const prevSig = State.lastSignal;
-    State.step = 's4'; State.area = 's4'; State.time = cfg.time; State.loc = cfg.loc;
+    const echoId = sp.echoId || 'postbox';
+    const backArea = sp.backArea || 's2';
+    const vesselLbl = (EP.meta && EP.meta.vesselLabel) || '右腕';
+    State.step = areaId; State.area = areaId; State.time = cfg.time; State.loc = cfg.loc;
     const s4HasSoul = (State.flags.s3Delivered || State.items.letter) && !State.flags.rightArmSaved;
     const isRawSoul = s4HasSoul && !State.flags.s3Delivered;
-    State.signal = 'online'; State.usbActive = s4HasSoul || State.flags.rightArmSaved;
+    State.signal = s4HasSoul ? (sp.climaxSignal || 'online') : (sp.idleSignal || cfg.signal || 'online');
+    State.usbActive = s4HasSoul || State.flags.rightArmSaved;
     State.lastSignal = State.signal;
-    setBPM(isRawSoul ? 108 : s4HasSoul ? 88 : 80); AudioFX.setRainMode('platform');
+    setBPM(isRawSoul ? 108 : s4HasSoul ? 88 : (cfg.bpm || 80));
+    AudioFX.setRainMode(cfg.rainMode || 'platform');
     let playedReconnect = false;
     if (s4HasSoul && !State.flags.s4ReconnectedOnce) {
       State.flags.s4ReconnectedOnce = true;
@@ -1898,7 +2002,7 @@
           </div>
         `;
         pane.appendChild(box);
-        document.getElementById('ch-back-purify').addEventListener('click', () => { AudioFX.click(); moveToArea('s2'); });
+        document.getElementById('ch-back-purify').addEventListener('click', () => { AudioFX.click(); moveToArea(backArea); });
         document.getElementById('ch-capture-raw').addEventListener('click', () => {
           State.flags.finalChoice = 'raw'; AudioFX.revealSting(); setBPM(122); flash(0.32, 260);
           createStoryPlayer(pane, c.lines, () => launchMinigame('mg4'), c.doneLabel);
@@ -1932,31 +2036,36 @@
     }));
 
     const pb = sp.postboxZone;
+    const spotIdleText = sp.spotIdleText || '蔦の絡まった古い赤いポスト。近づいた瞬間、スマホが微かに震えて強い思念反応が出た……！ 1997年の気配がここに残っているみたいだ。';
+    const spotSoulText = sp.spotSoulText || `赤いポストの足元から、強い思念反応が出ている……。『${vesselLbl}』に向き合う前に、まずカメラでここを撮ってみようか。`;
+    const shootBtnLabel = sp.shootBtnLabel || '📷 ポスト前をカメラで撮る';
+    const photoLabel = sp.photoLabel || '赤いポストの写真';
+    const inspectTitle = sp.inspectTitle || '古い赤いポスト';
     const zones = [
       {
         label: pb.label, isKey: s4HasSoul, x1: pb.x1, y1: pb.y1, x2: pb.x2, y2: pb.y2,
         onInspect: ({ showMessage }) => {
           if (!s4HasSoul) {
-            if (!State.echoes.postbox) {
-              State.echoSpotted.postbox = true;
+            if (!State.echoes[echoId]) {
+              State.echoSpotted[echoId] = true;
               updateEchoChip();
               AudioFX.noaPing();
               showMessage({
                 tag: '天野 澪', type: 'mio', label: '思念反応検知',
-                text: '蔦の絡まった古い赤いポスト。近づいた瞬間、スマホが微かに震えて強い思念反応が出た……！ 1997年の気配がここに残っているみたいだ。',
-                actionHtml: `<button class="btn btn-primary" style="width:100%;">📷 ポスト前をカメラで撮る</button>`,
-                onAction: () => openCameraViewfinder('postbox', {
-                  showMessage, label: '赤いポストの写真',
+                text: spotIdleText,
+                actionHtml: `<button class="btn btn-primary" style="width:100%;">${escapeHtml(shootBtnLabel)}</button>`,
+                onAction: () => openCameraViewfinder(echoId, {
+                  showMessage, label: photoLabel,
                   actionLabel: sp.postboxIdleAction, actionClass: 'btn-ghost btn-sm',
                   actionHtml: `<button class="btn btn-ghost btn-sm" style="width:100%;">${escapeHtml(sp.postboxIdleAction)}</button>`,
-                  onAction: () => showMessage({ tag: '観察', type: 'narration', label: '古い赤いポスト', text: sp.postboxIdleText })
+                  onAction: () => showMessage({ tag: '観察', type: 'narration', label: inspectTitle, text: sp.postboxIdleText })
                 })
               });
             } else {
-              openEchoFlashback('postbox', {
+              openEchoFlashback(echoId, {
                 showMessage, isNew: false,
                 actionLabel: sp.postboxIdleAction, actionClass: 'btn-ghost btn-sm',
-                onAction: () => showMessage({ tag: '観察', type: 'narration', label: '古い赤いポスト', text: sp.postboxIdleText })
+                onAction: () => showMessage({ tag: '観察', type: 'narration', label: inspectTitle, text: sp.postboxIdleText })
               });
             }
             return { kind: 'key-event', silent: true };
@@ -1971,18 +2080,18 @@
               showMessage({ tag: '天野 澪', type: 'clue', label: '自我の抜けた残像', text: sp.soulPurifiedText, actionHtml: `<button class="btn btn-amber" style="width:100%;">残像の前に立ち止まる…</button>`, onAction: openFinalChoice });
             }
           };
-          if (!State.echoes.postbox) {
-            State.echoSpotted.postbox = true;
+          if (!State.echoes[echoId]) {
+            State.echoSpotted[echoId] = true;
             updateEchoChip();
             AudioFX.noaPing();
             showMessage({
               tag: '天野 澪', type: 'mio', label: '思念反応検知',
-              text: '赤いポストの足元から、強い1997年の思念反応が出ている……。『右腕』に向き合う前に、まずカメラでここを撮ってみようか。',
-              actionHtml: `<button class="btn btn-primary" style="width:100%;">📷 ポスト前をカメラで撮る</button>`,
-              onAction: () => openCameraViewfinder('postbox', {
-                showMessage, label: '赤いポストの写真',
-                actionLabel: '目の前の『右腕』に向き合う', actionClass: 'btn-amber',
-                actionHtml: `<button class="btn btn-amber" style="width:100%;">目の前の『右腕』に向き合う</button>`,
+              text: spotSoulText,
+              actionHtml: `<button class="btn btn-primary" style="width:100%;">${escapeHtml(shootBtnLabel)}</button>`,
+              onAction: () => openCameraViewfinder(echoId, {
+                showMessage, label: photoLabel,
+                actionLabel: `目の前の『${vesselLbl}』に向き合う`, actionClass: 'btn-amber',
+                actionHtml: `<button class="btn btn-amber" style="width:100%;">目の前の『${vesselLbl}』に向き合う</button>`,
                 onAction: showSoulPrompt
               })
             });
@@ -1996,15 +2105,15 @@
     ];
 
     buildExploreScene({
-      areaId: 's4',
+      areaId,
       imgSrc: getImage(s4HasSoul ? sp.imgSoul : sp.imgIdle),
-      imgAlt: s4HasSoul ? '草むした廃駅ホームで青白い魂が浮かぶ' : cfg.imgAlt,
-      fxType: s4HasSoul ? 'wisp' : 'rain',
+      imgAlt: s4HasSoul ? (sp.imgAltSoul || '青白い魂が浮かんでいる') : cfg.imgAlt,
+      fxType: s4HasSoul ? 'wisp' : (cfg.fxType || 'rain'),
       badgeNo: cfg.badgeNo,
       badgeLabel: isRawSoul ? sp.badgeRaw : (s4HasSoul ? sp.badgePurified : sp.badgeIdle),
       initialMsg: isRawSoul ? sp.initRaw : (s4HasSoul ? sp.initPurified : sp.initIdle),
       getHint: () => isRawSoul ? sp.hintRaw : (s4HasSoul ? sp.hintPurified : sp.hintIdle),
-      fallbackTexts: [...cfg.fallbackTexts, s4HasSoul ? 'スマホに挿さったUSBメモリが、かすかに熱を帯びている……。' : '静かな雨音だけがホームに響いている。'],
+      fallbackTexts: [...cfg.fallbackTexts, s4HasSoul ? 'スマホに挿さったUSBメモリが、かすかに熱を帯びている……。' : (sp.idleFallback || '静かな空気だけが漂っている。')],
       zones
     });
   }
@@ -2016,6 +2125,14 @@
     State.step = 'title'; State.time = EP.meta.titleTime || '02:38'; State.signal = 'online'; State.usbActive = false;
     updateHUD();
     const stage = document.getElementById('stage');
+    const epTabsHtml = EPISODE_CATALOG.map(ep => `
+      <button type="button" class="ep-tab ${ep.id === currentEpId ? 'active' : ''}" data-ep-select="${ep.id}">
+        ${ep.isNew ? '<span class="ep-tab-new">NEW</span>' : ''}
+        <span class="ep-tab-num">${escapeHtml(ep.num)}</span>
+        <span class="ep-tab-title">${escapeHtml(ep.title)}</span>
+        <span class="ep-tab-sub">${escapeHtml(ep.sub)}</span>
+      </button>
+    `).join('');
     stage.innerHTML = `
       <div class="title-screen">
         <img class="title-bg" src="${getImage(EP.meta.titleBg)}" alt="${escapeHtml(EP.meta.episodeTitle)}" />
@@ -2026,6 +2143,7 @@
           <h1 class="title-logo">${escapeHtml(EP.meta.title)}</h1>
           <p class="title-ep">${escapeHtml(EP.meta.episodeTitle)}</p>
           <p class="title-sub">${escapeHtml(EP.meta.subtitle).replaceAll('\n', '<br>')}</p>
+          <div class="ep-selector" id="ep-selector">${epTabsHtml}</div>
           <button class="btn btn-primary" id="btn-start">${escapeHtml(EP.meta.startLabel)}</button>
           <div class="audio-notice">
             <div class="audio-notice-row">
@@ -2037,12 +2155,21 @@
         </div>
       </div>
     `;
-    const stopRain = attachAmbientFX(document.getElementById('title-rain'), 'rain');
+    const stopRain = attachAmbientFX(document.getElementById('title-rain'), EP.meta.titleFx || 'rain');
     AudioFX.updateStatusUI();
     document.getElementById('title-sound-test').addEventListener('click', () => AudioFX.testBoth());
+    document.querySelectorAll('[data-ep-select]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetEp = btn.dataset.epSelect;
+        if (targetEp === currentEpId) return;
+        AudioFX.click();
+        stopRain();
+        loadEpisode(targetEp, { autoStart: false });
+      });
+    });
     document.getElementById('btn-start').addEventListener('click', () => {
-      AudioFX.unlock(); AudioFX.setRainMode('outside'); AudioFX.noaPing(); vibrate(30);
-      stopRain(); transitionTo('prologue', 'USB MOUNTING...', renderPrologue);
+      AudioFX.unlock(); AudioFX.setRainMode(EP.meta.startRainMode || 'outside'); AudioFX.noaPing(); vibrate(30);
+      stopRain(); transitionTo('prologue', EP.meta.startCurtain || 'USB MOUNTING...', renderPrologue);
     });
   }
 
@@ -2222,6 +2349,7 @@
   function renderEnding() {
     cleanupStage();
     const end = EP.ending;
+    const meta = EP.meta || {};
     State.step = 'ending'; State.time = end.time; State.loc = end.loc;
     State.signal = 'online'; State.usbActive = true; State.flags.rightArmSaved = true;
     const purified = !!State.flags.s3Delivered;
@@ -2236,61 +2364,90 @@
     const choiceNote = end.choiceNotes[chKey] || end.choiceNotes.default;
     const logExtra = purified ? (end.logExtras[State.flags.finalChoice] || '') : '';
     const totalEcho = EP.echoes.order.length;
+    const vesselBase = meta.vesselCountBase || 0;
+    const vesselNum = vesselBase + 1;
+    const remainCount = Math.max(0, 5 - vesselNum);
+    const vesselLbl = meta.vesselLabel || '右腕';
+    const clearEyebrow = end.clearEyebrow || (vesselNum === 1 ? 'EPISODE 01 CLEAR' : `EPISODE 0${vesselNum} CLEAR`);
+    const armFill = purified ? '#c96f6f' : '#e03535';
+    const armStroke = purified ? '#f2b8b8' : '#ff9a9a';
+    const rightArmLit = vesselNum >= 1;
+    const leftArmLit = vesselNum >= 2;
+    const silLine = end.silhouetteLine || (vesselNum === 1
+      ? '画面端には人型のシルエットアイコンが浮かび上がり、「右腕」の部分だけが点灯している。'
+      : `画面端の人型シルエットに、右腕に続いて「${vesselLbl}」までもが赤く点灯した。`);
+    const remainLine = end.remainLine || `あと${remainCount}つ揃えば、このAIは本当に『五体満足』の肉体を手に入れてしまう――。`;
+    const nextEpId = meta.nextEpisodeId || (currentEpId === 'ep01' ? 'ep02' : null);
+    const nextEpBtnHtml = nextEpId
+      ? `<button class="btn btn-amber" style="width:100%;" id="end-next-ep">${escapeHtml(meta.nextEpisodeBtn || '第2話『残響』へ進む →')}</button>`
+      : '';
 
     document.getElementById('stage').innerHTML = `
       <div class="pane">
         <div class="ending-card">
-          <div class="eyebrow">EPISODE 01 CLEAR</div>
+          <div class="eyebrow">${escapeHtml(clearEyebrow)}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
             ${routeBadge}
             <span class="echo-chip ${analyzedCount() >= totalEcho ? 'full' : ''}">写真解析 ${analyzedCount()}/${totalEcho}</span>
           </div>
           <div class="silhouette-stage">
-            <svg width="86" height="122" viewBox="0 0 86 122" aria-label="右腕だけが赤く点灯した人型シルエット">
+            <svg width="86" height="122" viewBox="0 0 86 122" aria-label="点灯した人型シルエット">
               <circle cx="43" cy="18" r="11" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
               <path d="M29 33h28l3 42H51v38h-6V79h-4v34h-6V75H26l3-42z" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
-              <path d="M28 36L11 66l6 4 13-22z" fill="${purified ? '#c96f6f' : '#e03535'}" stroke="${purified ? '#f2b8b8' : '#ff9a9a'}" stroke-width="1.6">
-                <animate attributeName="opacity" values="${purified ? '0.62;0.92;0.62' : '0.8;1;0.8'}" dur="${purified ? '2.2s' : '0.9s'}" repeatCount="indefinite"/>
+              <path d="M28 36L11 66l6 4 13-22z" fill="${rightArmLit ? armFill : '#2c3a47'}" stroke="${rightArmLit ? armStroke : '#53687a'}" stroke-width="1.6">
+                ${rightArmLit ? `<animate attributeName="opacity" values="${purified ? '0.62;0.92;0.62' : '0.8;1;0.8'}" dur="${purified ? '2.2s' : '0.9s'}" repeatCount="indefinite"/>` : ''}
               </path>
-              <path d="M58 36l17 30-6 4-13-22z" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
+              <path d="M58 36l17 30-6 4-13-22z" fill="${leftArmLit ? armFill : '#2c3a47'}" stroke="${leftArmLit ? armStroke : '#53687a'}" stroke-width="1.6">
+                ${leftArmLit ? `<animate attributeName="opacity" values="${purified ? '0.62;0.92;0.62' : '0.8;1;0.8'}" dur="${purified ? '2.2s' : '0.9s'}" repeatCount="indefinite"/>` : ''}
+              </path>
             </svg>
           </div>
           <p style="margin:0;font-family:var(--font-serif);font-size:13.5px;line-height:1.85;color:var(--text);">
-            画面端には人型のシルエットアイコンが浮かび上がり、「右腕」の部分だけが点灯している。<br>
+            ${escapeHtml(silLine)}<br>
             ${escapeHtml(choiceNote)}<br>
-            あと4つ揃えば、このAIは本当に『五体満足』の肉体を手に入れてしまう――。
+            ${escapeHtml(remainLine)}
           </p>
           <div style="width:100%;height:1px;background:var(--line);margin:4px 0;"></div>
           <div style="font-family:var(--font-serif);font-size:17px;letter-spacing:0.12em;">${escapeHtml(end.title)}</div>
           <div style="font-size:12px;color:var(--amber);">${escapeHtml(end.next)}</div>
+          ${nextEpBtnHtml}
           <div class="btn-row" style="width:100%;">
             <button class="btn btn-ghost btn-sm" id="end-log">復号ログを見る</button>
             <button class="btn btn-ghost btn-sm" id="end-photo">撮影写真を見る</button>
           </div>
-          <button class="btn btn-primary" style="width:100%;" id="end-replay">最初からもう一度遊ぶ</button>
+          <button class="btn btn-primary" style="width:100%;" id="end-replay">タイトルへ戻る（エピソード選択）</button>
         </div>
       </div>
     `;
+    const logFile = end.logFileName || '1997.10.14_log';
+    const logImgKey = end.logImg || 'cut_1997';
+    const photoBgKey = (EP.mg4 && EP.mg4.bgImg) || 'scene4';
     document.getElementById('end-log').addEventListener('click', () => {
       AudioFX.click();
       if (!purified) {
-        openModal('復号データ：1997.10.14_log', `<div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / CORRUPTED</div><span style="color:#8b2c2c;font-weight:700;">[復号失敗：未成仏のまま封印されたため破損]</span><br><br>${escapeHtml(end.logCorrupted)}</div>`);
+        openModal(`復号データ：${logFile}`, `<div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: ${escapeHtml(logFile)} / CORRUPTED</div><span style="color:#8b2c2c;font-weight:700;">[復号失敗：未成仏のまま封印されたため破損]</span><br><br>${escapeHtml(end.logCorrupted)}</div>`);
       } else {
-        const allNote = analyzedCount() >= totalEcho ? end.logAllEchoes : `<br><br><span style="color:#666;">[1997年写真解析：${analyzedCount()}/${totalEcho}]（すべて解析すると完全復号）</span>`;
-        openModal('復号データ：1997.10.14_log', `<img class="inv-preview-img" src="${getImage('cut_1997')}" alt="" style="margin-bottom:10px;" /><div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: 1997.10.14_log / RECOVERED</div>${end.logRecovered}${logExtra}${allNote}</div>`);
+        const allNote = analyzedCount() >= totalEcho ? end.logAllEchoes : `<br><br><span style="color:#666;">[過去写真解析：${analyzedCount()}/${totalEcho}]（すべて解析すると完全復号）</span>`;
+        openModal(`復号データ：${logFile}`, `<img class="inv-preview-img" src="${getImage(logImgKey)}" alt="" style="margin-bottom:10px;" /><div class="paper-card" style="font-family:var(--font-mono);font-size:12px;"><div class="paper-date">FILE: ${escapeHtml(logFile)} / RECOVERED</div>${end.logRecovered}${logExtra}${allNote}</div>`);
       }
     });
     document.getElementById('end-photo').addEventListener('click', () => {
       AudioFX.click();
-      openModal('USB保存写真（1 / 5）', `<div class="photo-frame"><img src="${State.capturedPhotoUrl || getImage('scene4')}" alt="保存済み写真" /><div class="photo-meta"><span>第1の魂：右腕</span><span>${purified ? '自我ノイズ：0%（抜け殻）' : '自我ノイズ：98%（未成仏）'}</span></div></div>`);
+      openModal(`USB保存写真（${vesselNum} / 5）`, `<div class="photo-frame"><img src="${State.capturedPhotoUrl || getImage(photoBgKey)}" alt="保存済み写真" /><div class="photo-meta"><span>第${vesselNum}の器：${escapeHtml(vesselLbl)}</span><span>${purified ? '自我ノイズ：0%（抜け殻）' : '自我ノイズ：98%（未成仏）'}</span></div></div>`);
     });
+    if (nextEpId) {
+      document.getElementById('end-next-ep').addEventListener('click', () => {
+        AudioFX.click();
+        loadEpisode(nextEpId, { autoStart: false });
+      });
+    }
     document.getElementById('end-replay').addEventListener('click', () => {
       AudioFX.click(); resetProgress(); transitionTo('title', 'REBOOTING...', renderTitle);
     });
   }
 
   /* =========================================================
-     Bootstrap & Global Controls
+     Bootstrap, Episode Loader & Global Controls
      ========================================================= */
   function preloadEpisodeImages() {
     const urls = Object.values(IMAGES || {});
@@ -2303,6 +2460,20 @@
       setTimeout(next, 60);
     };
     setTimeout(next, 250);
+  }
+
+  function syncDebugDrawer() {
+    const drawer = document.getElementById('debug-drawer');
+    if (!drawer || !EP) return;
+    ['s1', 's2', 's3', 's4', 's5'].forEach(aid => {
+      const btn = drawer.querySelector(`[data-jump="${aid}"]`);
+      if (btn && EP.areas && EP.areas[aid]) btn.textContent = EP.areas[aid].name || aid;
+    });
+    const phoneBtn = document.getElementById('dbg-phone-test');
+    if (phoneBtn) {
+      if (EP.keypads && EP.keypads.piano) phoneBtn.textContent = 'ピアノ テスト';
+      else phoneBtn.textContent = '公衆電話 テスト';
+    }
   }
 
   function wireControls() {
@@ -2378,19 +2549,24 @@
     document.getElementById('dbg-ghost-test').addEventListener('click', () => {
       AudioFX.unlock(); dbgDrawer.classList.add('hidden');
       if (window.__spawnGhostTest) window.__spawnGhostTest();
-      else toast('探索画面で押すと律の幽霊が出現します');
+      else toast('探索画面で押すと幽霊の残像が出現します');
     });
     document.getElementById('dbg-phone-test').addEventListener('click', () => {
       AudioFX.unlock(); dbgDrawer.classList.add('hidden');
-      openKeypadModal('payphone', () => {
-        openCameraViewfinder('phone', { forceShoot: true });
-      });
+      if (EP.keypads && EP.keypads.piano) {
+        openKeypadModal('piano', () => toast('ピアノ共鳴テスト成功！'));
+      } else {
+        openKeypadModal('payphone', () => {
+          openCameraViewfinder('phone', { forceShoot: true });
+        });
+      }
     });
     document.getElementById('dbg-deduce-test').addEventListener('click', () => {
       AudioFX.unlock(); dbgDrawer.classList.add('hidden');
       State.items.letter = true; State.items.reply = true; State.flags.deductionSolved = false;
       EP.echoes.order.forEach(k => { State.echoes[k] = true; State.echoAnalyzed[k] = true; });
-      transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode('s5'));
+      const retArea = (EP.deduction && EP.deduction.nextArea) || 's5';
+      transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(retArea));
     });
 
     dbgDrawer.querySelectorAll('[data-jump]').forEach(btn => {
@@ -2406,22 +2582,38 @@
     });
   }
 
-  async function boot() {
-    AudioFX.bindHost({ getState: () => State, toast });
-    wireControls();
-    const epId = new URLSearchParams(location.search).get('ep') || 'ep01';
+  async function loadEpisode(epId, { autoStart = false } = {}) {
+    currentEpId = epId || 'ep02';
     try {
-      const res = await fetch(`episodes/${epId}.json`, { cache: 'no-cache' });
+      const res = await fetch(`episodes/${currentEpId}.json`, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       EP = await res.json();
       IMAGES = EP.images || {};
+      document.title = `${EP.meta.title || 'N.O.A.'} ${EP.meta.episodeTitle || ''}`;
       resetProgress();
-      renderTitle();
+      syncDebugDrawer();
+      try {
+        const u = new URL(location.href);
+        u.searchParams.set('ep', currentEpId);
+        history.replaceState(null, '', u.toString());
+      } catch (_) {}
+      if (autoStart) {
+        transitionTo('prologue', EP.meta.startCurtain || 'LOADING...', renderPrologue);
+      } else {
+        renderTitle();
+      }
       preloadEpisodeImages();
-      log(`loaded episode: ${epId}`);
+      log(`loaded episode: ${currentEpId}`);
     } catch (err) {
-      document.getElementById('stage').innerHTML = `<div class="pane" style="justify-content:center;align-items:center;text-align:center;"><div class="story-box"><strong>シナリオ読み込みエラー</strong><p class="story-text">episodes/${escapeHtml(epId)}.json を読み込めませんでした。\n${escapeHtml(err.message)}</p></div></div>`;
+      document.getElementById('stage').innerHTML = `<div class="pane" style="justify-content:center;align-items:center;text-align:center;"><div class="story-box"><strong>シナリオ読み込みエラー</strong><p class="story-text">episodes/${escapeHtml(currentEpId)}.json を読み込めませんでした。\n${escapeHtml(err.message)}</p></div></div>`;
     }
+  }
+
+  async function boot() {
+    AudioFX.bindHost({ getState: () => State, toast });
+    wireControls();
+    const epId = new URLSearchParams(location.search).get('ep') || 'ep02';
+    await loadEpisode(epId, { autoStart: false });
   }
 
   boot();

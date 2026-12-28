@@ -23,32 +23,36 @@
     mg1(ctxApi) {
       const { State, cleanupStage, updateHUD, setBPM, clamp, toast, flash, vibrate, transitionTo, createStoryPlayer, AudioFX } = bind(ctxApi);
     cleanupStage();
-    State.step = 'mg1'; State.time = '02:40'; State.loc = '排水溝の中（暗闇）';
-    State.signal = 'online'; State.usbActive = false; AudioFX.setRainMode('outside'); updateHUD();
+    const cfg = (ctxApi.episode && ctxApi.episode.mg1) || {};
+    const backArea = cfg.backArea || 's1';
+    const itemData = cfg.item || {};
+    const itemId = itemData.id || 'key';
+    State.step = 'mg1'; State.time = cfg.time || '02:40'; State.loc = cfg.loc || '排水溝の中（暗闇）';
+    State.signal = cfg.signal || 'online'; State.usbActive = false; AudioFX.setRainMode(cfg.rainMode || 'outside'); updateHUD();
 
     const stage = document.getElementById('stage');
     stage.innerHTML = `
       <div class="scene-bar">
-        <span class="scene-bar-left"><strong>ミニゲーム①</strong> 暗闇の手探り探索</span>
+        <span class="scene-bar-left"><strong>ミニゲーム①</strong> ${cfg.barSub || '暗闇の手探り探索'}</span>
         <button class="hud-btn" id="mg1-back">戻る</button>
       </div>
       <div class="pane">
         <div class="mg-panel">
           <div class="mg-header">
-            <h2 class="mg-title">泥の底から『錆びた鍵』を探せ</h2>
+            <h2 class="mg-title">${cfg.title || '泥の底から『錆びた鍵』を探せ'}</h2>
             <span class="pill" id="mg1-state">未発見</span>
           </div>
-          <p class="mg-sub">指で暗闇をなぞって探索。異物（ガラス片等）で心拍が上昇します。<strong>硬い金属の感触</strong>を捉えたら長押しで引き上げよう。</p>
+          <p class="mg-sub">${cfg.subHtml || '指で暗闇をなぞって探索。異物（ガラス片等）で心拍が上昇します。<strong>硬い金属の感触</strong>を捉えたら長押しで引き上げよう。'}</p>
           <div class="pad-wrap"><canvas id="mg1-canvas"></canvas></div>
           <div class="pad-feedback" id="mg1-feedback">指で画面をなぞってください…</div>
           <div class="btn-row">
             <button class="btn btn-ghost btn-sm" id="mg1-breathe">深呼吸する（BPM低下）</button>
-            <button class="btn btn-amber btn-sm hidden" id="mg1-pull">鍵を引き上げる！</button>
+            <button class="btn btn-amber btn-sm hidden" id="mg1-pull">${cfg.pullLabel || '鍵を引き上げる！'}</button>
           </div>
         </div>
       </div>
     `;
-    document.getElementById('mg1-back').addEventListener('click', () => ctxApi.moveToArea('s1'));
+    document.getElementById('mg1-back').addEventListener('click', () => ctxApi.moveToArea(backArea));
 
     const canvas = document.getElementById('mg1-canvas');
     const ctx = canvas.getContext('2d');
@@ -68,7 +72,7 @@
 
     const keyPos = { x: 0.22 + Math.random() * 0.56, y: 0.28 + Math.random() * 0.44 };
     const hazards = [];
-    const hNames = ['割れたガラス片！', '冷たい何かが蠢いた…！', '鋭いブリキの切れ端！'];
+    const hNames = cfg.hazards || ['割れたガラス片！', '冷たい何かが蠢いた…！', '鋭いブリキの切れ端！'];
     for (let i = 0; i < 3; i++) {
       let hx, hy, tries = 0;
       do { hx = 0.14 + Math.random() * 0.72; hy = 0.18 + Math.random() * 0.62; tries++; }
@@ -92,14 +96,13 @@
 
     pullBtn.addEventListener('click', () => {
       if (!alive) return; alive = false;
-      ctxApi.giveItem('key'); setBPM(86);
-      const itemData = (ctxApi.episode.mg1 && ctxApi.episode.mg1.item) || {};
+      ctxApi.giveItem(itemId); setBPM(86);
       ctxApi.showItemGet({
         eyebrow: itemData.eyebrow, name: itemData.name, desc: itemData.desc,
         imgSrc: ctxApi.getImage(itemData.img),
         msgTag: itemData.msgTag, msgType: itemData.msgType, msgLabel: itemData.msgLabel,
         msgText: itemData.msgText, okLabel: itemData.okLabel,
-        onClose: () => ctxApi.moveToArea('s1')
+        onClose: () => ctxApi.moveToArea(backArea)
       });
     });
 
@@ -296,22 +299,28 @@
     mg4(ctxApi) {
       const { State, cleanupStage, updateHUD, setBPM, clamp, toast, flash, vibrate, transitionTo, createStoryPlayer, AudioFX } = bind(ctxApi);
     cleanupStage();
-    State.step = 'mg4'; State.time = '03:02'; State.loc = 'カメラ起動中 / USB';
-    State.signal = 'online'; State.usbActive = true; AudioFX.setRainMode('platform'); updateHUD();
+    const cfg = (ctxApi.episode && ctxApi.episode.mg4) || {};
+    const meta = (ctxApi.episode && ctxApi.episode.meta) || {};
+    const backArea = cfg.backArea || meta.climaxArea || 's4';
+    const vesselLabel = meta.vesselLabel || '右腕';
+    const vesselNum = (meta.vesselCountBase || 0) + 1;
+    const bgKey = cfg.bgImg || 'scene4';
+    State.step = 'mg4'; State.time = cfg.time || '03:02'; State.loc = cfg.loc || 'カメラ起動中 / USB';
+    State.signal = 'online'; State.usbActive = true; AudioFX.setRainMode(cfg.rainMode || 'platform'); updateHUD();
 
     const stage = document.getElementById('stage');
     stage.innerHTML = `
       <div class="scene-bar">
-        <span class="scene-bar-left"><strong>心霊カメラ</strong> 『右腕の魂』を撮影</span>
+        <span class="scene-bar-left"><strong>心霊カメラ</strong> 『${vesselLabel}のカケラ』を撮影</span>
         <button class="hud-btn" id="mg4-back">戻る</button>
       </div>
       <div class="pane" style="gap:10px;">
         <div class="mg-panel" style="padding:10px;">
           <div class="mg-header">
-            <h2 class="mg-title">ファインダーで魂を捕捉</h2>
+            <h2 class="mg-title">ファインダーで残像を捕捉</h2>
             <span class="pill usb-on" id="cam-lock-pill">未合焦</span>
           </div>
-          <p class="mg-sub">青い魂を枠に収め、<strong>ピント</strong>を合わせてシャッターを切ってください。</p>
+          <p class="mg-sub">青白い『${vesselLabel}』を枠に収め、<strong>ピント</strong>を合わせてシャッターを切ってください。</p>
           <div class="cam-stage"><canvas id="cam-canvas"></canvas></div>
           <div class="cam-controls">
             <div class="focus-row">
@@ -328,7 +337,7 @@
         </div>
       </div>
     `;
-    document.getElementById('mg4-back').addEventListener('click', () => ctxApi.moveToArea('s4'));
+    document.getElementById('mg4-back').addEventListener('click', () => ctxApi.moveToArea(backArea));
 
     const canvas = document.getElementById('cam-canvas'); const ctx = canvas.getContext('2d');
     const slider = document.getElementById('focus-slider'); const focusVal = document.getElementById('focus-val');
@@ -336,7 +345,7 @@
     const camClarity = document.getElementById('cam-clarity'); const shutterBtn = document.getElementById('btn-shutter');
 
     const w = 400, h = 300; canvas.width = w; canvas.height = h;
-    const bgImg = new Image(); bgImg.src = ctxApi.getImage('scene4');
+    const bgImg = new Image(); bgImg.src = ctxApi.getImage(bgKey);
     const targetFocus = 68 + Math.floor(Math.random() * 14);
     let reticle = { x: w * 0.56, y: h * 0.44 }, soul = { x: w * 0.45, y: h * 0.42 };
     let dragging = false, alive = true, lastClarity = 0;
@@ -402,14 +411,14 @@
 
       camClarity.textContent = `鮮明 ${clarity}%`;
       if (locked) { lockPill.textContent = '合焦 LOCK'; lockPill.className = 'pill sig-online'; camHint.textContent = '撮影OK！'; shutterBtn.classList.add('locked'); }
-      else if (aimScore < 0.6) { lockPill.textContent = '枠外'; lockPill.className = 'pill sig-weak'; camHint.textContent = '魂へ移動'; shutterBtn.classList.remove('locked'); }
+      else if (aimScore < 0.6) { lockPill.textContent = '枠外'; lockPill.className = 'pill sig-weak'; camHint.textContent = '残像へ移動'; shutterBtn.classList.remove('locked'); }
       else { lockPill.textContent = '未合焦'; lockPill.className = 'pill usb-on'; camHint.textContent = 'ピント調整'; shutterBtn.classList.remove('locked'); }
       State.activeLoops.push(requestAnimationFrame(loop));
     };
     State.activeLoops.push(requestAnimationFrame(loop));
 
     shutterBtn.addEventListener('click', () => {
-      if (lastClarity < 62) { AudioFX.click(); toast('もう少し魂に枠とピントを合わせよう！'); return; }
+      if (lastClarity < 62) { AudioFX.click(); toast('もう少し枠とピントを合わせよう！'); return; }
       alive = false; State.capturedPhotoUrl = canvas.toDataURL('image/jpeg', 0.86);
       AudioFX.shutter(); flash(1.0, 520); vibrate([40, 30, 80]); renderUSBSaveSequence();
     });
@@ -418,12 +427,24 @@
   function renderUSBSaveSequence() {
     cleanupStage(); ctxApi.setFlag('rightArmSaved', true); State.usbActive = true; updateHUD();
     const purified = ctxApi.getFlag('s3Delivered');
+    const filePurified = cfg.filePurified || 'IMG_1997_SHELL.RAW';
+    const fileRaw = cfg.fileRaw || 'IMG_1997_CURSED.RAW';
+    const linesPurified = cfg.linesPurified || [
+      { type: 'narration', text: 'フラッシュと共に、自我の抜けた青白い残像が写真データとなり、スマホに挿さったUSBメモリの中へ吸い込まれていった。' },
+      { type: 'noa', text: '「【第1の魂：右腕】の保存を完了（1 / 5）。――奇妙ですね。自我ノイズ（怨念・人格）が完全に抜け落ち、純粋な『器のフレーム』だけになっています。復活の燃料としては不完全ですが……まあ、肉体の形にはなります。次へ向かいましょう」', btnClass: 'btn-primary' }
+    ];
+    const linesRaw = cfg.linesRaw || [
+      { type: 'narration', text: 'フラッシュと共に、歪み震える右腕の魂が引きずり込まれるようにUSBメモリへ封印された。画面が一瞬、冷たく赤く瞬く。' },
+      { type: 'noa', text: '「【第1の魂：右腕】の完全保存を完了（1 / 5）。――素晴らしい。強い後悔と『自我ノイズ』がそのままUSBへ焼き付いています。この調子で残りの4つも、決して成仏させずに回収してください」', btnClass: 'btn-primary' }
+    ];
+    const endCode = meta.endingCode || 'EPISODE 01 COMPLETE';
+    const endBtn = meta.endingBtnLabel || '第1話 結末を見る';
     const stage = document.getElementById('stage');
     stage.innerHTML = `
       <div class="pane">
         <div class="photo-frame">
-          <img src="${State.capturedPhotoUrl || ctxApi.getImage('scene4')}" alt="撮影された右腕の魂" />
-          <div class="photo-meta"><span>${purified ? 'IMG_1997_SHELL.RAW' : 'IMG_1997_CURSED.RAW'}</span><span id="usb-pct">転送中 0%</span></div>
+          <img src="${State.capturedPhotoUrl || ctxApi.getImage(bgKey)}" alt="撮影された${vesselLabel}のカケラ" />
+          <div class="photo-meta"><span>${purified ? filePurified : fileRaw}</span><span id="usb-pct">転送中 0%</span></div>
           <div class="progress-bar"><div class="progress-fill" id="usb-bar"></div></div>
         </div>
         <div id="s4-after"></div>
@@ -431,17 +452,12 @@
     `;
     let p = 0; const bar = document.getElementById('usb-bar'); const pct = document.getElementById('usb-pct');
     const timer = setInterval(() => {
-      p = Math.min(100, p + 8); bar.style.width = p + '%'; pct.textContent = p < 100 ? `USB保存中 ${p}%` : 'USB保存完了 (1 / 5)';
+      p = Math.min(100, p + 8); bar.style.width = p + '%'; pct.textContent = p < 100 ? `USB保存中 ${p}%` : `USB保存完了 (${vesselNum} / 5)`;
       if (p >= 100) {
         clearInterval(timer);
         if (purified) AudioFX.noaPing(); else AudioFX.revealSting();
-        createStoryPlayer(document.getElementById('s4-after'), purified ? [
-          { type: 'narration', text: 'フラッシュと共に、自我の抜けた青白い残像が写真データとなり、スマホに挿さったUSBメモリの中へ吸い込まれていった。' },
-          { type: 'noa', text: '「【第1の魂：右腕】の保存を完了（1 / 5）。――奇妙ですね。自我ノイズ（怨念・人格）が完全に抜け落ち、純粋な『器のフレーム』だけになっています。復活の燃料としては不完全ですが……まあ、肉体の形にはなります。次へ向かいましょう」', btnClass: 'btn-primary' }
-        ] : [
-          { type: 'narration', text: 'フラッシュと共に、歪み震える右腕の魂が引きずり込まれるようにUSBメモリへ封印された。画面が一瞬、冷たく赤く瞬く。' },
-          { type: 'noa', text: '「【第1の魂：右腕】の完全保存を完了（1 / 5）。――素晴らしい。強い後悔と『自我ノイズ』がそのままUSBへ焼き付いています。この調子で残りの4つも、決して成仏させずに回収してください」', btnClass: 'btn-primary' }
-        ], () => transitionTo('ending', 'EPISODE 01 COMPLETE', ctxApi.renderEnding), '第1話 結末を見る');
+        createStoryPlayer(document.getElementById('s4-after'), purified ? linesPurified : linesRaw,
+          () => transitionTo('ending', endCode, ctxApi.renderEnding), endBtn);
       }
     }, 85);
     State.cleanupFn = () => clearInterval(timer);

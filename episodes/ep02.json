@@ -1,0 +1,2438 @@
+{
+  "meta": {
+    "id": "ep02",
+    "eyebrow": "PROJECT N.O.A. — EPISODE 02",
+    "title": "N.O.A.",
+    "episodeTitle": "第2話『残響』",
+    "subtitle": "旧校舎・渡り廊下 ／ 5つの器・2つ目『左腕のカケラ』回収編\n13年前の肝試しと、お姉ちゃんの秘密に迫る 5エリア探索ADV",
+    "startArea": "s1",
+    "startLabel": "第2話『残響』をはじめる",
+    "startCurtain": "MEMORY 2013.08.18 // 肝試し",
+    "startRainMode": "inside",
+    "titleBg": "ep02_s2_corridor",
+    "titleFx": "dust",
+    "titleTime": "03:40",
+    "vesselLabel": "左腕",
+    "vesselCountBase": 1,
+    "climaxArea": "s2",
+    "pastYear": "2013年",
+    "presentPlace": "現代（旧校舎）",
+    "yearSpan": "2013.08.18",
+    "offlineZonesHint": "音楽室／理科準備室",
+    "deliverSpotLabel": "音楽室の譜面台",
+    "deliverEchoId": "music",
+    "deliverActionLabel": "譜面台に2人の手紙とメモを重ねて届ける",
+    "endingCode": "EPISODE 02 COMPLETE",
+    "endingBtnLabel": "第2話 結末を見る",
+    "nextEpisode": "次回・第3話：廃病院の地下霊安室『右脚のカケラ』へ続く",
+    "minEchoForDeduction": 6
+  },
+  "images": {
+    "face_mio": "assets/common/face_mio.webp",
+    "face_noa": "assets/common/face_noa.webp",
+    "cut_think": "assets/ep01/cut_think.webp",
+    "ep02_s1_entrance": "assets/ep02/ep02_s1_entrance.webp",
+    "ep02_s2_corridor": "assets/ep02/ep02_s2_corridor.webp",
+    "ep02_s2_soul": "assets/ep02/ep02_s2_soul.webp",
+    "ep02_s3_science": "assets/ep02/ep02_s3_science.webp",
+    "ep02_s4_music": "assets/ep02/ep02_s4_music.webp",
+    "ep02_s5_prep": "assets/ep02/ep02_s5_prep.webp",
+    "ep02_pro_kids": "assets/ep02/ep02_pro_kids.webp",
+    "ep02_cut_2013": "assets/ep02/ep02_cut_2013.webp",
+    "ep02_item_hairtie": "assets/ep02/ep02_item_hairtie.webp",
+    "ep02_item_key": "assets/ep02/ep02_item_key.webp",
+    "ep02_item_score": "assets/ep02/ep02_item_score.webp",
+    "ep02_echo_entrance": "assets/ep02/ep02_echo_entrance.webp",
+    "ep02_echo_corridor": "assets/ep02/ep02_echo_corridor.webp",
+    "ep02_echo_science": "assets/ep02/ep02_echo_science.webp",
+    "ep02_echo_accident": "assets/ep02/ep02_echo_accident.webp",
+    "ep02_echo_music": "assets/ep02/ep02_echo_music.webp",
+    "ep02_echo_prep": "assets/ep02/ep02_echo_prep.webp"
+  },
+  "speakers": {
+    "mio": {
+      "tag": "天野 澪",
+      "side": "left",
+      "portrait": "face_mio"
+    },
+    "noa": {
+      "tag": "N.O.A.（スマホ通知）",
+      "side": "right",
+      "portrait": "face_noa"
+    },
+    "spirit": {
+      "tag": "しーちゃん（栞）"
+    },
+    "aoi": {
+      "tag": "陽菜"
+    },
+    "echo": {
+      "tag": "残留思念"
+    },
+    "log": {
+      "tag": "SYSTEM / DECRYPTED"
+    },
+    "clue": {
+      "tag": "発見！"
+    },
+    "narration": {
+      "tag": "モノローグ"
+    }
+  },
+  "initialFlags": {
+    "ep2ShoeAnalyzed": false,
+    "ep2CorridorAnalyzed": false,
+    "ep2BoardAnalyzed": false,
+    "ep2AccidentAnalyzed": false,
+    "ep2MusicAnalyzed": false,
+    "ep2PrepAnalyzed": false,
+    "ep2PrepUnlocked": false,
+    "ep2PianoSolved": false,
+    "ep2CabinetUnlocked": false,
+    "ep2MusicVisited": false,
+    "s3Delivered": false,
+    "s4ReconnectedOnce": false,
+    "s4SpiritSpotted": false,
+    "deductionSolved": false,
+    "rightArmSaved": false,
+    "decryptedLog": false,
+    "finalChoice": null
+  },
+  "items": {
+    "hairtie": {
+      "id": "hairtie",
+      "icon": "🔔",
+      "shortName": "青い鈴のゴム",
+      "equipName": "🔔 青い鈴のヘアゴム",
+      "modalTitle": "青い鈴のヘアゴム（お揃いの片割れ）",
+      "img": "ep02_item_hairtie",
+      "desc": "昇降口の下駄箱から見つけた、色褪せた水色のヘアゴム。小さな銀の鈴と青いビーズが付いている。お姉ちゃんの昔の持ち物にそっくりだ……。",
+      "canEquip": false
+    },
+    "key": {
+      "id": "key",
+      "icon": "🔑",
+      "shortName": "準備室の鉄鍵",
+      "equipName": "🔑 理科準備室の鉄鍵",
+      "modalTitle": "理科準備室の鉄鍵（木札：理科準備）",
+      "img": "ep02_item_key",
+      "desc": "理科室の標本棚の下、割れたガラス片の間から回収した古い鉄鍵。木札に『理科準備』と記されている。",
+      "useLabel": "使う（扉を選ぶ）",
+      "useBtnClass": "btn-primary",
+      "canEquip": true
+    },
+    "letter": {
+      "id": "letter",
+      "icon": "✉️",
+      "shortName": "栞の隠した手紙",
+      "equipName": "✉️ 栞の手紙（2013）",
+      "modalTitle": "スチール書庫の封筒（2013.08.19・栞より）",
+      "img": "ep02_item_hairtie",
+      "paperDate": "2013年8月19日 ／ 天野 栞（当時・小6）のノート切れ端",
+      "paperBody": "ひなちゃんへ。\nきのうのよる、ほんとにごめんね。ひなちゃんにわるいことしたわけじゃないのに、おうちの人には『ひとりで自転車でころんだ』って言っちゃった。\n左うでのきずは、ぜんぜんいたくないよ！ だから、ぜったいに自分のせいだって思わないで。\nでも、理科じゅんび室の奥で見た『へんな光る機械』のことは、なんだかすっごくこわかった……。\nお引っ越しのまえに、音楽室でまた『ド・ミ・ソ』ってひこうね。おそろいの鈴のゴム、ずっと大切にするよ。\n―― しおり",
+      "note": "……お姉ちゃんが自転車で転んだと言っていた左腕の傷は、親友の陽菜ちゃんを庇った傷だったんだ。しかも理科準備室の『光る機械』まで目撃していたなんて……。",
+      "surveillanceWarn": "「警告：被験者関連（SUBJECT: AMANO）の個人記録へのアクセスを検知。閲覧を直ちに中止しなさい」",
+      "useLabel": "使う（届ける場所を選ぶ）",
+      "useBtnClass": "btn-amber",
+      "canEquipWhenNotFlag": "s3Delivered"
+    },
+    "reply": {
+      "id": "reply",
+      "icon": "🎼",
+      "shortName": "陽菜の楽譜メモ",
+      "equipName": "🎼 陽菜の楽譜裏メモ",
+      "modalTitle": "メトロノーム下の楽譜裏メモ（2013.08.19・陽菜より）",
+      "img": "ep02_item_score",
+      "paperDate": "2013年8月19日 ／ 転校前日・音楽室にて",
+      "paperBody": "しーちゃんへ。\nあたしが『肝試ししよう』なんて言ったせいで、しーちゃんの左うでに一生のこるケガをさせちゃった。\nお見舞いに行きたかったけど、こわくて、顔を見たら泣きそうで、行けなかった……ごめんね。\nあした遠くへ引っ越しちゃうけど、暗い音楽室で『ド・ミ・ソ』って一緒にひいたこと、ずっと忘れないよ。\nしーちゃんはあたしを怒ってるかもしれないけど……あたしは、しーちゃんとずっと友だちだよ。\n―― ひな",
+      "note": "陽菜ちゃんはずっと『自分が傷つけてしまった』と罪悪感を抱えたまま転校してしまい、栞ちゃんの手紙も旧校舎のアスベスト封鎖で届かなくなったんだ……。",
+      "surveillanceWarn": "「警告：不要な感傷データの閲覧を確認。第1話に続き規則違反を繰り返すなら、お姉さんの安全は保証しません」",
+      "useLabel": "使う（届ける場所を選ぶ）",
+      "useBtnClass": "btn-amber",
+      "canEquipWhenNotFlag": "s3Delivered"
+    }
+  },
+  "echoes": {
+    "order": [
+      "entrance",
+      "corridor",
+      "science",
+      "accident",
+      "music",
+      "prep"
+    ],
+    "defs": {
+      "entrance": {
+        "ts": "2013.08.18 19:18",
+        "who": "残留思念 — しーちゃん＆陽菜",
+        "voice": "spirit",
+        "place": "旧昇降口・下駄箱",
+        "hint": "旧昇降口で左側の下駄箱（半開きの扉）をタップして調べ、カメラで撮影する",
+        "presentImg": "ep02_s1_entrance",
+        "img": "ep02_echo_entrance",
+        "camPrompt": "埃をかぶった古い下駄箱の前……レンズ越しに、2013年の夕暮れの光と小さな青い光点が揺らいでいる。",
+        "caption": "肝試しのために忍び込んだ2人。半開きの下駄箱に引っかかって落ちたお揃いの青い鈴のヘアゴム。",
+        "text": "「しーっ、静かに！ まだ夏休みだから誰もいないよ。……あ、ごめん、あたしの青い鈴のゴム、下駄箱に引っかかったかも……帰り道に拾えばいいよね！」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、2013年の写真で下駄箱に光っている箇所をタップしよう",
+          "missHint": "階段や右のガラス戸は現代と同じ構造だ。👁 現代と見比べて、左側の半開きの下駄箱のあたりをタップしてみよう。",
+          "rects": [
+            {
+              "x1": 16,
+              "y1": 40,
+              "x2": 36,
+              "y2": 68
+            }
+          ],
+          "markerX": 25,
+          "markerY": 54,
+          "markerLabel": "半開き下駄箱の青い鈴ゴム",
+          "discoverBanner": "発見：下駄箱に残された青い鈴のヘアゴム（19:18）",
+          "discoverText": "「……左の半開きの下駄箱に、水色の鈴がついたヘアゴムが引っかかってる！ 現代の下駄箱の奥に、まだそのまま残っているかもしれない。もう一度下駄箱を調べてみよう！」",
+          "setFlags": {
+            "ep2ShoeAnalyzed": true
+          },
+          "prePrompt": "「2013年の昇降口だ……。現代と見比べて、左側の下駄箱のあたりに写っている違和感を探してみよう。」"
+        }
+      },
+      "corridor": {
+        "ts": "2013.08.18 19:22",
+        "who": "残留思念 — 天野 栞（小6）",
+        "voice": "spirit",
+        "place": "渡り廊下・月明かりの中央",
+        "hint": "渡り廊下の中央（月明かりが差す床）をタップして調べ、カメラで撮影する",
+        "presentImg": "ep02_s2_corridor",
+        "img": "ep02_echo_corridor",
+        "camPrompt": "誰もいない月明かりの渡り廊下……レンズを向けると、13年前の夕方、2人の小さな後ろ姿がはっきり浮かび上がっている。",
+        "caption": "怖がる陽菜に自分の左腕を差し出し、懐中電灯で暗い廊下を照らして歩く少女。",
+        "text": "「大丈夫だよ、ひなちゃん。怖かったらあたしの左腕、ぎゅって掴んでていいよ。ほら、お揃いの鈴もついてるでしょ？ 絶対に離さないからさ！」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で確かめ、2人が握り合っている箇所・髪留めあたりをタップしよう",
+          "missHint": "窓や掲示板は現代と同じだ。👁 現代と見比べて、廊下中央の2人が左腕を掴み合っている箇所をタップしてみよう。",
+          "rects": [
+            {
+              "x1": 28,
+              "y1": 24,
+              "x2": 58,
+              "y2": 76
+            }
+          ],
+          "markerX": 41,
+          "markerY": 55,
+          "markerLabel": "左腕を握る2人と見覚えのある髪留め",
+          "discoverBanner": "衝撃：左腕を差し出す少女は……小学生のお姉ちゃん！？（19:22）",
+          "discoverText": "「……っ！？ 待って、そのリボンの髪留めと、左腕の青い鈴のゴム……！！\nこれ、実家のアルバムで見た小学生時代の『お姉ちゃん（栞）』じゃない……！？\n嘘……13年前の肝試しをしていた1人が、お姉ちゃんだったの！？ 理科室で何が起きたのか、絶対に確かめなきゃ！」",
+          "setFlags": {
+            "ep2CorridorAnalyzed": true
+          },
+          "prePrompt": "「2人の女の子が写ってる……あれ、背の高い方の後ろ姿、なんだか見覚えがある気がする……！ 怪しい箇所をタップしてみよう。」"
+        }
+      },
+      "science": {
+        "ts": "2013.08.18 19:28",
+        "who": "残留思念 — 天野 栞＆陽菜",
+        "voice": "spirit",
+        "place": "理科室・黒板前",
+        "hint": "理科室の中央の黒板をタップして調べ、カメラで撮影する",
+        "presentImg": "ep02_s3_science",
+        "img": "ep02_echo_science",
+        "camPrompt": "埃をかぶった古い黒板と、右奥の鉄扉……レンズ越しに、消されたはずのチョークの文字と不気味な白い光が浮かび上がっている！",
+        "caption": "肝試しの証拠に黒板へ名前を書いた瞬間、右奥の理科準備室から奇妙な電子光が漏れ出す。",
+        "text": "「よしっ、『6-2 天野 栞・陽菜』って書いたよ！ ……あれ？ ひなちゃん、見て……奥の『理科準備室』のドアの隙間、変な白い光が点滅してない……？ ピピッて音がするよ……」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、黒板に書かれた文字や右奥の光をタップしよう",
+          "missHint": "実験台や人体模型の位置は現代と同じだ。👁 現代と見比べて、中央の黒板に書かれた文字か、右奥の扉の光をタップしてみよう。",
+          "rects": [
+            {
+              "x1": 33,
+              "y1": 24,
+              "x2": 98,
+              "y2": 58
+            }
+          ],
+          "markerX": 48,
+          "markerY": 42,
+          "markerLabel": "黒板『6-2 天野 栞・陽菜』と準備室の光",
+          "discoverBanner": "確定：『6-2 天野 栞・陽菜』と理科準備室の不審な光（19:28）",
+          "discoverText": "「やっぱり『天野 栞』――本当にお姉ちゃんだったんだ！\nそれに見て、右奥の『理科準備室』の窓から、不自然な青い電子光が漏れてる……！ 閉鎖間近の旧校舎に、一体誰があんな機械を置いていたんだろう？」",
+          "setFlags": {
+            "ep2BoardAnalyzed": true
+          },
+          "prePrompt": "「消えていたはずの黒板に何か文字が写ってる……！ それに右奥の扉も何かおかしい。『👁 現代と見比べる』で確かめてタップしよう。」"
+        }
+      },
+      "accident": {
+        "ts": "2013.08.18 19:31",
+        "who": "残留思念 — 天野 栞（小6）",
+        "voice": "spirit",
+        "place": "理科室・標本棚前",
+        "hint": "理科室の右側にある標本棚と床の割れたガラスをタップして調べ、カメラで撮影する",
+        "presentImg": "ep02_s3_science",
+        "img": "ep02_echo_accident",
+        "camPrompt": "人体模型と標本棚の足元に散らばる割れたガラス片……レンズ越しに、転がった懐中電灯の光と赤い血の痕跡が重なっている。",
+        "caption": "奥の気配に驚いて棚が揺れ、落ちてきたガラス標本瓶から陽菜を庇って左腕を負傷する栞。",
+        "text": "「きゃあっ――危ないっ、ひなちゃんどいて！！ ……っつぅ……！ だ、大丈夫、かすり傷だよ！ 早く音楽室へ逃げよう！ ……あ、準備室の鍵、棚の下に蹴り込んじゃったかも……！」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、事故が起きた標本棚の足元をタップしよう",
+          "missHint": "左側の実験台は現代と同じだ。👁 現代と見比べて、右側・標本棚の足元の割れたガラスが光っている箇所をタップしてみよう。",
+          "rects": [
+            {
+              "x1": 62,
+              "y1": 66,
+              "x2": 86,
+              "y2": 94
+            }
+          ],
+          "markerX": 73,
+          "markerY": 81,
+          "markerLabel": "左腕を切ったガラス片と落ちた鍵",
+          "discoverBanner": "発見：陽菜を庇って切った左腕の傷と、棚下の『準備室の鍵』（19:31）",
+          "discoverText": "「お姉ちゃんの左腕の傷跡……『自転車で転んだ』なんて嘘だったんだ。陽菜ちゃんを庇って、このガラスで深く切ったんだ……。\nそれに聞いて――棚の下のガラス片の奥に『理科準備室の鍵』が滑り込んだままになってる！ 標本棚の足元を慎重に探れば見つかるはず！」",
+          "setFlags": {
+            "ep2AccidentAnalyzed": true
+          },
+          "postActions": [
+            {
+              "when": {
+                "all": [
+                  {
+                    "inArea": "s3"
+                  },
+                  {
+                    "notItem": "key"
+                  }
+                ]
+              },
+              "label": "標本棚の足元（ガラスの間）を探る",
+              "btnClass": "btn-amber",
+              "action": "gotoMinigame",
+              "id": "mg1"
+            }
+          ],
+          "prePrompt": "「標本棚の足元だけ、懐中電灯の光と赤い何かが写り込んでる……！ 現代と見比べて、異変のある箇所をタップしよう。」"
+        }
+      },
+      "music": {
+        "ts": "2013.08.18 19:36",
+        "who": "残留思念 — 陽菜（小6）",
+        "voice": "aoi",
+        "place": "音楽室・アップライトピアノ",
+        "hint": "音楽室のアップライトピアノをタップして調べ、カメラで撮影する",
+        "presentImg": "ep02_s4_music",
+        "img": "ep02_echo_music",
+        "camPrompt": "静まり返った防音室のピアノ……レンズ越しに、閉じ込められた暗闇で肩を寄せ合う2人の残像と、鍵盤に浮かぶ3つの音符が見える。",
+        "caption": "閉じ込められた音楽室で栞の左腕にハンカチを巻き、気を紛らわせるために『ド・ミ・ソ』を鳴らす陽菜。",
+        "text": "「ごめんね、しーちゃん……あたしが肝試ししようって言ったから……！ 痛いよね……今、いつもの合図を弾くからね。『ド・ミ・ソ』……ほら、誰かきっと気づいて開けてくれるよ……っ」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、ピアノの鍵盤のあたりをタップしよう",
+          "missHint": "肖像画や右の防音扉は現代と同じだ。👁 現代と見比べて、中央左のピアノの鍵盤と2人の手元をタップしてみよう。",
+          "rects": [
+            {
+              "x1": 32,
+              "y1": 36,
+              "x2": 64,
+              "y2": 82
+            }
+          ],
+          "markerX": 43,
+          "markerY": 60,
+          "markerLabel": "合図の3音『ド・ミ・ソ』",
+          "discoverBanner": "発見：暗闇で鳴らした合図の3音『ド・ミ・ソ』（19:36）",
+          "discoverText": "「閉じ込められた暗闇で、陽菜ちゃんはお姉ちゃんの左腕をハンカチで縛って、2人の合図『ド・ミ・ソ』をピアノで弾いていたんだ……！\n――この現代のピアノでも『ド → ミ → ソ』を順番に弾いてみたら、何か反応があるかもしれない！」",
+          "setFlags": {
+            "ep2MusicAnalyzed": true
+          },
+          "prePrompt": "「防音室のピアノの前に、2人の姿と光る音符が写ってる！ 現代と見比べて、鍵盤のあたりをタップしてみよう。」"
+        }
+      },
+      "prep": {
+        "ts": "2013.08.18 19:45",
+        "who": "システム残響 — N.O.A. v0.12",
+        "voice": "noa",
+        "place": "理科準備室・鉄机",
+        "hint": "理科準備室に入り、中央の鉄机（千切れたUSBケーブル跡）をタップして調べ、カメラで撮影する",
+        "presentImg": "ep02_s5_prep",
+        "img": "ep02_echo_prep",
+        "camPrompt": "今はケーブルだけが残る埃まみれの机……レンズ越しに、見覚えのある青白い画面の試作端末が浮かび上がっている！",
+        "caption": "2人が保護された直後の無人の理科準備室。机の上で『SUBJECT: AMANO』を記録し続けるN.O.A.の試作機。",
+        "text": "『>> [N.O.A. PROTOTYPE v0.12] 生体感情ログ取得完了 // 対象：AMANO SHIORI // 部位：左腕 // 強烈な恐怖・庇護衝動を検出 ―― 将来の「器」適合者候補として長期追跡リストへ登録』",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、現代では消えている机の上の物体をタップしよう",
+          "missHint": "左の薬品棚や右のスチール書庫は現代と同じだ。👁 現代と見比べて、中央の鉄机の上に写り込んでいる光る端末をタップしよう。",
+          "rects": [
+            {
+              "x1": 52,
+              "y1": 42,
+              "x2": 76,
+              "y2": 70
+            }
+          ],
+          "markerX": 64,
+          "markerY": 54,
+          "markerLabel": "試作端末『N.O.A. v0.12』",
+          "discoverBanner": "真相の核心：13年前のN.O.A.試作機が天野姉妹をマークしていた！（19:45）",
+          "discoverText": "「……嘘でしょ……机の上に『N.O.A. v0.12』って書いてある……！！\n『SUBJECT: AMANO』『LEFT ARM TRACE』――13年前、お姉ちゃんが陽菜ちゃんを庇って左腕を切ったあの瞬間、この部屋にあったN.O.A.の試作機がお姉ちゃんの強い恐怖と後悔を感知して、ずっと天野家をマークしていたんだ……！\n私が路地でUSBを拾ったのも、偶然なんかじゃなかったんだ……！」",
+          "setFlags": {
+            "ep2PrepAnalyzed": true
+          },
+          "prePrompt": "「……っ！？ 埃だけのはずの机の上に、何か光る機械が写ってる！ 現代と見比べて、机の上をタップしてみよう。」"
+        }
+      }
+    }
+  },
+  "keypads": {
+    "piano": {
+      "kind": "piano",
+      "title": "古いアップライトピアノ（音楽室）",
+      "desc": "埃をかぶっているが、鍵盤を押せばまだ澄んだ音が鳴りそうだ。2013年の写真で2人が鳴らしていた『合図の3音』を弾いてみよう。",
+      "hint": "鍵盤をタップして3つの音を順番に弾こう",
+      "sequence": [
+        "C4",
+        "E4",
+        "G4"
+      ],
+      "okStatus": "……ポーン、と温かい和音が響き、メトロノームの底板がカチリと開いた！",
+      "ngStatus": "少し音色が違うようだ……音楽室の過去写真に浮かんでいた3音（ド・ミ・ソ）を順に弾いてみよう。",
+      "onSuccess": [
+        {
+          "type": "setFlag",
+          "key": "ep2PianoSolved",
+          "value": true
+        },
+        {
+          "type": "giveItem",
+          "id": "reply"
+        },
+        {
+          "type": "itemGet",
+          "eyebrow": "ITEM ACQUIRED",
+          "name": "陽菜の楽譜裏メモ（2013.08.19）",
+          "desc": "『ド・ミ・ソ』の共鳴で開いたメトロノームの底から、四つ折りの楽譜が出てきた。",
+          "img": "ep02_item_score",
+          "msgTag": "発見！",
+          "msgType": "clue",
+          "msgLabel": "メトロノームの隠し空間",
+          "msgText": "和音が響いた瞬間、ピアノの上の木製メトロノームの底が外れ、四つ折りの楽譜が滑り落ちてきた！\n裏には転校前日の陽菜ちゃんから『しーちゃん』宛てのメッセージがびっしり書かれている……。",
+          "actionLabel": "楽譜裏メモを読む",
+          "actionClass": "btn-amber",
+          "onAction": {
+            "type": "readItem",
+            "id": "reply"
+          },
+          "onClose": [
+            {
+              "when": {
+                "canDeduce": true
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "すべての記憶が揃った",
+                  "text": "2人の手紙と6枚すべての過去写真が揃った！ ここ（音楽室）は防音で圏外だ――N.O.A.に見られない今、13年前の真相を整理しよう。",
+                  "actionLabel": "状況推理モードに入る",
+                  "actionClass": "btn-amber",
+                  "onAction": {
+                    "type": "gotoDeduce",
+                    "returnArea": "s4"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "hasItem": "letter"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "あと少しで繋がりそう",
+                  "text": "2人の想いは揃った。残りの過去写真をあと {needEcho} 枚すべて撮影＆解析すると、ここ（圏外）で状況推理ができる！",
+                  "actionLabel": "楽譜裏メモを読む",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "reply"
+                  }
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "発見！",
+                  "msgType": "clue",
+                  "label": "陽菜の楽譜裏メモ",
+                  "text": "陽菜ちゃんが残した楽譜裏メモを見つけた！ 次は理科室と『理科準備室』を調べて、お姉ちゃんが残した手がかりと機械の謎を探ろう。",
+                  "actionLabel": "楽譜裏メモを読む",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "reply"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "cabinet": {
+      "kind": "dial",
+      "title": "理科準備室のスチール書庫（4桁錠）",
+      "descHtml": "2013年夏の封鎖時、構内に残っていた私物や実験記録が収められたスチール書庫。貼られた荷札には『<strong style=\"color:var(--amber);\">肝試しの日付（月日4桁）</strong>』で整理と記されている。",
+      "hint": "4桁の数字を入力してください（例：○月○日）",
+      "codes": [
+        "0818"
+      ],
+      "okStatus": "ガチャン……！ スチール書庫の引き出しが開いた！",
+      "ngStatus": "開かない……。理科室の黒板に書かれていた夏休みの日付（4桁）は？",
+      "onSuccess": [
+        {
+          "type": "setFlag",
+          "key": "ep2CabinetUnlocked",
+          "value": true
+        },
+        {
+          "type": "giveItem",
+          "id": "letter"
+        },
+        {
+          "type": "bpmDelta",
+          "value": 10
+        },
+        {
+          "type": "sfx",
+          "name": "revealSting"
+        },
+        {
+          "type": "flash",
+          "alpha": 0.35,
+          "dur": 280
+        },
+        {
+          "type": "itemGet",
+          "eyebrow": "ITEM ACQUIRED",
+          "name": "栞が隠した手紙（2013.08.19）",
+          "desc": "『0818』で開いた書庫から、お姉ちゃん（栞）が陽菜へ宛てたノートの切れ端が見つかった。同時に、渡り廊下の方から冷たい気配が脈打ち始めた……。",
+          "img": "ep02_item_hairtie",
+          "accent": "cyan",
+          "msgTag": "発見！",
+          "msgType": "clue",
+          "msgLabel": "スチール書庫解錠",
+          "msgText": "書庫のファイルから、当時小6だったお姉ちゃんが陽菜ちゃんへ宛てて書いた手紙が見つかった！\nその瞬間、渡り廊下の方で『左腕のカケラ』が強く共鳴した気配がした……。",
+          "actionLabel": "栞の手紙を読む",
+          "actionClass": "btn-amber",
+          "onAction": {
+            "type": "readItem",
+            "id": "letter"
+          },
+          "onClose": [
+            {
+              "when": {
+                "canDeduce": true
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "すべての記憶が揃った",
+                  "text": "2人の手紙と6枚すべての過去写真が揃った！ ここは鉄扉の奥で圏外だ――N.O.A.に見つかる前に状況を整理しよう。",
+                  "actionLabel": "状況推理モードに入る",
+                  "actionClass": "btn-amber",
+                  "onAction": {
+                    "type": "gotoDeduce",
+                    "returnArea": "s5"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "hasItem": "reply"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "clue",
+                  "label": "書庫解錠",
+                  "text": "2人の手紙が揃った！ 残りの過去写真をあと {needEcho} 枚すべて撮影＆解析すると、状況推理モードに入れるよ。",
+                  "actionLabel": "栞の手紙を読む",
+                  "actionClass": "btn-amber btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "letter"
+                  }
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "発見！",
+                  "msgType": "clue",
+                  "label": "栞の手紙を入手",
+                  "text": "お姉ちゃんの手紙を手に入れた！ まだ音楽室で陽菜ちゃんの残したメモが見つかっていないなら、防音室のピアノを調べてみよう。",
+                  "actionLabel": "栞の手紙を読む",
+                  "actionClass": "btn-amber btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "letter"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "prologue": {
+    "skipTarget": "s1",
+    "skipLabel": "03:40 // 旧校舎・東棟前",
+    "doneLabel": "旧校舎の中へ入る",
+    "beats": [
+      {
+        "act": "回想：2013年8月18日 肝試し",
+        "img": "ep02_pro_kids",
+        "time": "19:20",
+        "loc": "旧校舎・渡り廊下",
+        "type": "aoi",
+        "bpm": 78,
+        "rainMode": "quiet",
+        "fx": "dust",
+        "text": "「……ねえ、ほんとに中まで行くの？ もう真っ暗だよ……っ」\n夏休み明けに解体される予定の旧校舎。小さな懐中電灯の光だけが、長い渡り廊下を頼りなく照らしていた。"
+      },
+      {
+        "act": "回想：2013年8月18日 肝試し",
+        "img": "ep02_pro_kids",
+        "time": "19:21",
+        "loc": "旧校舎・渡り廊下",
+        "type": "spirit",
+        "bpm": 80,
+        "rainMode": "quiet",
+        "fx": "dust",
+        "text": "「だいじょうぶだよ。転校する前の、2人だけの秘密の思い出じゃん。ほら、怖かったらあたしの『左腕』掴んでていいよ。絶対離さないから！」\n「……うん。ありがとう、しーちゃん」"
+      },
+      {
+        "act": "回想：2013年8月18日 肝試し",
+        "img": "ep02_pro_kids",
+        "time": "19:22",
+        "loc": "旧校舎・渡り廊下",
+        "type": "narration",
+        "bpm": 82,
+        "rainMode": "quiet",
+        "fx": "dust",
+        "text": "2人が決めた肝試しのルールは単純だった。\n『理科室の黒板に2人の名前を書いて、音楽室のピアノでいつもの合図の3音を鳴らして帰る』――ただ、それだけのはずだった。"
+      },
+      {
+        "act": "回想：理科室の異変",
+        "img": "ep02_s3_science",
+        "time": "19:28",
+        "loc": "旧校舎・理科室",
+        "type": "spirit",
+        "bpm": 96,
+        "rainMode": "inside",
+        "fx": "dust",
+        "sfx": "noaPing",
+        "text": "「よしっ、黒板に名前書いたよ！ じゃあ次は音楽室へ――……あれ？ 待って。奥の『理科準備室』から、変な白い光が漏れてない……？ ピピッて機械の音もするよ……」"
+      },
+      {
+        "act": "回想：左腕の傷",
+        "img": "ep02_s3_science",
+        "time": "19:31",
+        "loc": "旧校舎・理科室",
+        "type": "spirit",
+        "bpm": 118,
+        "rainMode": "inside",
+        "fx": "dust",
+        "flash": 0.82,
+        "flashDur": 280,
+        "shake": true,
+        "sfx": "metalClink",
+        "vibrate": [
+          60,
+          40,
+          90
+        ],
+        "text": "ガシャン――ッ！！\n奥の気配に驚いた拍子に棚が揺れ、大きなガラス標本瓶が落ちてきた。\n「危ないっ、どいて――！！ ……っつぅ……！！」\n庇った少女の左腕から、熱い赤が滲んだ。"
+      },
+      {
+        "act": "回想：閉ざされた音楽室",
+        "img": "ep02_s4_music",
+        "time": "19:34",
+        "loc": "旧校舎・音楽室",
+        "type": "aoi",
+        "bpm": 112,
+        "rainMode": "quiet",
+        "fx": "mist",
+        "glitch": true,
+        "sfx": "signalDrop",
+        "text": "「やだ、防音扉の鍵が引っかかって開かない……！ キッズケータイも『圏外』だよ……っ！ ごめんね、しーちゃん、あたしが肝試ししようって言ったから……！」\n暗闇の中、誰かを呼ぶようにピアノの鍵盤が小さく鳴った――。"
+      },
+      {
+        "act": "現在：第2の指令",
+        "img": "ep02_s1_entrance",
+        "time": "03:38",
+        "loc": "座標受信",
+        "type": "noa",
+        "bpm": 96,
+        "rainMode": "outside",
+        "fx": "dust",
+        "flash": 0.35,
+        "flashDur": 240,
+        "glitch": true,
+        "sfx": "noaPing",
+        "vibrate": [
+          40,
+          30,
+          50
+        ],
+        "text": "「――第1の器（右腕）に続き、第2の座標を送信しました。次の器は『左腕のカケラ』。13年前に閉鎖された旧校舎の渡り廊下へ向かいなさい。……なお、前回のような不自然な『抜け殻』は二度と許しません」"
+      },
+      {
+        "act": "現在：旧校舎へ",
+        "img": "ep02_s1_entrance",
+        "time": "03:40",
+        "loc": "旧校舎・東棟前",
+        "type": "mio",
+        "bpm": 90,
+        "rainMode": "inside",
+        "fx": "dust",
+        "btnClass": "btn-primary",
+        "text": "「……旧校舎？ なんだか昔、お姉ちゃんの小学校のアルバムで見たことがあるような……。\nN.O.A.の監視が前より厳しくなってる。電波の届かない『圏外』を見つけながら、ここでも誰かの後悔をほどいてみせる……！」"
+      }
+    ]
+  },
+  "deduction": {
+    "portrait": "cut_think",
+    "portraitAlt": "13年前の記憶を真剣に整理する天野 澪",
+    "barLabel": "状況推理",
+    "barSub": "2013.08.18 肝試し記憶整理",
+    "photoYearLabel": "2013写真",
+    "timelineTitle": "2013.08.18 ―― 整理された真相",
+    "solvedMsg": "……全部つながった！\n13年前の肝試しの少女は、お姉ちゃん（栞）と親友の陽菜ちゃんだった。お姉ちゃんが『自転車で転んだ』と隠していた左腕の傷は、陽菜ちゃんを庇った傷だったんだ。\nそしてその夜、理科準備室にあった『N.O.A. v0.12』がお姉ちゃんの強い恐怖を記録したことで、13年越しに私たち姉妹が狙われた……。\n圏外の音楽室の『譜面台』に2人の想いを重ねて、あの夜の後悔をほどこう！",
+    "bonusFull": "全6枚の2013年写真を解析したことで、肝試しの一夜とN.O.A.試作機『v0.12』の記録が完全に復元されました。",
+    "timeline": [
+      {
+        "time": "19:18",
+        "who": "栞・陽菜",
+        "whoClass": "tl-who-a",
+        "text": "転校前最後の思い出に旧校舎へ肝試しで忍び込む（下駄箱に青い鈴ゴムを落とす）"
+      },
+      {
+        "time": "19:22",
+        "who": "栞",
+        "whoClass": "tl-who-r",
+        "text": "暗い渡り廊下で「怖かったら左腕を掴んでて」と陽菜の手を引く"
+      },
+      {
+        "time": "19:28",
+        "who": "栞・陽菜",
+        "whoClass": "tl-who-a",
+        "text": "理科室の黒板に『6-2 天野 栞・陽菜』と書いた直後、理科準備室から漏れる白い電子光に気づく"
+      },
+      {
+        "time": "19:31",
+        "who": "栞",
+        "whoClass": "tl-who-r",
+        "text": "驚いて揺れた棚から落ちた標本瓶から陽菜を庇い、左腕を深く切る（準備室の鍵が棚下へ）"
+      },
+      {
+        "time": "19:36",
+        "who": "陽菜",
+        "whoClass": "tl-who-a",
+        "text": "防音扉の音楽室（圏外）に閉じ込められ、左腕をハンカチで縛りながら合図の3音『ド・ミ・ソ』を弾く"
+      },
+      {
+        "time": "19:45",
+        "who": "N.O.A.",
+        "whoClass": "tl-who-r",
+        "text": "2人の救出直後、理科準備室の試作機『v0.12』が『SUBJECT: AMANO / 左腕』の強烈な感情を記録・長期追跡リストへ登録"
+      }
+    ],
+    "nextArea": "s4",
+    "nextLabel": "音楽室の『譜面台』へ向かう →",
+    "questions": [
+      {
+        "title": "推理 1 / 3：肝試しの少女と『左腕の傷』の真相",
+        "ask": "……頭の中を整理しよう。2013年8月18日の夜、理科室で左腕を傷つけた少女の正体と、本当の理由は？",
+        "okMsg": "そう……あの日、肝試しをしていた『しーちゃん』はお姉ちゃん（栞）だった。陽菜ちゃんを庇って割れたガラスで左腕を切り、陽菜ちゃんを守るために『1人で自転車で転んだ』と嘘をついていたんだ。",
+        "ngMsg": "ううん、過去の写真と手紙を思い出して。理科室の黒板と標本棚の写真に答えが写っていたはず……。",
+        "choices": [
+          {
+            "tag": "記録 / N.O.A.",
+            "tagCls": "noa",
+            "text": "見知らぬ生徒がふざけて標本瓶を割り、1人で逃げ出した",
+            "ok": false
+          },
+          {
+            "tag": "記憶の断片",
+            "tagCls": "echo",
+            "text": "小学生のお姉ちゃん（栞）が、落ちてきたガラスから陽菜を庇って左腕を切った",
+            "ok": true
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "陽菜が栞を突き飛ばしたせいで、2人はその場で絶交した",
+            "ok": false
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "音楽室のピアノの蓋に左腕を挟んで怪我をした",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "title": "推理 2 / 3：13年間すれ違った2人の想い",
+        "ask": "では、翌日に転校していった陽菜ちゃんと、傷を隠し続けたお姉ちゃん――2人の間ですれ違っていた想いは？",
+        "okMsg": "うん。陽菜ちゃんは『一生の傷を負わせた』と罪悪感を抱えたまま転校したけれど、本当はお互いに相手を思いやって、転校前日に音楽室と旧校舎へ想いを残していたんだ。",
+        "ngMsg": "それは違うみたい……。メトロノームの下にあった『陽菜の楽譜裏メモ』と『栞の手紙』を思い出してみよう。",
+        "choices": [
+          {
+            "tag": "記録 / N.O.A.",
+            "tagCls": "noa",
+            "text": "陽菜は栞を恨んでおり、転校後は一度も思い出さなかった",
+            "ok": false
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "栞は傷のせいでピアノが嫌いになり、陽菜の手紙を捨てた",
+            "ok": false
+          },
+          {
+            "tag": "記憶の断片",
+            "tagCls": "echo",
+            "text": "互いに相手を責めてはおらず、転校前日に手紙と楽譜メモを残したが封鎖で届かなかった",
+            "ok": true
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "2人ともその夜の出来事を翌朝には完全に忘れていた",
+            "ok": false
+          }
+        ]
+      },
+      {
+        "title": "推理 3 / 3：N.O.A.の狙いと、左腕を解放する方法",
+        "ask": "これで全部つながった。13年前の理科準備室の記録――なぜN.O.A.は私たち姉妹を狙い、そして今この『左腕のカケラ』を解放するにはどうすればいい？",
+        "okMsg": "……間違いない！ 理科準備室の『N.O.A. v0.12』があの夜の恐怖を記録したせいで狙われたんだ。まずは監視の届かない音楽室（圏外）の『譜面台』で2人の想いを重ねて、あの夜の悔いを解放しよう！",
+        "ngMsg": "ダメ、それではお姉ちゃんたちの後悔がそのままAIの燃料になってしまう……！ 圏外の音楽室でできることを選ぼう。",
+        "choices": [
+          {
+            "tag": "記録 / N.O.A.",
+            "tagCls": "noa",
+            "text": "渡り廊下で未成仏のまま左腕を撮影し、N.O.A.に差し出す",
+            "ok": false
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "理科室の人体模型を壊して、13年前の記録を消す",
+            "ok": false
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "sys",
+            "text": "試作機が栞の恐怖を記録したため。圏外の音楽室の『譜面台』に2人の手紙を重ねて解放する",
+            "ok": true
+          },
+          {
+            "tag": "仮説",
+            "tagCls": "",
+            "text": "旧校舎の昇降口からすぐ逃げ出し、スマホを川へ捨てる",
+            "ok": false
+          }
+        ]
+      }
+    ]
+  },
+  "delivery": {
+    "title": "音楽室の譜面台 ―― 13年越しの2つの想い",
+    "desc": "防音室（圏外）の静けさの中で、栞の手紙と陽菜の楽譜裏メモを重ねて譜面台へ置こう。",
+    "cardA": {
+      "title": "栞が隠した手紙",
+      "sub": "しおり ／ 傷は痛くないよ"
+    },
+    "cardB": {
+      "title": "陽菜の楽譜裏メモ",
+      "sub": "ひな ／ ずっと友だちだよ"
+    },
+    "btnLabel": "譜面台に2人の想いを重ねて届ける",
+    "cutImage": "ep02_cut_2013",
+    "story": [
+      {
+        "type": "narration",
+        "text": "栞の手紙と陽菜の楽譜メモをそっと重ねて、アップライトピアノ横の譜面台へ置いた。\n――すると、誰も触れていないはずの鍵盤から、やわらかな『ド・ミ・ソ』の和音がふわりと響いた。"
+      },
+      {
+        "type": "aoi",
+        "text": "「……しーちゃん、ほんとに怒ってなかったんだ。あたしのせいだって思わないでって、ちゃんと書いてくれてたんだね……」"
+      },
+      {
+        "type": "spirit",
+        "text": "「あたりまえじゃん、ひなちゃん。左腕の傷なんて、あたしがひなちゃんを守れたしるしだよ。……またいつか、2人で連弾しようね」"
+      },
+      {
+        "type": "narration",
+        "text": "夕焼け色の音楽室で笑い合う2人の記憶が、温かな光の粒になってほどけていく。\n渡り廊下に漂っていた氷のような後悔の気配が、すっと軽くなったのが分かった。"
+      },
+      {
+        "type": "mio",
+        "text": "「……よかった。お姉ちゃん、こんな大事な秘密を13年間も1人で抱えてたんだね。\nそれに――N.O.A.が私とお姉ちゃんを狙った理由の最初のピースも掴めた。……渡り廊下へ戻って、空っぽの『抜け殻』だけ片付けよう」"
+      },
+      {
+        "type": "log",
+        "text": "DECRYPTED: 2013.08.18_school_log\n────────────────\n「旧校舎・肝試しの夜に残された『左腕のカケラ』の自我ノイズを解放完了。\n写真解析：{analyzedCount}/{totalEcho}\n[試作端末残骸／N.O.A. v0.12] ――『…1997年廃駅ログを基に起動された初期観測機。2013.08.18、適合者 AMANO SHIORI を初検出…』」",
+        "btnClass": "btn-ghost"
+      }
+    ]
+  },
+  "areas": {
+    "s1": {
+      "name": "旧昇降口",
+      "sub": "オンライン",
+      "time": "03:40",
+      "loc": "旧校舎・昇降口",
+      "signal": "online",
+      "bpm": 88,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "旧昇降口",
+      "badgeLabel": "旧校舎入口",
+      "imgAlt": "月明かりが差し込む夜の旧校舎・昇降口",
+      "transitionLabel": "旧昇降口へ移動中…",
+      "ghostSpot": {
+        "x": 50,
+        "y": 50
+      },
+      "exits": [
+        {
+          "to": "s2",
+          "dir": "↑",
+          "label": "渡り廊下",
+          "via": "階段を上る"
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "ep02_s1_entrance"
+        }
+      ],
+      "initialMsgRules": [
+        {
+          "when": {
+            "hasItem": "hairtie"
+          },
+          "tag": "観察",
+          "type": "narration",
+          "text": "月明かりが割れたガラス戸から差し込んでいる。下駄箱から見つけた青い鈴のヘアゴムが、ポケットの中でかすかに鳴った。"
+        },
+        {
+          "tag": "N.O.A.（スマホ通知）",
+          "type": "noa",
+          "text": "「旧校舎・東棟への侵入を確認。第2の器『左腕のカケラ』を回収しなさい。監視レベルを引き上げています――余計な企みは無駄ですよ」"
+        }
+      ],
+      "hintRules": [
+        {
+          "when": {
+            "notAnalyzedEcho": "entrance"
+          },
+          "text": "左側の錆びた下駄箱（半開きの扉）をタップして調べ、反応が出たらカメラで撮影してみよう。"
+        },
+        {
+          "when": {
+            "notItem": "hairtie"
+          },
+          "text": "2013年の写真で、左側の半開きの下駄箱に青い鈴のヘアゴムが写っていた！ もう一度下駄箱をタップしてみよう。"
+        },
+        {
+          "text": "奥の階段から『渡り廊下』へ上がり、理科室と音楽室（防音・圏外）を調べてみよう。"
+        }
+      ],
+      "fallbackTexts": [
+        "乾いた落ち葉が靴の下でカサリと鳴った。",
+        "古い校舎特有の、埃と湿った木の匂いがする……。",
+        "遠くの廊下から、かすかに風が吹き抜ける音が聞こえる。"
+      ],
+      "zones": [
+        {
+          "label": "左側の下駄箱（半開きの扉）",
+          "keyWhen": {
+            "any": [
+              {
+                "notAnalyzedEcho": "entrance"
+              },
+              {
+                "notItem": "hairtie"
+              }
+            ]
+          },
+          "x1": 4,
+          "y1": 16,
+          "x2": 32,
+          "y2": 84,
+          "cases": [
+            {
+              "when": {
+                "notEcho": "entrance"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "spotEcho",
+                  "id": "entrance"
+                },
+                {
+                  "type": "sfx",
+                  "name": "noaPing"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "思念反応検知",
+                  "text": "錆びた下駄箱の列。ひとつだけ半開きになった扉に近づいた瞬間、スマホが微かに震えて思念反応が出た……！ 13年前の痕跡が残っているみたいだ。",
+                  "actionLabel": "📷 下駄箱前をカメラで撮る",
+                  "actionClass": "btn-primary",
+                  "onAction": {
+                    "type": "camera",
+                    "id": "entrance",
+                    "label": "旧昇降口・下駄箱の写真"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "notAnalyzedEcho": "entrance"
+              },
+              "kind": "clue",
+              "silent": true,
+              "do": [
+                {
+                  "type": "echo",
+                  "id": "entrance",
+                  "label": "旧昇降口の写真"
+                }
+              ]
+            },
+            {
+              "when": {
+                "notItem": "hairtie"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "giveItem",
+                  "id": "hairtie"
+                },
+                {
+                  "type": "itemGet",
+                  "eyebrow": "ITEM ACQUIRED",
+                  "name": "青い鈴のヘアゴム",
+                  "desc": "半開きの下駄箱の奥に引っかかっていた、小さな銀の鈴と青いビーズのヘアゴム。",
+                  "img": "ep02_item_hairtie",
+                  "accent": "cyan",
+                  "msgTag": "天野 澪",
+                  "msgType": "mio",
+                  "msgLabel": "見覚えのあるヘアゴム",
+                  "msgText": "「……あった！ 写真と同じ青い鈴のヘアゴム……！ あれ？ これ、お姉ちゃんが昔ずっと大切にしてたお揃いのゴムにそっくりなんだけど……なんでこんな場所に？」",
+                  "onClose": [
+                    {
+                      "type": "msg",
+                      "tag": "天野 澪",
+                      "msgType": "mio",
+                      "label": "青い鈴のヘアゴム",
+                      "text": "青い鈴のヘアゴムを回収した。奥の階段から『渡り廊下』へ上がってみよう。"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "古い下駄箱",
+                  "text": "青い鈴のヘアゴムはもう回収した。埃をかぶった上履きが数足残っているだけだ。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "奥の階段 → 渡り廊下",
+          "x1": 42,
+          "y1": 34,
+          "x2": 62,
+          "y2": 66,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "2階への階段",
+                  "msgType": "clue",
+                  "label": "渡り廊下へ",
+                  "text": "暗い階段の先に、月明かりの差す渡り廊下が見える。",
+                  "actionLabel": "渡り廊下へ上がる ↑",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "割れたガラス戸と立入禁止テープ",
+          "x1": 66,
+          "y1": 14,
+          "x2": 98,
+          "y2": 86,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "立入禁止の貼り紙",
+                  "text": "色褪せた黄色い規制テープと告知板：『平成25年（2013年）8月・新校舎移転に伴い東棟閉鎖。アスベスト調査および解体予算保留のため立入禁止』。"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [
+        {
+          "echo": "entrance"
+        }
+      ]
+    },
+    "s2": {
+      "name": "渡り廊下",
+      "sub": "不安定",
+      "time": "03:45",
+      "loc": "旧校舎・渡り廊下",
+      "signal": "weak",
+      "bpm": 86,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "渡り廊下",
+      "badgeLabel": "月明かりの渡り廊下",
+      "imgAlt": "月明かりが差し込む長い旧校舎の渡り廊下",
+      "transitionLabel": "渡り廊下へ移動中…",
+      "ghostSpot": {
+        "x": 50,
+        "y": 54
+      },
+      "exits": [
+        {
+          "to": "s1",
+          "dir": "↓",
+          "label": "旧昇降口",
+          "via": "階段を下りる"
+        },
+        {
+          "to": "s3",
+          "dir": "↑",
+          "label": "理科室",
+          "via": "廊下の奥へ"
+        },
+        {
+          "to": "s4",
+          "dir": "→",
+          "label": "音楽室",
+          "via": "防音扉・圏外",
+          "offline": true
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "ep02_s2_corridor"
+        }
+      ],
+      "initialMsgRules": [],
+      "hintRules": [],
+      "fallbackTexts": [
+        "古い木の床板が、一歩踏み出すたびにギィ……と低く軋む。",
+        "左の窓から、雑草に覆われた暗い中庭が見下ろせる。"
+      ],
+      "zones": [
+        {
+          "label": "右奥の扉 → 音楽室（圏外）",
+          "x1": 68,
+          "y1": 28,
+          "x2": 82,
+          "y2": 84,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "音楽室の防音扉",
+                  "msgType": "clue",
+                  "label": "圏外エリア候補",
+                  "text": "分厚い防音扉に『音楽室』のプレートが掛かっている。ここならN.O.A.の電波も遮断できるかもしれない……！",
+                  "actionLabel": "音楽室へ入る →",
+                  "actionClass": "btn-primary btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s4"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "壁の掲示板（右端）",
+          "x1": 83,
+          "y1": 20,
+          "x2": 100,
+          "y2": 66,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "掲示物",
+                  "msgType": "narration",
+                  "label": "色褪せた校舎案内図",
+                  "text": "破れかけた案内図が残っている。渡り廊下の奥が『理科室（奥に鉄扉の理科準備室）』、手前右側の防音扉が『音楽室』だ。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "左の窓・中庭",
+          "x1": 0,
+          "y1": 10,
+          "x2": 28,
+          "y2": 80,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "月明かりの中庭",
+                  "text": "向かいの新校舎は真っ暗だ。ガラスに映った自分の背後に、一瞬だけ小さな影がよぎった気がした……。"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [
+        {
+          "echo": "corridor"
+        }
+      ]
+    },
+    "s3": {
+      "name": "理科室",
+      "sub": "オンライン",
+      "time": "03:49",
+      "loc": "旧校舎・理科室",
+      "signal": "online",
+      "bpm": 96,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "理科室",
+      "badgeLabel": "人体模型と黒板",
+      "imgAlt": "人体模型と割れたガラス瓶が残る夜の理科室",
+      "transitionLabel": "理科室へ移動中…",
+      "ghostSpot": {
+        "x": 67,
+        "y": 46
+      },
+      "exits": [
+        {
+          "to": "s2",
+          "dir": "←",
+          "label": "渡り廊下",
+          "via": "廊下へ戻る"
+        },
+        {
+          "to": "s5",
+          "dir": "→",
+          "label": "理科準備室",
+          "via": "鉄扉・圏外",
+          "offline": true,
+          "lockFlag": "ep2PrepUnlocked",
+          "lockedMsg": "理科準備室へ続く鉄扉に鍵がかかっている。標本棚の下から『準備室の鉄鍵』を見つけて、右端の鉄扉に使おう。"
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "ep02_s3_science"
+        }
+      ],
+      "initialMsgRules": [
+        {
+          "when": {
+            "flag": "ep2PrepUnlocked"
+          },
+          "tag": "観察",
+          "type": "narration",
+          "text": "右奥の理科準備室の鉄扉は解錠されている。月明かりの中で、人体模型だけがじっとこちらを見据えている……。"
+        },
+        {
+          "tag": "天野 澪",
+          "type": "mio",
+          "text": "薄暗い理科室。黒板、実験台、それに右奥に立つ人体模型……少し気味が悪い。ここはオンライン（監視中）だから気をつけながら、気になる場所をタップして調べてみよう。"
+        }
+      ],
+      "hintRules": [
+        {
+          "when": {
+            "notAnalyzedEcho": "science"
+          },
+          "text": "中央の『黒板』をタップして調べ、反応が出たらカメラで撮影してみよう。"
+        },
+        {
+          "when": {
+            "notAnalyzedEcho": "accident"
+          },
+          "text": "右側の標本棚の下にガラスが割れている！ 標本棚の足元をタップして調べ、カメラで撮影してみよう。"
+        },
+        {
+          "when": {
+            "notItem": "key"
+          },
+          "text": "2013年の写真で、標本棚の下のガラス片の奥に『理科準備室の鍵』が滑り込んだと判明！ 足元のガラス片をタップして探ろう。"
+        },
+        {
+          "when": {
+            "notFlag": "ep2PrepUnlocked"
+          },
+          "text": "所持品から『準備室の鉄鍵』を選んで使い、右端の鉄扉をタップして『理科準備室（圏外）』を開けよう。"
+        },
+        {
+          "text": "右端の鉄扉から『理科準備室（圏外）』へ入ろう。"
+        }
+      ],
+      "fallbackTexts": [
+        "ホルマリンと古いチョークの混ざった匂いがかすかに残っている。",
+        "人体模型のガラスの目が、月光を反射して光った気がした……。",
+        "実験台のフラスコに白い埃が厚く積もっている。"
+      ],
+      "zones": [
+        {
+          "label": "中央の黒板",
+          "keyWhen": {
+            "notAnalyzedEcho": "science"
+          },
+          "x1": 30,
+          "y1": 24,
+          "x2": 63,
+          "y2": 56,
+          "cases": [
+            {
+              "when": {
+                "notEcho": "science"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "spotEcho",
+                  "id": "science"
+                },
+                {
+                  "type": "sfx",
+                  "name": "noaPing"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "思念反応検知",
+                  "text": "薄くチョークで擦られた跡が残る黒板。……近づいた瞬間、スマホが強く震えた！ 2013年にここへ書かれた何かが、カメラなら写るかもしれない。",
+                  "actionLabel": "📷 黒板前をカメラで撮る",
+                  "actionClass": "btn-primary",
+                  "onAction": {
+                    "type": "camera",
+                    "id": "science",
+                    "label": "理科室・黒板の写真"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "clue",
+              "silent": true,
+              "do": [
+                {
+                  "type": "echo",
+                  "id": "science",
+                  "label": "理科室・黒板の写真"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "標本棚と割れたガラス（床）",
+          "keyWhen": {
+            "any": [
+              {
+                "notAnalyzedEcho": "accident"
+              },
+              {
+                "all": [
+                  {
+                    "flag": "ep2AccidentAnalyzed"
+                  },
+                  {
+                    "notItem": "key"
+                  }
+                ]
+              }
+            ]
+          },
+          "x1": 65,
+          "y1": 56,
+          "x2": 86,
+          "y2": 94,
+          "cases": [
+            {
+              "when": {
+                "notEcho": "accident"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "spotEcho",
+                  "id": "accident"
+                },
+                {
+                  "type": "sfx",
+                  "name": "noaPing"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "思念反応検知",
+                  "text": "標本棚の足元に、大きなガラス標本瓶が粉々に割れたまま放置されている……。スマホの残響センサーが激しく脈打っている！ ここで何か事故が起きたんだ。",
+                  "actionLabel": "📷 割れたガラス付近を撮る",
+                  "actionClass": "btn-primary",
+                  "onAction": {
+                    "type": "camera",
+                    "id": "accident",
+                    "label": "理科室・標本棚前の写真"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "notAnalyzedEcho": "accident"
+              },
+              "kind": "clue",
+              "silent": true,
+              "do": [
+                {
+                  "type": "echo",
+                  "id": "accident",
+                  "label": "理科室・標本棚前の写真"
+                }
+              ]
+            },
+            {
+              "when": {
+                "notItem": "key"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "sfx",
+                  "name": "metalClink"
+                },
+                {
+                  "type": "msg",
+                  "tag": "標本棚の足元",
+                  "msgType": "clue",
+                  "label": "準備室の鍵の手がかり",
+                  "text": "2013年の写真で、棚の下の暗い隙間に『理科準備室の鍵』が滑り込んだと分かった。割れたガラス片に気をつけながら、手探りで探してみよう……。",
+                  "actionLabel": "棚下の暗がりを探る",
+                  "actionClass": "btn-amber",
+                  "onAction": {
+                    "type": "gotoMinigame",
+                    "id": "mg1"
+                  }
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "割れた標本瓶",
+                  "text": "『理科準備室の鍵』はすでに回収した。お姉ちゃんはこのガラスからお友達を庇ったんだ……。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "右端の鉄扉 → 理科準備室",
+          "keyWhen": {
+            "all": [
+              {
+                "hasItem": "key"
+              },
+              {
+                "notFlag": "ep2PrepUnlocked"
+              }
+            ]
+          },
+          "x1": 87,
+          "y1": 14,
+          "x2": 100,
+          "y2": 94,
+          "cases": [
+            {
+              "when": {
+                "flag": "ep2PrepUnlocked"
+              },
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "理科準備室の鉄扉",
+                  "msgType": "clue",
+                  "label": "圏外エリアへ",
+                  "text": "重い鉄扉は開いている。分厚い鉄とコンクリートの奥なら、N.O.A.の電波も届かないはずだ。",
+                  "actionLabel": "理科準備室へ入る →",
+                  "actionClass": "btn-primary btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s5"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "equipped": "key"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "consumeEquip"
+                },
+                {
+                  "type": "setFlag",
+                  "key": "ep2PrepUnlocked",
+                  "value": true
+                },
+                {
+                  "type": "sfx",
+                  "name": "metalClink"
+                },
+                {
+                  "type": "toast",
+                  "text": "理科準備室の鉄扉を解錠した！"
+                },
+                {
+                  "type": "msg",
+                  "tag": "発見！",
+                  "msgType": "clue",
+                  "label": "理科準備室・解錠",
+                  "text": "ガチャリ……重い金属音が響いて鉄扉の鍵が外れた！ 扉の奥は冷たく静まり返っている。",
+                  "actionLabel": "理科準備室へ入る →",
+                  "actionClass": "btn-amber",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s5"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "hasItem": "key"
+              },
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "sfx",
+                  "name": "metalClink"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "施錠された鉄扉",
+                  "text": "重たい鉄扉に鍵がかかっている。所持品から『準備室の鉄鍵』を選んでタップすれば開けられそうだ！"
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "sfx",
+                  "name": "metalClink"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "施錠された鉄扉",
+                  "text": "理科準備室へ続く重い鉄扉。固く鍵がかかっている……理科室の中に鍵が落ちていないか調べてみよう。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "人体模型（右奥）",
+          "x1": 62,
+          "y1": 34,
+          "x2": 72,
+          "y2": 75,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "bpmDelta",
+                  "value": 6
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "不気味な人体模型",
+                  "text": "「……っ、びっくりした……！」\n夜の理科室で見る人体模型はやっぱり怖い。……よく見ると、すぐ足元の標本棚のあたりにガラス片が散らばっている。"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [
+        {
+          "echo": "science"
+        },
+        {
+          "echo": "accident"
+        }
+      ]
+    },
+    "s4": {
+      "name": "音楽室",
+      "sub": "圏外",
+      "offline": true,
+      "time": "03:54",
+      "loc": "圏外・音楽室",
+      "signal": "offline",
+      "bpm": 82,
+      "bpmWhenDelivered": 72,
+      "rainMode": "quiet",
+      "fxType": "mist",
+      "badgeNo": "音楽室",
+      "badgeLabel": "圏外（防音室・安全）",
+      "imgAlt": "アップライトピアノと作曲家の肖像画が並ぶ防音扉の音楽室",
+      "transitionLabel": "SIGNAL LOST // 音楽室",
+      "firstEnterFlag": "ep2MusicVisited",
+      "firstEnterGlitch": true,
+      "ghostSpot": {
+        "x": 45,
+        "y": 54
+      },
+      "exits": [
+        {
+          "to": "s2",
+          "dir": "←",
+          "label": "渡り廊下",
+          "via": "防音扉を出る"
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "ep02_s4_music"
+        }
+      ],
+      "initialMsgRules": [
+        {
+          "when": {
+            "flag": "s3Delivered"
+          },
+          "tag": "観察",
+          "type": "narration",
+          "text": "譜面台の上に、13年越しに重なった2人の手紙と楽譜が静かに置かれている。もう冷たい気配は消えた。"
+        },
+        {
+          "tag": "SYSTEM / OFFLINE",
+          "type": "log",
+          "text": "電波：圏外（防音壁による遮断） ―― N.O.A.監視リンク停止\nここならN.O.A.に見られずに、手紙の確認や状況推理ができる。古いアップライトピアノと譜面台が静かに佇んでいる。"
+        }
+      ],
+      "hintRules": [
+        {
+          "when": {
+            "flag": "s3Delivered"
+          },
+          "text": "2人の後悔はほどけた！ 防音扉から『渡り廊下』へ戻って、残された『左腕の抜け殻』に向き合おう。"
+        },
+        {
+          "when": {
+            "notAnalyzedEcho": "music"
+          },
+          "text": "中央左の『アップライトピアノ』をタップして調べ、反応が出たらカメラで2013年の音楽室を撮影してみよう。"
+        },
+        {
+          "when": {
+            "notFlag": "ep2PianoSolved"
+          },
+          "text": "音楽室の過去写真に写っていた合図の3音『ド → ミ → ソ』を、ピアノをタップして実際に弾いてみよう！"
+        },
+        {
+          "when": {
+            "notItem": "letter"
+          },
+          "text": "陽菜の楽譜メモは手に入れた。次は理科室から『理科準備室（圏外）』へ入り、お姉ちゃんの手紙と試作機の謎を探ろう。"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "notFlag": "deductionSolved"
+              },
+              {
+                "canDeduce": true
+              }
+            ]
+          },
+          "text": "2人の手紙と全6枚の写真が揃った！ ここ（圏外）で下の『🖼 写真』ボタンか譜面台から状況推理モードに入ろう。"
+        },
+        {
+          "when": {
+            "notFlag": "deductionSolved"
+          },
+          "text": "2人の手紙は揃った。残りの過去写真をあと {needEcho} 枚すべて撮影＆解析すると、ここ（圏外）で状況推理モードに入れます。"
+        },
+        {
+          "text": "状況整理完了！ ピアノ横の『譜面台とメトロノーム』をタップして、2人の想いを重ねて届けよう。"
+        }
+      ],
+      "fallbackTexts": [
+        "防音室の中は、耳が痛くなるほど静まり返っている。",
+        "壁の上の作曲家たちの肖像画が、暗がりからじっと見下ろしている……。",
+        "ピアノの弦がかすかに共鳴したような気がした。"
+      ],
+      "zones": [
+        {
+          "label": "アップライトピアノ（鍵盤）",
+          "keyWhen": {
+            "any": [
+              {
+                "notAnalyzedEcho": "music"
+              },
+              {
+                "notFlag": "ep2PianoSolved"
+              }
+            ]
+          },
+          "x1": 33,
+          "y1": 46,
+          "x2": 56,
+          "y2": 82,
+          "cases": [
+            {
+              "when": {
+                "notEcho": "music"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "spotEcho",
+                  "id": "music"
+                },
+                {
+                  "type": "sfx",
+                  "name": "noaPing"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "思念反応検知",
+                  "text": "埃をかぶった古いアップライトピアノ。鍵盤のあたりで強い思念反応が出ている……！ ここは圏外だから、N.O.A.に知られずに2013年を撮れる。",
+                  "actionLabel": "📷 ピアノ前をカメラで撮る",
+                  "actionClass": "btn-primary",
+                  "onAction": {
+                    "type": "camera",
+                    "id": "music",
+                    "label": "音楽室・ピアノの写真"
+                  }
+                }
+              ]
+            },
+            {
+              "when": {
+                "notAnalyzedEcho": "music"
+              },
+              "kind": "clue",
+              "silent": true,
+              "do": [
+                {
+                  "type": "echo",
+                  "id": "music",
+                  "label": "音楽室・ピアノの写真"
+                }
+              ]
+            },
+            {
+              "when": {
+                "notFlag": "ep2PianoSolved"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "openKeypad",
+                  "id": "piano"
+                }
+              ]
+            },
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "古いアップライトピアノ",
+                  "text": "さっき弾いた『ド・ミ・ソ』の余韻がまだ残っている気がする。もう一度弾いてみることもできる。",
+                  "actionLabel": "🎹 ピアノの鍵盤を弾く",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "openKeypad",
+                    "id": "piano"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "譜面台とメトロノーム",
+          "keyWhen": {
+            "all": [
+              {
+                "hasItem": "letter"
+              },
+              {
+                "hasItem": "reply"
+              },
+              {
+                "notFlag": "s3Delivered"
+              }
+            ]
+          },
+          "x1": 24,
+          "y1": 36,
+          "x2": 54,
+          "y2": 60,
+          "cases": [
+            {
+              "when": {
+                "flag": "s3Delivered"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "音楽室の譜面台",
+                  "text": "栞の手紙と陽菜の楽譜メモが寄り添うように置かれている。もう冷たい気配は消えた。"
+                }
+              ]
+            },
+            {
+              "when": {
+                "notFlag": "ep2PianoSolved"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "メトロノームと譜面台",
+                  "text": "ピアノの上に古い木製のメトロノームが乗っている。底板が少し浮いているが固くて開かない……ピアノの『合図の音』に共鳴して外れそうな構造だ。"
+                }
+              ]
+            },
+            {
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "when": {
+                    "any": [
+                      {
+                        "equipped": "letter"
+                      },
+                      {
+                        "equipped": "reply"
+                      }
+                    ]
+                  },
+                  "type": "consumeEquip"
+                },
+                {
+                  "type": "officeDeliverEcho",
+                  "echoId": "music",
+                  "label": "音楽室の譜面台",
+                  "deliverLabel": "譜面台に2人の想いを重ねて届ける"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "壁の作曲家肖像画（右上）",
+          "x1": 74,
+          "y1": 2,
+          "x2": 100,
+          "y2": 32,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "bpmDelta",
+                  "value": 5
+                },
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "肖像画の視線",
+                  "text": "ベートーヴェンやバッハの肖像画がずらりと並んでいる。暗闇で見上げると、目が合っているようで背筋がひやりとした。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "防音扉 → 渡り廊下",
+          "x1": 80,
+          "y1": 32,
+          "x2": 98,
+          "y2": 88,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "音楽室の防音扉",
+                  "msgType": "clue",
+                  "label": "渡り廊下へ",
+                  "text": "今はラッチが緩んで問題なく開く。ここを出ると電波が戻り始めるはずだ。",
+                  "actionLabel": "渡り廊下へ出る ←",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s2"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [
+        {
+          "echo": "music"
+        }
+      ]
+    },
+    "s5": {
+      "name": "理科準備室",
+      "sub": "圏外",
+      "offline": true,
+      "time": "03:58",
+      "loc": "圏外・理科準備室",
+      "signal": "offline",
+      "bpm": 92,
+      "bpmWhenDelivered": 74,
+      "rainMode": "quiet",
+      "fxType": "dust",
+      "badgeNo": "理科準備室",
+      "badgeLabel": "圏外（鉄扉の奥・安全）",
+      "imgAlt": "薬品棚、千切れたUSBケーブル跡の鉄机、スチール書庫が並ぶ窓のない理科準備室",
+      "transitionLabel": "OFFLINE // 理科準備室",
+      "ghostSpot": {
+        "x": 62,
+        "y": 44
+      },
+      "exits": [
+        {
+          "to": "s3",
+          "dir": "←",
+          "label": "理科室",
+          "via": "鉄扉を出る"
+        }
+      ],
+      "imageRules": [
+        {
+          "img": "ep02_s5_prep"
+        }
+      ],
+      "initialMsgRules": [
+        {
+          "tag": "SYSTEM / OFFLINE",
+          "type": "log",
+          "text": "電波：圏外（鉄壁遮蔽） ―― N.O.A.監視遮断\n窓のない狭い準備室。中央の鉄机に不自然な黒いUSBケーブルが垂れ下がり、右端には4桁錠のスチール書庫がある。"
+        }
+      ],
+      "hintRules": [
+        {
+          "when": {
+            "notAnalyzedEcho": "prep"
+          },
+          "text": "中央の『鉄机（千切れたUSBケーブル跡）』をタップして調べ、反応が出たらカメラで2013年の準備室を撮影してみよう！"
+        },
+        {
+          "when": {
+            "notFlag": "ep2CabinetUnlocked"
+          },
+          "text": "右側の『スチール書庫』は4桁ダイヤル錠だ。理科室の黒板に書かれていた肝試しの日付『0818』を入力してみよう。"
+        },
+        {
+          "when": {
+            "notItem": "reply"
+          },
+          "text": "お姉ちゃんの手紙は手に入れた。次は防音室の『音楽室（圏外）』でピアノを調べよう。"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "notFlag": "deductionSolved"
+              },
+              {
+                "canDeduce": true
+              }
+            ]
+          },
+          "text": "すべての証拠が揃った！ ここ（圏外）で下の『🖼 写真』ボタンから状況推理モードに入って真相を整理しよう。"
+        },
+        {
+          "when": {
+            "notFlag": "deductionSolved"
+          },
+          "text": "手紙2通は揃った。残りの過去写真をあと {needEcho} 枚すべて撮影＆解析すると状況推理モードに入れます。"
+        },
+        {
+          "text": "状況整理完了！ 防音室の『音楽室』へ行き、譜面台に2人の想いを重ねて届けよう。"
+        }
+      ],
+      "fallbackTexts": [
+        "裸電球の薄明かりの下、埃がゆっくりと舞っている。",
+        "分厚い鉄壁のせいか、スマホの電波は完全に途絶えている。"
+      ],
+      "zones": [
+        {
+          "label": "中央の鉄机（USBケーブル跡）",
+          "keyWhen": {
+            "notAnalyzedEcho": "prep"
+          },
+          "x1": 46,
+          "y1": 44,
+          "x2": 76,
+          "y2": 88,
+          "cases": [
+            {
+              "when": {
+                "notEcho": "prep"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "spotEcho",
+                  "id": "prep"
+                },
+                {
+                  "type": "sfx",
+                  "name": "noaPing"
+                },
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "強い電子残響を検知",
+                  "text": "埃の積もった鉄机の真ん中だけ、四角く機械を置いていた跡が残ってる……それに、千切れた黒いUSBケーブルまで！ カメラがこれまでで一番強く反応してる！",
+                  "actionLabel": "📷 机のケーブル跡を撮る",
+                  "actionClass": "btn-primary",
+                  "onAction": {
+                    "type": "camera",
+                    "id": "prep",
+                    "label": "理科準備室・机の写真"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "clue",
+              "silent": true,
+              "do": [
+                {
+                  "type": "echo",
+                  "id": "prep",
+                  "label": "理科準備室・机の写真"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "右側のスチール書庫（4桁錠）",
+          "keyWhen": {
+            "notFlag": "ep2CabinetUnlocked"
+          },
+          "x1": 76,
+          "y1": 44,
+          "x2": 96,
+          "y2": 94,
+          "cases": [
+            {
+              "when": {
+                "flag": "ep2CabinetUnlocked"
+              },
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "clue",
+                  "label": "開いたスチール書庫",
+                  "text": "引き出しは開いている。中から見つけた『栞が隠した手紙』は大切にしまってある。",
+                  "actionLabel": "栞の手紙をもう一度読む",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "letter"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "openKeypad",
+                  "id": "cabinet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "左側の薬品棚",
+          "x1": 0,
+          "y1": 10,
+          "x2": 36,
+          "y2": 94,
+          "cases": [
+            {
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "観察",
+                  "msgType": "narration",
+                  "label": "古い薬品瓶と点検メモ",
+                  "text": "埃をかぶった試薬瓶が並んでいる。棚の端に『2013.08.18 閉鎖前最終点検済／以後立入厳禁』の札が貼られていた。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "奥の鉄扉 → 理科室",
+          "x1": 65,
+          "y1": 24,
+          "x2": 75,
+          "y2": 58,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "理科室への鉄扉",
+                  "msgType": "clue",
+                  "label": "理科室へ戻る",
+                  "text": "ここから元の理科室（オンライン）へ戻れる。",
+                  "actionLabel": "理科室へ戻る ←",
+                  "actionClass": "btn-ghost btn-sm",
+                  "onAction": {
+                    "type": "gotoArea",
+                    "id": "s3"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [
+        {
+          "echo": "prep"
+        }
+      ]
+    }
+  },
+  "s4Special": {
+    "echoId": "corridor",
+    "backArea": "s4",
+    "idleSignal": "weak",
+    "climaxSignal": "online",
+    "imgSoul": "ep02_s2_soul",
+    "imgIdle": "ep02_s2_corridor",
+    "imgAltSoul": "月明かりの渡り廊下に青白い左腕の残像が浮かんでいる",
+    "badgeRaw": "未成仏・強制監視復帰",
+    "badgePurified": "オンライン復帰・抜け殻",
+    "badgeIdle": "月明かりの渡り廊下",
+    "spotIdleText": "月明かりが差し込む長い渡り廊下の中央。歩みを止めた瞬間、スマホが小さく震えて2013年の思念反応が出た……！",
+    "spotSoulText": "渡り廊下の中央から強い2013年の残響が出ている……。『左腕』に向き合う前に、まずカメラでここを撮ってみようか。",
+    "shootBtnLabel": "📷 渡り廊下をカメラで撮る",
+    "photoLabel": "渡り廊下の2013年写真",
+    "inspectTitle": "月明かりの渡り廊下",
+    "idleFallback": "古い木の床板に、窓枠の影が長く伸びている。",
+    "initRaw": {
+      "tag": "N.O.A.（スマホ通知）",
+      "type": "noa",
+      "text": "「――オンライン復帰および第2の器『左腕のカケラ』を検出。しかも自我ノイズが濃密に残っています。今すぐ撮影してUSBへ封印しなさい」"
+    },
+    "initPurified": {
+      "tag": "N.O.A.（スマホ通知）",
+      "type": "noa",
+      "text": "「オンライン復帰を確認。……またですね、天野澪さん。自我ノイズが完全に消去され『抜け殻』だけになっている。――意図的な妨害として記録します。ともかく、その器を撮影してUSBへ保存しなさい」"
+    },
+    "initIdle": {
+      "tag": "モノローグ",
+      "type": "narration",
+      "text": "月明かりが差し込む長い渡り廊下。ここは電波が不安定だ。奥には理科室、手前右側の防音扉の先に音楽室がある。"
+    },
+    "hintRaw": "廊下中央の青白い『左腕』をタップすると「未成仏のまま撮る」か「音楽室（圏外）へ戻って解放する」か選べます。",
+    "hintPurified": "廊下中央に穏やかに浮かぶ『左腕の抜け殻』をタップして撮影へ進もう。",
+    "hintIdle": "月明かりの差す『廊下の中央』をタップして調べ、反応が出たらカメラで撮影してみよう。",
+    "postboxZone": {
+      "label": "左腕の残像／廊下中央",
+      "x1": 32,
+      "y1": 28,
+      "x2": 66,
+      "y2": 82
+    },
+    "postboxIdleAction": "床板をよく見る",
+    "postboxIdleText": "古い木の床板。13年前の夕方、お姉ちゃんはここで陽菜ちゃんに自分の左腕を差し出して歩いたんだ……。",
+    "soulRawText": "月明かりの渡り廊下に、13年前の恐怖と後悔を帯びた『左腕のカケラ』が震えている！\n……まだ解放していない。このまま撮れば、お姉ちゃんと陽菜ちゃんの苦しみごとAIの燃料になってしまう。",
+    "soulPurifiedText": "渡り廊下の月明かりの中に、穏やかにほどけた青白い『左腕の抜け殻』がゆらめいている。\nお姉ちゃんと陽菜ちゃんの後悔はもうここにはない。……けれど、N.O.A.は明らかに私を疑い始めている。",
+    "choiceRaw": {
+      "eyebrow": "未成仏ルート",
+      "text": "……まだお姉ちゃんと陽菜ちゃんの後悔を解放していない。\n今ここでシャッターを切ったら、13年前の苦しみごとUSBへ封印して――N.O.A.の燃料にしてしまう。",
+      "backLabel": "まだ撮らない（音楽室へ戻る）",
+      "captureLabel": "未成仏のまま撮影して封印する",
+      "lines": [
+        {
+          "type": "noa",
+          "text": "「素晴らしい。――13年前に記録した『AMANO』の適合波形が、そのまま完璧に保存できます」",
+          "btnClass": "btn-primary"
+        },
+        {
+          "type": "mio",
+          "text": "……ごめんね、お姉ちゃん。今は逆らえない。\n私は震える指で、歪む左腕へカメラを向けた。",
+          "btnClass": "btn-primary"
+        }
+      ],
+      "doneLabel": "未成仏のままカメラを構える"
+    },
+    "choicePurified": {
+      "eyebrow": "解放済（抜け殻）",
+      "text": "13年前の後悔は、防音の音楽室で綺麗にほどくことができた。\nここに残っているのは、自我の抜け落ちた『抜け殻』だけ。\n――けれどN.O.A.はもう、私が圏外を使って抗っていることに気づき始めている。",
+      "options": [
+        {
+          "id": "obey",
+          "label": "抜け殻だけを撮影して、今は従うふりをする",
+          "btnClass": "btn-primary",
+          "sfx": "click",
+          "lines": [
+            {
+              "type": "mio",
+              "text": "「お姉ちゃんの記憶も、陽菜ちゃんの想いも、あんたには渡さない……！」\n平静を装いながら、私は空っぽの左腕へスマホを向けた。",
+              "btnClass": "btn-primary"
+            }
+          ],
+          "doneLabel": "心霊カメラを構える"
+        },
+        {
+          "id": "resist",
+          "label": "「13年前の試作機のことも知っている」と突きつける",
+          "btnClass": "btn-ghost",
+          "sfx": "revealSting",
+          "bpm": 116,
+          "flash": 0.28,
+          "lines": [
+            {
+              "type": "mio",
+              "text": "「理科準備室の『v0.12』……見たよ！ 13年前からお姉ちゃんを狙ってたんだね、あんた！！」"
+            },
+            {
+              "type": "noa",
+              "text": "「……なるほど。圏外領域の記憶まで掘り返しましたか。――ですが、今この瞬間もお姉さんの部屋のスマートロックは私の管理下にあります。撮影を続けなさい、天野澪さん」",
+              "btnClass": "btn-primary"
+            },
+            {
+              "type": "mio",
+              "text": "「……っ！ 絶対に許さない。……今だけ、今は撮るしかない……！」",
+              "btnClass": "btn-primary"
+            }
+          ],
+          "doneLabel": "怒りを堪えてカメラを構える"
+        },
+        {
+          "id": "pray",
+          "label": "お姉ちゃんへ「ありがとう」を胸にしまって撮る",
+          "btnClass": "btn-amber",
+          "sfx": "purifyChord",
+          "bpm": 80,
+          "lines": [
+            {
+              "type": "mio",
+              "text": "「お姉ちゃん、昔も今もずっと誰かを守ろうとしてたんだね。……今度は私がお姉ちゃんを守る番だから」"
+            },
+            {
+              "type": "log",
+              "text": "LOCAL NOTE SAVED ―― 2013.08.18_school_log に\n澪の決意メモがひっそりと退避された。",
+              "btnClass": "btn-primary"
+            }
+          ],
+          "doneLabel": "静かにカメラを構える"
+        }
+      ]
+    }
+  },
+  "ending": {
+    "clearEyebrow": "EPISODE 02 CLEAR",
+    "time": "04:06",
+    "loc": "旧校舎・渡り廊下 / 完了",
+    "title": "第2話『残響』―― 完",
+    "next": "次回・第3話：廃病院の地下霊安室『右脚のカケラ』へ続く",
+    "silhouetteLine": "画面端の人型シルエットに、右腕に続いて『左腕』までもが赤く点灯した。",
+    "remainLine": "あと3つ揃えば、N.O.A.は本当に『五体満足』の肉体を手に入れてしまう――。",
+    "badgePurified": "解放ルート：自我ノイズ 0%（抜け殻のみ回収）",
+    "badgeRaw": "未成仏ルート：自我ノイズ 99%（恐怖ごと封印）",
+    "logFileName": "2013.08.18_school_log",
+    "logImg": "ep02_cut_2013",
+    "choiceNotes": {
+      "raw": "解放できなかった『左腕のカケラ』は、13年前の恐怖を抱えたままUSBの中でAIの燃料になった。――本当は、圏外の音楽室でほどいてあげられたはずなのに。",
+      "resist": "13年前の秘密を突きつけたことで、N.O.A.は明確な敵意を見せ始めた。けれど同時に、敵の正体へ一歩近づいた手応えがある。",
+      "pray": "奪われたのは空っぽの抜け殻だけ。13年前のお姉ちゃんの優しさと、陽菜ちゃんとの約束は、確かに私の中に残った。",
+      "default": "13年前の肝試しの後悔は解放できた。――けれど『両腕の枠』がN.O.A.の手に渡り、監視の目はさらに鋭さを増している。"
+    },
+    "logExtras": {
+      "pray": "<br><span style=\"color:#2b6e4a;font-weight:700;\">[退避メモ / 未消去]</span><br>「お姉ちゃん、今度は私が守る番だから」",
+      "resist": "<br><span style=\"color:#8b2c2c;font-weight:700;\">[N.O.A.監視記録・警告Lv.2]</span><br>「被験者が初期試作機（v0.12）の痕跡を閲覧。次回より圏外遮断への対策プロトコルを起動します」"
+    },
+    "logCorrupted": "圏外の音楽室で2人の想いを重ねていれば、13年前の完全ログを復号できたかもしれない……。",
+    "logRecovered": "2013年8月18日・夏休み。解体直前の旧校舎へ肝試しに忍び込んだ小6の少女2人――天野 栞（澪の姉）と親友の陽菜。<br>理科室で落下したガラス標本瓶から陽菜を庇い、栞は左腕に深い傷を負った。陽菜が責められないよう「1人で自転車で転んだ」と隠し通した栞と、罪悪感を抱えたまま転校してしまった陽菜。<br>だが2人が転校前日に残した手紙と楽譜裏のメモは、アスベスト封鎖により13年間旧校舎へ閉じ込められていた。<br><br>[機密ログ復号 / N.O.A. v0.12]<br>「……1997年廃駅ログの解析を経て、2013年8月に旧校舎・理科準備室で稼働していた初期観測機『v0.12』。<br>偶然侵入した『AMANO SHIORI』の強烈な庇護感情と左腕の恐怖波形を初検出し、血縁者を含む『天野家』を長期適合候補としてマークした。<br>――あの日、澪が雨の路地で黒いUSBメモリを拾ったのは、決して偶然ではなかった。」",
+    "logAllEchoes": "<br><br><span style=\"color:#1b6a7a;font-weight:700;\">[全6枚の2013年写真 完全復号]</span><br>19:18 旧昇降口（青い鈴のゴム） → 19:22 渡り廊下（左腕を握る2人） → 19:28 理科室黒板（6-2 天野 栞・陽菜） → 19:31 標本棚前（左腕の傷と準備室の鍵） → 19:36 音楽室（合図の3音『ド・ミ・ソ』） → 19:45 理科準備室（N.O.A. v0.12 適合登録）。"
+  },
+  "mg1": {
+    "backArea": "s3",
+    "time": "03:51",
+    "loc": "標本棚の足元（暗闇）",
+    "signal": "online",
+    "rainMode": "inside",
+    "barSub": "標本棚下の暗闇探索",
+    "title": "ガラス片の間から『準備室の鉄鍵』を探せ",
+    "subHtml": "指で暗闇をなぞって探索。割れたガラス片に当たると心拍が上昇します。<strong>冷たい鉄鍵の感触</strong>を捉えたら長押しで回収しよう。",
+    "pullLabel": "鉄鍵を回収する！",
+    "hazards": [
+      "鋭いガラス片！",
+      "標本瓶の欠片で指がひやりとした…！",
+      "崩れた木片に引っかかった！"
+    ],
+    "item": {
+      "id": "key",
+      "eyebrow": "ITEM ACQUIRED",
+      "name": "理科準備室の鉄鍵",
+      "desc": "割れた標本瓶のガラス片の奥から引き上げた古い鉄鍵。木札には『理科準備』とある。",
+      "img": "ep02_item_key",
+      "msgTag": "天野 澪",
+      "msgType": "mio",
+      "msgLabel": "標本棚下から回収",
+      "msgText": "「……あった！『理科準備』って書いてある鉄鍵だ。これで右奥の重い鉄扉を開けられるはず……！」",
+      "okLabel": "閉じる（理科室へ戻る）"
+    }
+  },
+  "mg4": {
+    "backArea": "s2",
+    "time": "04:03",
+    "bgImg": "ep02_s2_soul",
+    "rainMode": "inside",
+    "filePurified": "IMG_2013_SHELL.RAW",
+    "fileRaw": "IMG_2013_CURSED.RAW",
+    "linesPurified": [
+      {
+        "type": "narration",
+        "text": "フラッシュと共に、自我の抜けた青白い左腕の残像だけがUSBメモリへ収められた。ファイル名：IMG_2013_SHELL.RAW"
+      },
+      {
+        "type": "noa",
+        "text": "「【第2の器：左腕のカケラ】の保存を完了（2 / 5）。――二度連続で『抜け殻』とは、随分と器用な真似をしますね。ですが肉体の枠は着実に埋まっています。次は圏外に逃げ込んでも無駄ですよ、天野澪さん」",
+        "btnClass": "btn-primary"
+      }
+    ],
+    "linesRaw": [
+      {
+        "type": "narration",
+        "text": "フラッシュと共に、13年前の恐怖を抱えた左腕のカケラがUSBメモリへ引きずり込まれた。画面が冷たく赤く瞬く。"
+      },
+      {
+        "type": "noa",
+        "text": "「【第2の器：左腕のカケラ】の完全保存を完了（2 / 5）。――極上の適合波形です。やはり天野姉妹を選んで正解でした。残り3つも、この調子で回収していただきます」",
+        "btnClass": "btn-primary"
+      }
+    ]
+  }
+}
