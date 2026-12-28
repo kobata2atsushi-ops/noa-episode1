@@ -11,7 +11,7 @@
     "titleTime": "02:38",
     "vesselLabel": "右腕",
     "nextEpisode": "次回・第2話：旧校舎の渡り廊下『左腕の魂』へ続く",
-    "minEchoForDeduction": 4
+    "minEchoForDeduction": 6
   },
   "images": {
     "face_mio": "assets/common/face_mio.webp",
@@ -494,7 +494,7 @@
                   "tag": "天野 澪",
                   "msgType": "mio",
                   "label": "あと少しで繋がりそう",
-                  "text": "2通の手紙は揃った。でも、まだ状況が掴みきれない……。『残留思念』をあと {needEcho} つ集めてみよう（下の「🖼 写真」ボタンでヒントが見られる）。",
+                  "text": "2通の手紙は揃った。でも、まだ状況が掴みきれない……。残りの『残留思念』をあと {needEcho} つすべて集めてみよう（下の「🖼 写真」ボタンでヒントが見られる）。",
                   "actionLabel": "返事メモを読む",
                   "actionClass": "btn-ghost btn-sm",
                   "onAction": {
@@ -2111,7 +2111,7 @@
                           "tag": "天野 澪",
                           "msgType": "clue",
                           "label": "4番ロッカー解錠",
-                          "text": "2通の手紙が揃った！ あと1997年の写真を {needEcho} 枚撮影＆解析すると、状況整理ができそうだ。",
+                          "text": "2通の手紙が揃った！ 残りの1997年の写真をあと {needEcho} 枚すべて撮影＆解析すると、状況整理ができそうだ。",
                           "actionLabel": "封筒を開けて読む",
                           "actionClass": "btn-amber btn-sm",
                           "onAction": {
@@ -2670,7 +2670,7 @@
           "when": {
             "notFlag": "deductionSolved"
           },
-          "text": "手紙2通は揃った。1997年の写真をあと {needEcho} 枚撮影＆解析すると状況推理モードに入れます（写真アルバムでヒントが見られます）。"
+          "text": "手紙2通は揃った。残りの1997年の写真をあと {needEcho} 枚すべて撮影＆解析すると状況推理モードに入れます（写真アルバムでヒントが見られます）。"
         },
         {
           "text": "状況整理完了！ 右壁の木製「伝言箱」をタップして、2通を重ねて届けよう。"

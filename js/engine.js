@@ -80,7 +80,7 @@
     return EP.echoes.order.filter(id => !!State.echoes[id] && !State.echoAnalyzed[id]).length;
   }
   function totalEchoCount() { return (EP && EP.echoes && EP.echoes.order) ? EP.echoes.order.length : 6; }
-  function minEcho() { return (EP && EP.meta && EP.meta.minEchoForDeduction) || 4; }
+  function minEcho() { return (EP && EP.meta && EP.meta.minEchoForDeduction) || totalEchoCount(); }
   function needEchoCount() { return Math.max(0, minEcho() - analyzedCount()); }
   function canStartDeduction() {
     return !!State.items.letter && !!State.items.reply && analyzedCount() >= minEcho() && !State.flags.deductionSolved;
@@ -826,11 +826,15 @@
     }).join('');
     const lettersOk = State.items.letter && State.items.reply;
     const canGo = canStartDeduction();
+    const need = needEchoCount();
+    const lockMsg = need > 0
+      ? `${!lettersOk ? '2通の手紙を集め、' : ''}過去の写真をすべて（あと <strong>${need}枚</strong>）解析して残留思念を集めると状況推理モードに入れます。`
+      : `すべての残留思念（${total}/${total}）が揃いました！ あとは2通の手紙を集めると状況推理モードに入れます。`;
     const footerHtml = State.flags.deductionSolved
       ? `<div style="font-size:12px;color:var(--cyan);text-align:center;margin-top:4px;">✓ 1997.10.14–15 状況整理済み（駅務室の伝言箱で成仏可能）</div>`
       : canGo
         ? `<button class="btn btn-amber" style="width:100%;" id="el-go-deduce">状況推理モードで記憶を整理する</button>`
-        : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${!lettersOk ? '手紙を2通集め、' : ''}過去の写真をあと <strong>${needEchoCount()}枚</strong> 解析して残留思念を獲得すると状況推理モードに入れます（${total}/${total}で完全共鳴）。</div>`;
+        : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${lockMsg}</div>`;
     openModal(`📷 心霊写真アルバム（残留思念 ${a} / ${total}）`, `<div class="echo-log-list">${rows}</div>${footerHtml}`);
     document.querySelectorAll('[data-echo-replay]').forEach(card => {
       card.addEventListener('click', () => {
@@ -1636,7 +1640,7 @@
       typeMsg(ded.solvedMsg);
       const total = EP.echoes.order.length;
       const bonusHtml = analyzedCount() >= total
-        ? `<div style="font-size:11.5px;color:#9de6bc;border-top:1px dashed rgba(157,230,188,0.35);padding-top:7px;margin-top:3px;"><strong>★ 完全解析ボーナス（1997写真 ${total}/${total}）</strong><br>${escapeHtml(ded.bonusFull)}</div>`
+        ? `<div style="font-size:11.5px;color:#9de6bc;border-top:1px dashed rgba(157,230,188,0.35);padding-top:7px;margin-top:3px;"><strong>✓ 全${total}枚の記憶を完全復元（1997写真 ${total}/${total}）</strong><br>${escapeHtml(ded.bonusFull)}</div>`
         : `<div style="font-size:11px;color:var(--muted);padding-top:4px;">※ 未解析の1997写真はあと ${total - analyzedCount()} 枚あります（${total}/${total}で完全復号）。</div>`;
       const tlRows = ded.timeline.map(r => `<div class="tl-row"><span class="tl-time">${escapeHtml(r.time)}</span><span><span class="${escapeHtml(r.whoClass)}">${escapeHtml(r.who)}</span>：${escapeHtml(r.text)}</span></div>`).join('');
       choicesEl.innerHTML = `<div class="timeline-card"><div style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.1em;color:var(--amber);">1997.10.14 ―― 整理された真相</div>${tlRows}${bonusHtml}</div><button class="btn btn-amber" style="width:100%;" id="ded-go-next">${escapeHtml(ded.nextLabel)}</button>`;
