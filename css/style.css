@@ -1571,4 +1571,207 @@
 }
 .ef-voice-row .echo-voice-text { flex: 1; min-width: 0; }
 
+/* =========================================================
+   Surveillance (Online) vs Safe Zone (Offline / 圏外) UI
+   ========================================================= */
+.app::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  transition: box-shadow 0.45s ease;
+}
+.app[data-signal="online"]::after {
+  box-shadow: inset 0 0 0 1.5px rgba(212, 77, 77, 0.28), inset 0 0 32px rgba(212, 77, 77, 0.12);
+}
+.app[data-signal="weak"]::after {
+  box-shadow: inset 0 0 0 1.5px rgba(212, 155, 90, 0.22), inset 0 0 22px rgba(212, 155, 90, 0.08);
+}
+.app[data-signal="offline"]::after {
+  box-shadow: inset 0 0 0 1.5px rgba(111, 211, 216, 0.28), inset 0 0 28px rgba(111, 211, 216, 0.09);
+}
 
+.app[data-signal="online"] .hud {
+  border-bottom-color: rgba(212, 77, 77, 0.42);
+  box-shadow: inset 0 2px 0 rgba(212, 77, 77, 0.78), 0 2px 14px rgba(212, 77, 77, 0.14);
+}
+.app[data-signal="weak"] .hud {
+  border-bottom-color: rgba(212, 155, 90, 0.36);
+  box-shadow: inset 0 2px 0 rgba(212, 155, 90, 0.55);
+}
+.app[data-signal="offline"] .hud {
+  border-bottom-color: rgba(111, 211, 216, 0.38);
+  box-shadow: inset 0 2px 0 rgba(111, 211, 216, 0.72), 0 2px 14px rgba(111, 211, 216, 0.12);
+}
+
+.sub-hud .ecg-svg { width: 34px; }
+.surv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.surv-pill .surv-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.surv-pill.online {
+  color: #ffb8b8;
+  background: rgba(212, 77, 77, 0.16);
+  border: 1px solid rgba(212, 77, 77, 0.55);
+}
+.surv-pill.online .surv-dot {
+  background: #ff5454;
+  box-shadow: 0 0 8px #ff5454;
+  animation: survBlink 1.15s infinite ease-in-out;
+}
+.surv-pill.weak {
+  color: #f4d09b;
+  background: rgba(212, 155, 90, 0.14);
+  border: 1px solid rgba(212, 155, 90, 0.48);
+}
+.surv-pill.weak .surv-dot {
+  background: #e8b05c;
+  box-shadow: 0 0 6px #e8b05c;
+  animation: survFlicker 2.1s infinite steps(2, end);
+}
+.surv-pill.offline {
+  color: #a6f2f6;
+  background: rgba(111, 211, 216, 0.14);
+  border: 1px solid rgba(111, 211, 216, 0.5);
+}
+.surv-pill.offline .surv-dot {
+  background: #6fd3d8;
+  box-shadow: 0 0 7px rgba(111, 211, 216, 0.85);
+}
+@keyframes survBlink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.8); }
+}
+@keyframes survFlicker {
+  0%, 18%, 22%, 62%, 100% { opacity: 0.9; }
+  20%, 64%, 68% { opacity: 0.15; }
+}
+
+/* iOS-style N.O.A. Push Notification / Signal Switch Banner */
+.noa-push-banner {
+  position: absolute;
+  top: calc(var(--safe-top) + 64px);
+  left: 10px;
+  right: 10px;
+  z-index: 95;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(14, 10, 12, 0.95);
+  border: 1px solid rgba(212, 77, 77, 0.65);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), 0 0 18px rgba(212, 77, 77, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.98);
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.noa-push-banner.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.noa-push-banner.weak {
+  background: rgba(18, 15, 10, 0.95);
+  border-color: rgba(212, 155, 90, 0.62);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 14px rgba(212, 155, 90, 0.18);
+}
+.noa-push-banner.offline {
+  background: rgba(8, 17, 21, 0.95);
+  border-color: rgba(111, 211, 216, 0.65);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 16px rgba(111, 211, 216, 0.2);
+}
+.npb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ff9c9c;
+  margin-bottom: 3px;
+}
+.noa-push-banner.weak .npb-head { color: #f4d09b; }
+.noa-push-banner.offline .npb-head { color: #9df0f5; }
+.npb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff5454;
+  box-shadow: 0 0 8px #ff5454;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.noa-push-banner.weak .npb-dot { background: #e8b05c; box-shadow: 0 0 6px #e8b05c; }
+.noa-push-banner.offline .npb-dot { background: #6fd3d8; box-shadow: 0 0 7px #6fd3d8; }
+.npb-body {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #eef3f7;
+}
+
+/* Modal Surveillance Strip (Letters & Deduction Block) */
+.modal-surv-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  margin-bottom: 9px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+.modal-surv-bar.online {
+  background: rgba(212, 77, 77, 0.14);
+  border: 1px solid rgba(212, 77, 77, 0.5);
+  color: #ffb8b8;
+}
+.modal-surv-bar.weak {
+  background: rgba(212, 155, 90, 0.14);
+  border: 1px solid rgba(212, 155, 90, 0.45);
+  color: #f4d09b;
+}
+.modal-surv-bar.offline {
+  background: rgba(111, 211, 216, 0.12);
+  border: 1px solid rgba(111, 211, 216, 0.45);
+  color: #a6f2f6;
+}
+.modal-surv-note {
+  margin: 8px 0 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(212, 77, 77, 0.1);
+  border-left: 2.5px solid var(--danger);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #f3c4c4;
+}
+.cam-vf-sync.online { color: #ff9c9c; }
+.cam-vf-sync.weak { color: #f4d09b; }
+.cam-vf-sync.offline { color: #9df0f5; }
+.album-chip-btn.need-offline {
+  border-color: rgba(212, 155, 90, 0.65);
+  background: rgba(212, 155, 90, 0.15);
+  color: #f7d9a7;
+}

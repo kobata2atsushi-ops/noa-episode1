@@ -15,6 +15,7 @@
     time: '02:38',
     loc: '',
     signal: 'online',
+    lastSignal: null,
     usbActive: false,
     bpm: 88,
     rightArmSaved: false,
@@ -85,6 +86,54 @@
   function canStartDeduction() {
     return !!State.items.letter && !!State.items.reply && analyzedCount() >= minEcho() && !State.flags.deductionSolved;
   }
+  function isOfflineArea() { return State.signal === 'offline'; }
+
+  let noaPushTimer = null;
+  function showNoaPushBanner(mode, title, body, dur = 3400) {
+    const el = document.getElementById('noa-push-banner');
+    if (!el) return;
+    document.getElementById('npb-title').textContent = title || 'N.O.A.';
+    document.getElementById('npb-body').textContent = body || '';
+    el.className = 'noa-push-banner ' + (mode === 'offline' ? 'offline' : mode === 'weak' ? 'weak' : 'online') + ' show';
+    clearTimeout(noaPushTimer);
+    noaPushTimer = setTimeout(() => { el.classList.remove('show'); }, dur);
+  }
+
+  function handleSignalTransition(prevSig, nextSig, suppressSfx = false) {
+    if (!prevSig || prevSig === nextSig) return;
+    if (nextSig === 'offline') {
+      if (!suppressSfx) { AudioFX.signalDrop(); vibrate([35, 25]); }
+      showNoaPushBanner('offline', 'SIGNAL LOST // 圏外（監視遮断）', 'N.O.A.の監視リンクを遮断 ―― 手紙の確認や状況推理が安全にできます。', 3600);
+    } else if (nextSig === 'online') {
+      if (!suppressSfx) { AudioFX.noaPing(); vibrate([30, 25]); }
+      showNoaPushBanner('online', '● N.O.A. // 監視再開', 'オンライン復帰を検知。端末の監視を再開しました。', 3200);
+    } else if (nextSig === 'weak' && prevSig === 'offline') {
+      showNoaPushBanner('weak', 'SIGNAL WEAK // 監視不安定', '電波が戻り始めています。改札の奥へ戻れば再び圏外です。', 3000);
+    }
+  }
+
+  function tryStartDeduction(returnArea) {
+    if (isOfflineArea()) {
+      transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(returnArea || State.area));
+      return true;
+    }
+    AudioFX.revealSting();
+    vibrate([45, 30, 55]);
+    flash(0.28, 220);
+    const sigLabel = State.signal === 'online' ? 'オンライン（N.O.A. 監視中）' : '電波不安定（監視圏内）';
+    showNoaPushBanner('online', '● N.O.A. // 監視警告', '不審な思考ログ・作戦立案を検知。不要な行動は控えなさい。', 3800);
+    openModal('⚠ 圏外でないと推理できない', `
+      <div class="modal-surv-bar ${State.signal === 'online' ? 'online' : 'weak'}">● ${sigLabel} ―― 監視リンク接続中</div>
+      <p style="margin:0 0 8px;line-height:1.75;font-size:13px;">
+        「まずい、ここは電波が届いている……！<br>
+        今ここでN.O.A.を出し抜く作戦を整理したら、画面ごと監視に気づかれてしまう。」
+      </p>
+      <p style="margin:0;line-height:1.65;font-size:12.5px;color:#9df0f5;">
+        電波の届かない<strong>「圏外エリア（ロッカー室／駅務室）」</strong>へ移動してから、写真アルバムまたは伝言箱で状況推理を始めよう！
+      </p>
+    `);
+    return false;
+  }
   function fmt(str) {
     return String(str || '')
       .replaceAll('{totalEcho}', String(totalEchoCount()))
@@ -123,10 +172,14 @@
 
   function updateHUD() {
     const onTitle = State.step === 'title';
+    const onPrologue = State.step === 'prologue';
     document.getElementById('hud').classList.toggle('hidden', onTitle);
     document.getElementById('sub-hud').classList.toggle('hidden', onTitle);
     document.getElementById('hud-time').textContent = State.time;
     document.getElementById('hud-loc').textContent = State.loc;
+
+    const appEl = document.getElementById('app');
+    if (appEl) appEl.dataset.signal = (onTitle || onPrologue) ? '' : State.signal;
 
     const sigEl = document.getElementById('hud-sig');
     const bars = document.getElementById('sig-bars');
@@ -134,6 +187,14 @@
     sigEl.className = 'pill ' + (State.signal === 'online' ? 'sig-online' : State.signal === 'weak' ? 'sig-weak' : 'sig-offline');
     bars.className = 'sig-bars ' + (State.signal === 'weak' ? 'weak' : State.signal === 'offline' ? 'off' : '');
     sigTxt.textContent = State.signal === 'online' ? (State.usbActive ? '復帰' : 'オンライン') : State.signal === 'weak' ? '不安定' : '圏外';
+
+    const survPill = document.getElementById('surv-pill');
+    const survText = document.getElementById('surv-text');
+    if (survPill && survText) {
+      survPill.classList.toggle('hidden', onTitle || onPrologue);
+      survPill.className = 'surv-pill ' + (State.signal === 'online' ? 'online' : State.signal === 'weak' ? 'weak' : 'offline') + ((onTitle || onPrologue) ? ' hidden' : '');
+      survText.textContent = State.signal === 'online' ? 'N.O.A. 監視中' : State.signal === 'weak' ? '監視不安定' : '監視遮断・安全';
+    }
 
     const usbEl = document.getElementById('hud-usb');
     usbEl.classList.toggle('hidden', !State.usbActive);
@@ -191,6 +252,7 @@
   function resetProgress() {
     State.area = EP.meta.startArea || 's1';
     State.bpm = 88;
+    State.lastSignal = null;
     State.rightArmSaved = false;
     State.capturedPhotoUrl = null;
     State.usbActive = false;
@@ -352,9 +414,12 @@
       const a = analyzedCount();
       const pend = pendingAnalysisCount();
       const ready = canStartDeduction();
-      if (ready) {
+      if (ready && isOfflineArea()) {
         el.textContent = `🖼 ${a}/${total}・推理OK`;
         el.className = 'album-chip-btn ready';
+      } else if (ready) {
+        el.textContent = `🖼 ${a}/${total}・圏外で推理`;
+        el.className = 'album-chip-btn need-offline';
       } else if (pend > 0) {
         el.textContent = `🖼 ${a}/${total} (未解析${pend})`;
         el.className = 'album-chip-btn pending';
@@ -423,7 +488,14 @@
     document.getElementById('cvf-ghost-img').src = getImage(def.img || 'cut_1997');
     document.getElementById('cvf-place').textContent = def.place || '';
     document.getElementById('cvf-tag').textContent = `${def.ts || '1997.10.14'} 反応検知`;
-    document.getElementById('cvf-sync').textContent = State.signal === 'offline' ? '圏外・ローカル保存' : '残響同期 98%';
+    const syncEl = document.getElementById('cvf-sync');
+    if (syncEl) {
+      const sig = State.signal;
+      syncEl.className = 'cam-vf-sync ' + (sig === 'offline' ? 'offline' : sig === 'weak' ? 'weak' : 'online');
+      syncEl.textContent = sig === 'offline'
+        ? '圏外 // ローカルのみ保存'
+        : sig === 'weak' ? '電波不安定 // 同期遅延' : '● N.O.A. クラウド同期中';
+    }
     document.getElementById('cvf-prompt').textContent = def.camPrompt || '肉眼では何もない空間に、レンズ越しだけ1997年の残像が揺らいでいる……シャッターを切って現像しよう。';
 
     ov.classList.remove('hidden');
@@ -446,6 +518,9 @@
     flash(0.96, 360);
     vibrate([30, 40, 25]);
     frame.classList.add('developed');
+    banner.textContent = State.signal === 'offline'
+      ? 'LOCAL SAVE // 圏外ローカル保存中…'
+      : 'SYNCING // N.O.A. サーバーへ転送中…';
     banner.classList.remove('hidden');
 
     const isNew = !State.echoes[id];
@@ -456,6 +531,13 @@
       document.getElementById('camera-vf-overlay').classList.add('hidden');
       cvfActiveId = null;
       cvfShooting = false;
+      if (isNew) {
+        if (State.signal === 'offline') {
+          showNoaPushBanner('offline', 'OFFLINE // ローカル退避完了', '端末内のみに保存しました（N.O.A.には未送信）。', 2800);
+        } else if (State.signal === 'online') {
+          showNoaPushBanner('online', '● N.O.A. // 撮影ログ受信', '「過去の残像は不要データです。速やかに『右腕の器』を回収しなさい」', 3400);
+        }
+      }
       if (opts.showMessage && !State.echoAnalyzed[id]) {
         opts.showMessage({
           tag: '天野 澪',
@@ -538,8 +620,9 @@
       return;
     }
     if (canStartDeduction() && !opts.suppressDeduceBtn) {
-      actBtn.textContent = '状況推理モードで記憶を整理する';
-      actBtn.className = 'btn btn-amber btn-sm';
+      const offline = isOfflineArea();
+      actBtn.textContent = offline ? '状況推理モードで記憶を整理する' : '⚠ 圏外へ戻って状況推理する';
+      actBtn.className = offline ? 'btn btn-amber btn-sm' : 'btn btn-ghost btn-sm';
       actBtn.style.width = '100%';
       actBtn.classList.remove('hidden');
       efOnAction = () => {
@@ -547,7 +630,7 @@
         ov.classList.add('hidden');
         closeModal();
         efOnAction = null;
-        transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(State.area));
+        tryStartDeduction(State.area);
       };
       return;
     }
@@ -826,14 +909,17 @@
     }).join('');
     const lettersOk = State.items.letter && State.items.reply;
     const canGo = canStartDeduction();
+    const offline = isOfflineArea();
     const need = needEchoCount();
     const lockMsg = need > 0
-      ? `${!lettersOk ? '2通の手紙を集め、' : ''}過去の写真をすべて（あと <strong>${need}枚</strong>）解析して残留思念を集めると状況推理モードに入れます。`
-      : `すべての残留思念（${total}/${total}）が揃いました！ あとは2通の手紙を集めると状況推理モードに入れます。`;
+      ? `${!lettersOk ? '2通の手紙を集め、' : ''}過去の写真をすべて（あと <strong>${need}枚</strong>）解析して残留思念を集めると、圏外エリアで状況推理モードに入れます。`
+      : `すべての残留思念（${total}/${total}）が揃いました！ あとは2通の手紙を集めると、圏外エリアで状況推理モードに入れます。`;
     const footerHtml = State.flags.deductionSolved
       ? `<div style="font-size:12px;color:var(--cyan);text-align:center;margin-top:4px;">✓ 1997.10.14–15 状況整理済み（駅務室の伝言箱で成仏可能）</div>`
       : canGo
-        ? `<button class="btn btn-amber" style="width:100%;" id="el-go-deduce">状況推理モードで記憶を整理する</button>`
+        ? (offline
+            ? `<button class="btn btn-amber" style="width:100%;" id="el-go-deduce">状況推理モードで記憶を整理する</button>`
+            : `<button class="btn btn-ghost" style="width:100%;border-color:rgba(212,155,90,0.6);color:#f7d9a7;" id="el-go-deduce">⚠ 状況推理は圏外（ロッカー室／駅務室）限定</button>`)
         : `<div style="font-size:11.5px;color:var(--muted);text-align:center;line-height:1.55;">${lockMsg}</div>`;
     openModal(`📷 心霊写真アルバム（残留思念 ${a} / ${total}）`, `<div class="echo-log-list">${rows}</div>${footerHtml}`);
     document.querySelectorAll('[data-echo-replay]').forEach(card => {
@@ -847,7 +933,7 @@
     if (goBtn) {
       goBtn.addEventListener('click', () => {
         AudioFX.click(); closeModal();
-        transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(returnArea || State.area));
+        tryStartDeduction(returnArea || State.area);
       });
     }
   }
@@ -858,12 +944,31 @@
   function openItemReadModal(id) {
     const it = EP.items[id];
     if (!it) return;
+    const isPrivatePaper = (id === 'letter' || id === 'reply');
+    let survBarHtml = '';
+    let survNoteHtml = '';
+    if (isPrivatePaper) {
+      if (State.signal === 'online') {
+        AudioFX.noaPing();
+        vibrate([35, 25, 35]);
+        const warnText = id === 'letter'
+          ? '「1997年の私信データは収集対象外です。無駄な寄り道をせず、速やかに『右腕』を回収しなさい」'
+          : '「不要なメモの閲覧を検知。お姉さんの安全を忘れないように」';
+        showNoaPushBanner('online', '● N.O.A. // 画面閲覧を検知', warnText, 3800);
+        survBarHtml = `<div class="modal-surv-bar online">● N.O.A. 監視中 ―― 画面の閲覧ログが送信されています</div>`;
+        survNoteHtml = `<p class="modal-surv-note">※ ここはオンラインのためN.O.A.に見られている。落ち着いて確認・推理するなら圏外の「ロッカー室」か「駅務室」へ戻ろう。</p>`;
+      } else if (State.signal === 'weak') {
+        survBarHtml = `<div class="modal-surv-bar weak">▲ 電波不安定 ―― 一部ログがN.O.A.へ断続送信中</div>`;
+      } else {
+        survBarHtml = `<div class="modal-surv-bar offline">✓ OFFLINE // 監視遮断中（N.O.A.には見られていない）</div>`;
+      }
+    }
     const imgHtml = it.img ? `<img class="inv-preview-img" src="${getImage(it.img)}" alt="${escapeHtml(it.modalTitle)}" style="margin-bottom:8px;" />` : '';
     const paperHtml = it.paperBody
       ? `<div class="paper-card"><div class="paper-date">${escapeHtml(it.paperDate || '')}</div>${escapeHtml(it.paperBody).replaceAll('\n', '<br>')}</div>`
       : `<p style="margin:0;line-height:1.8;">${escapeHtml(it.desc || '')}</p>`;
     const noteHtml = it.note ? `<p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);">${escapeHtml(it.note)}</p>` : '';
-    openModal(it.modalTitle || it.shortName, imgHtml + paperHtml + noteHtml);
+    openModal(it.modalTitle || it.shortName, survBarHtml + imgHtml + paperHtml + noteHtml + survNoteHtml);
   }
 
   function openKeypadModal(id, onSuccess) {
@@ -1157,7 +1262,7 @@
       if (t === 'openEchoLog') { openEchoLogModal(act.returnArea || ctx.areaId); return; }
       if (t === 'openDeliver') { openDeliverPanel(ctx.areaId, ctx.setImage); return; }
       if (t === 'gotoArea') { moveToArea(act.id); return; }
-      if (t === 'gotoDeduce') { transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(act.returnArea || ctx.areaId)); return; }
+      if (t === 'gotoDeduce') { tryStartDeduction(act.returnArea || ctx.areaId); return; }
       if (t === 'gotoMinigame') { launchMinigame(act.id); return; }
       if (t === 'openKeypad') {
         openKeypadModal(act.id, (successActs) => runActions(successActs, ctx));
@@ -1187,7 +1292,7 @@
         const actionHtml = actLbl ? `<button class="btn ${actCls}" style="width:100%;">${escapeHtml(actLbl)}</button>` : '';
         const onAction = !hasBoth ? undefined
           : State.flags.deductionSolved ? () => openDeliverPanel(ctx.areaId, ctx.setImage)
-          : canDedNow ? () => transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(ctx.areaId))
+          : canDedNow ? () => tryStartDeduction(ctx.areaId)
           : () => openEchoLogModal(ctx.areaId);
         if (State.echoAnalyzed.office && hasBoth && State.flags.deductionSolved) {
           openDeliverPanel(ctx.areaId, ctx.setImage);
@@ -1710,19 +1815,24 @@
     if (!cfg) return;
     if (areaId === 's4' && EP.s4Special) { renderScene4Special(cfg, EP.s4Special); return; }
 
+    const prevSig = State.lastSignal;
     State.step = areaId; State.area = areaId;
     State.time = cfg.time; State.loc = cfg.loc;
     State.signal = cfg.signal; State.usbActive = false;
+    State.lastSignal = State.signal;
     const bpm = (cfg.bpmWhenDelivered && State.flags.s3Delivered) ? cfg.bpmWhenDelivered : cfg.bpm;
     setBPM(bpm); AudioFX.setRainMode(cfg.rainMode || 'inside');
+    let playedDrop = false;
     if (cfg.firstEnterFlag && !State.flags[cfg.firstEnterFlag]) {
       State.flags[cfg.firstEnterFlag] = true;
+      playedDrop = true;
       AudioFX.signalDrop(); vibrate([60, 40, 80]);
       if (cfg.firstEnterGlitch) {
         const app = document.getElementById('app'); app.classList.add('glitch-flash'); setTimeout(() => app.classList.remove('glitch-flash'), 450);
       }
     }
     updateHUD();
+    handleSignalTransition(prevSig, State.signal, playedDrop);
 
     const imgRule = pickRule(cfg.imageRules);
     const initRule = pickRule(cfg.initialMsgRules) || { tag: '観察', type: 'narration', text: '' };
@@ -1754,18 +1864,23 @@
   }
 
   function renderScene4Special(cfg, sp) {
+    const prevSig = State.lastSignal;
     State.step = 's4'; State.area = 's4'; State.time = cfg.time; State.loc = cfg.loc;
     const s4HasSoul = (State.flags.s3Delivered || State.items.letter) && !State.flags.rightArmSaved;
     const isRawSoul = s4HasSoul && !State.flags.s3Delivered;
     State.signal = 'online'; State.usbActive = s4HasSoul || State.flags.rightArmSaved;
+    State.lastSignal = State.signal;
     setBPM(isRawSoul ? 108 : s4HasSoul ? 88 : 80); AudioFX.setRainMode('platform');
+    let playedReconnect = false;
     if (s4HasSoul && !State.flags.s4ReconnectedOnce) {
       State.flags.s4ReconnectedOnce = true;
+      playedReconnect = true;
       if (isRawSoul) AudioFX.revealSting(); else AudioFX.noaPing();
       vibrate([40, 30, 40]);
       const app = document.getElementById('app'); app.classList.add('glitch-flash'); setTimeout(() => app.classList.remove('glitch-flash'), 450);
     }
     updateHUD();
+    handleSignalTransition(prevSig, State.signal, playedReconnect);
 
     const openFinalChoice = () => {
       const pane = document.getElementById('stage').querySelector('.pane');

@@ -22,6 +22,13 @@
   </div>
   <div id="transition-curtain"><div id="curtain-text"></div></div>
   <div id="toast" class="toast"></div>
+  <div id="noa-push-banner" class="noa-push-banner" aria-live="polite">
+    <div class="npb-head">
+      <i class="npb-dot"></i>
+      <span class="npb-title" id="npb-title">N.O.A. // 監視中</span>
+    </div>
+    <div class="npb-body" id="npb-body"></div>
+  </div>
 
   <!-- Top HUD -->
   <header class="hud hidden" id="hud">
@@ -49,6 +56,10 @@
         <polyline id="ecg-line" fill="none" stroke="#6fd3d8" stroke-width="1.5"
           points="0,9 14,9 18,3 22,14 26,6 30,9 44,9 48,4 51,12 54,9 60,9" />
       </svg>
+    </div>
+    <div class="surv-pill online" id="surv-pill">
+      <i class="surv-dot"></i>
+      <span id="surv-text">N.O.A. 監視中</span>
     </div>
     <div class="vessel-chip" id="vessel-chip">
       <svg width="14" height="16" viewBox="0 0 24 28" aria-hidden="true">
