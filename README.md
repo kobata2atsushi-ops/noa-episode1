@@ -7,6 +7,8 @@ https://kobata2atsushi-ops.github.io/noa-episode1/
 
 ## ドキュメント
 - [ゲーム進行ルール＆アセット一覧](docs/GAME_RULES_AND_ASSETS.md)
+- [第3話（案A）設計書：廃病院『呼び出し音』](docs/EP03_HOSPITAL_PLAN.md)
+- [第4話（案B）設計書：団地『404号室』](docs/EP04_APARTMENT_PLAN.md)
 
 ## ディレクトリ構成
 ```text
