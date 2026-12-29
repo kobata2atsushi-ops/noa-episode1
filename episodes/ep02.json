@@ -31,7 +31,9 @@
     "face_mio": "assets/common/face_mio.webp",
     "face_noa": "assets/common/face_noa.webp",
     "face_shiori": "assets/ep02/face_shiori.webp",
+    "face_shiori_smile": "assets/ep02/face_shiori_smile.webp",
     "face_hina": "assets/ep02/face_hina.webp",
+    "face_hina_worried": "assets/ep02/face_hina_worried.webp",
     "cut_think": "assets/ep01/cut_think.webp",
     "ep02_s1_entrance": "assets/ep02/ep02_s1_entrance.webp",
     "ep02_s2_corridor": "assets/ep02/ep02_s2_corridor.webp",
@@ -45,6 +47,7 @@
     "ep02_item_key": "assets/ep02/ep02_item_key.webp",
     "ep02_item_score": "assets/ep02/ep02_item_score.webp",
     "ep02_photo_entrance": "assets/ep02/ep02_photo_entrance.webp",
+    "ep02_photo_corridor": "assets/ep02/ep02_photo_corridor.webp",
     "ep02_echo_entrance": "assets/ep02/ep02_echo_entrance.webp",
     "ep02_echo_corridor": "assets/ep02/ep02_echo_corridor.webp",
     "ep02_echo_science": "assets/ep02/ep02_echo_science.webp",
@@ -252,31 +255,90 @@
         "place": "渡り廊下・月明かりの中央",
         "hint": "渡り廊下の中央（月明かりが差す床）をタップして調べ、カメラで撮影する",
         "presentImg": "ep02_s2_corridor",
-        "img": "ep02_echo_corridor",
-        "camPrompt": "誰もいない月明かりの渡り廊下……レンズを向けると、13年前の夕方、2人の小さな姿がはっきり浮かび上がっている。",
+        "img": "ep02_photo_corridor",
+        "memoryImg": "ep02_echo_corridor",
+        "camPrompt": "誰もいない月明かりの渡り廊下……レンズを向けると、13年前の夕方、暗い奥へ歩いていく2人の後ろ姿が浮かび上がっている。",
         "caption": "怖がる陽菜に腕を差し出し、懐中電灯で暗い渡り廊下を照らして歩く少女。",
         "text": "「大丈夫だよ、ひなちゃん。怖かったらあたしの腕、ぎゅって掴んでていいよ。ほら、お揃いの鈴もついてるでしょ？ 絶対に離さないからさ！」",
         "inspect": {
-          "prompt": "「👁 現代と見比べる」で確かめ、廊下を歩く2人の姿・お揃いの鈴ゴムあたりをタップしよう",
-          "missHint": "窓や掲示板は現代と同じだ。👁 現代と見比べて、廊下中央の2人の女の子（腕や髪留め）をタップしてみよう。",
+          "prompt": "後ろ姿の2人……さっき昇降口で見つけたものと繋がる『小さな異変』を探してタップしよう",
+          "missHint": "そこは違うみたい……。2人の後ろ姿をよく観察して、さっき昇降口で見つけた『青い鈴のゴム』と同じものが写っていないか、手元をよく見てタップしよう。",
           "rects": [
             {
-              "x1": 36,
-              "y1": 34,
-              "x2": 66,
-              "y2": 96
+              "x1": 35,
+              "y1": 50,
+              "x2": 45,
+              "y2": 67
             }
           ],
-          "markerX": 49,
-          "markerY": 66,
-          "markerLabel": "お揃いの鈴ゴムと見覚えのある顔",
+          "markerX": 40,
+          "markerY": 59,
+          "markerLabel": "左腕のお揃いの青い鈴ゴム",
           "discoverBanner": "衝撃：笑顔で腕を貸す少女は……小学生のお姉ちゃん！？（19:22）",
           "discoverText": "「……っ！？ 待って、その顔とリボンの髪留め、手首の青い鈴のゴム……！！\nこれ、実家のアルバムで見た小学生時代の『お姉ちゃん（栞）』じゃない……！？\n嘘……13年前の肝試しをしていた1人が、お姉ちゃんだったの！？ 理科室で何が起きたのか、絶対に確かめなきゃ！」",
           "setFlags": {
             "ep2CorridorAnalyzed": true
           },
-          "prePrompt": "「2人の女の子が写ってる……あれ、背の高い方の顔と髪留め、どこかで見覚えがある気がする……！ 怪しい箇所をタップしてみよう。」"
-        }
+          "prePrompt": "「2013年の渡り廊下に、2人の後ろ姿がしっかり写ってる……。ただ、まだ顔は見えない。さっき昇降口で見つけた『ある物』がどこかに写っていないか、よく探してみよう！」"
+        },
+        "episode": [
+          {
+            "speaker": "aoi",
+            "voice": "aoi",
+            "tone": "aoi",
+            "tag": "陽菜",
+            "label": "2013.08.18 19:22",
+            "portrait": "face_hina_worried",
+            "side": "right",
+            "img": "ep02_echo_corridor",
+            "text": "「……ねぇ、ここすごく長いよ……。ほんとにこのまま理科室まで行くの……？」"
+          },
+          {
+            "speaker": "spirit",
+            "voice": "spirit",
+            "tone": "spirit",
+            "tag": "しーちゃん（栞）",
+            "label": "2013.08.18 19:22",
+            "portrait": "face_shiori_smile",
+            "side": "left",
+            "img": "ep02_echo_corridor",
+            "text": "「大丈夫だよ、ひなちゃん！ 怖かったらあたしの左腕、ぎゅって掴んでていいよ。ほら、お揃いの青い鈴もついてるでしょ？ 絶対に離さないからさ！」"
+          },
+          {
+            "speaker": "aoi",
+            "voice": "aoi",
+            "tone": "aoi",
+            "tag": "陽菜",
+            "label": "2013.08.18 19:23",
+            "portrait": "face_hina_worried",
+            "side": "right",
+            "img": "ep02_echo_corridor",
+            "text": "「……うん。しーちゃんが一緒なら、ちょっとだけ怖くないかも……」"
+          },
+          {
+            "speaker": "mio",
+            "voice": "mio",
+            "tone": "mio",
+            "tag": "天野 澪",
+            "label": "衝撃の発見",
+            "portrait": "face_mio",
+            "side": "left",
+            "img": "ep02_echo_corridor",
+            "sfx": "revealSting",
+            "text": "「……っ！？ 待って、振り向いたその顔とリボンの髪留め、左腕の青い鈴のゴム……！！\nこれ、実家のアルバムで見た小学生時代の『お姉ちゃん（栞）』じゃない……！？」"
+          },
+          {
+            "speaker": "mio",
+            "voice": "mio",
+            "tone": "mio",
+            "tag": "天野 澪",
+            "label": "残留思念を獲得",
+            "portrait": "face_mio",
+            "side": "left",
+            "img": "ep02_echo_corridor",
+            "text": "「嘘……13年前の肝試しをしていた1人が、お姉ちゃんだったの……！？\n廊下の奥の『理科室』で一体何が起きたのか、絶対に確かめなきゃ！」"
+          }
+        ]
       },
       "science": {
         "ts": "2013.08.18 19:28",
