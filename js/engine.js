@@ -893,8 +893,9 @@
       if (vText) vText.textContent = '……写真の違いから、当時の記憶が流れ込んでくる……！';
       const hitEchoId = efCurrentId;
       const savedOpts = efCurrentOpts;
+      const postRule = (ins && Array.isArray(ins.postActions)) ? pickRule(ins.postActions) : null;
       if (savedOpts.showMessage && ins.discoverText) {
-        savedOpts.showMessage({
+        const msgOpts = {
           tag: '天野 澪',
           type: 'mio',
           label: `残留思念獲得：${ins.markerLabel}`,
@@ -902,7 +903,17 @@
           actionHtml: savedOpts.actionHtml,
           onAction: savedOpts.onAction,
           instant: true,
-        });
+        };
+        if (postRule) {
+          msgOpts.actionLabel = postRule.label;
+          msgOpts.actionClass = postRule.btnClass || 'btn-amber';
+          msgOpts.actionHtml = `<button class="btn ${escapeHtml(msgOpts.actionClass)} btn-sm" id="msg-act-btn" type="button" style="width:100%;">${escapeHtml(postRule.label)}</button>`;
+          msgOpts.onAction = () => {
+            if (postRule.action === 'gotoMinigame') launchMinigame(postRule.id);
+            else if (postRule.action === 'gotoArea') moveToArea(postRule.id);
+          };
+        }
+        savedOpts.showMessage(msgOpts);
       }
       setTimeout(() => {
         document.getElementById('echo-flash-overlay').classList.add('hidden');
@@ -954,6 +965,7 @@
     if (!ov) return;
 
     const beats = def.episode;
+    const frameEl = document.getElementById('eep-frame');
     const imgEl = document.getElementById('eep-img');
     const dateEl = document.getElementById('eep-date');
     const placeEl = document.getElementById('eep-place');
@@ -965,24 +977,36 @@
     const tagEl = document.getElementById('eep-tag');
     const pillEl = document.getElementById('eep-beat-pill');
     const textEl = document.getElementById('eep-text');
+    const footerCount = document.getElementById('eep-footer-count');
+    const hintEl = document.getElementById('eep-hint');
     const fillEl = document.getElementById('eep-fill');
-    const nextBtn = document.getElementById('eep-next');
+    const doneBtn = document.getElementById('eep-done');
     const skipBtn = document.getElementById('eep-skip');
 
     let idx = 0;
     eepActive = true;
+    const revealCompleteState = () => {
+      const isLast = idx >= beats.length - 1;
+      if (hintEl) hintEl.textContent = isLast ? '下のボタンで進行' : 'タップで次へ ▸';
+      if (isLast && doneBtn) {
+        doneBtn.textContent = isNew ? '記憶をアルバムに収める' : '閉じる';
+        doneBtn.classList.remove('hidden');
+      }
+    };
     const finishTw = () => {
       if (!eepTwTyping) return;
       eepStopTw();
       textEl.textContent = eepTwFull;
+      revealCompleteState();
     };
     const closeEp = () => {
       eepStopTw();
       eepActive = false;
       ov.classList.add('hidden');
       dlgBox.onclick = null;
-      nextBtn.onclick = null;
-      skipBtn.onclick = null;
+      if (frameEl) frameEl.onclick = null;
+      if (doneBtn) doneBtn.onclick = null;
+      if (skipBtn) skipBtn.onclick = null;
       updateEchoChip();
       if (isNew && opts && opts.onEpisodeEnd) opts.onEpisodeEnd();
     };
@@ -997,7 +1021,10 @@
       eyebrowEl.textContent = isNew ? 'MEMORY PLAYBACK // 残留思念エピソード' : 'MEMORY REPLAY // 残留思念エピソード';
       dateEl.textContent = b.ts || def.ts || '';
       placeEl.textContent = b.place || def.place || '';
-      stepEl.textContent = `${idx + 1} / ${beats.length}`;
+      const countText = `${idx + 1} / ${beats.length}`;
+      stepEl.textContent = countText;
+      if (footerCount) footerCount.textContent = countText;
+      if (hintEl) hintEl.textContent = '…';
       fillEl.style.width = `${Math.round(((idx + 1) / beats.length) * 100)}%`;
 
       const tone = b.tone || b.speaker || 'spirit';
@@ -1018,11 +1045,7 @@
       }
 
       if (b.sfx && AudioFX[b.sfx]) AudioFX[b.sfx]();
-      const isLast = idx >= beats.length - 1;
-      nextBtn.textContent = isLast ? (isNew ? '記憶をアルバムに収める' : '閉じる') : 'つぎへ ▸';
-      nextBtn.className = isLast ? 'btn btn-amber' : 'btn btn-primary';
-      nextBtn.style.flex = '1';
-      skipBtn.classList.toggle('hidden', isLast);
+      if (doneBtn) doneBtn.classList.add('hidden');
 
       eepStopTw();
       eepTwFull = fmt(b.text || '');
@@ -1033,7 +1056,11 @@
       const blipWho = b.voice || (tone === 'aoi' ? 'aoi' : tone === 'mio' ? 'mio' : tone === 'narration' ? 'narration' : 'spirit');
       const tick = () => {
         if (!eepTwTyping) return;
-        if (i >= eepTwFull.length) { eepTwTyping = false; return; }
+        if (i >= eepTwFull.length) {
+          eepTwTyping = false;
+          revealCompleteState();
+          return;
+        }
         const ch = eepTwFull[i++];
         textEl.textContent += ch;
         AudioFX.textBlip(blipWho, ch);
@@ -1043,14 +1070,19 @@
       eepTwTimer = setTimeout(tick, 90);
     };
 
-    dlgBox.onclick = () => { if (eepTwTyping) finishTw(); };
-    skipBtn.onclick = () => { AudioFX.click(); closeEp(); };
-    nextBtn.onclick = () => {
-      AudioFX.click();
+    const onAdvance = () => {
       if (eepTwTyping) { finishTw(); return; }
-      if (idx < beats.length - 1) { idx++; renderBeat(); }
-      else { closeEp(); }
+      if (idx < beats.length - 1) {
+        AudioFX.click();
+        idx++;
+        renderBeat();
+      }
     };
+
+    dlgBox.onclick = onAdvance;
+    if (frameEl) frameEl.onclick = onAdvance;
+    if (skipBtn) skipBtn.onclick = () => { AudioFX.click(); closeEp(); };
+    if (doneBtn) doneBtn.onclick = () => { AudioFX.click(); closeEp(); };
 
     ov.classList.remove('hidden');
     imgEl.style.animation = 'none'; void imgEl.offsetWidth; imgEl.style.animation = '';

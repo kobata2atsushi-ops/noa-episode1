@@ -229,9 +229,12 @@
     <div class="echo-ep-card" id="eep-card">
       <div class="echo-ep-head">
         <span class="echo-ep-eyebrow" id="eep-eyebrow">MEMORY PLAYBACK // 残留思念エピソード</span>
-        <span class="echo-ep-step" id="eep-step">1 / 4</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <span class="echo-ep-step" id="eep-step">1 / 4</span>
+          <button class="hud-btn" id="eep-skip" type="button" style="height:22px;font-size:10px;">閉じる</button>
+        </div>
       </div>
-      <div class="echo-ep-frame">
+      <div class="echo-ep-frame" id="eep-frame">
         <img id="eep-img" alt="" draggable="false" />
         <div class="echo-ep-date" id="eep-date">2013.08.18 19:18</div>
         <div class="echo-ep-place" id="eep-place">旧昇降口・下駄箱</div>
@@ -246,15 +249,16 @@
                 <span class="eep-beat-pill" id="eep-beat-pill"></span>
               </div>
               <p class="eep-text" id="eep-text"></p>
+              <div class="story-footer" id="eep-footer">
+                <span id="eep-footer-count">1 / 4</span>
+                <span class="sp-hint" id="eep-hint">…</span>
+              </div>
             </div>
             <div class="dlg-portrait right hidden" id="eep-pt-right"><img alt="" /></div>
           </div>
         </div>
         <div class="eep-progress"><div class="eep-progress-fill" id="eep-fill"></div></div>
-      </div>
-      <div class="eep-actions">
-        <button class="btn btn-ghost btn-sm" id="eep-skip" type="button">閉じる</button>
-        <button class="btn btn-primary" id="eep-next" type="button" style="flex:1;">つぎへ ▸</button>
+        <button class="btn btn-amber hidden" id="eep-done" type="button" style="width:100%;">記憶をアルバムに収める</button>
       </div>
     </div>
   </div>
