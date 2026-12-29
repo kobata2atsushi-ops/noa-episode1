@@ -884,7 +884,34 @@
     vibrate([25, 45, 25]);
     toast(`残留思念を獲得！：${ins.markerLabel}（${analyzedCount()}/${total}）`, 3000);
 
-    // Stage 1: Reveal & type the unlocked 1997 residual voice first!
+    // If this echo has a full illustrated episode playback, show the hit ring briefly then launch it!
+    if (Array.isArray(def.episode) && def.episode.length > 0) {
+      if (vLabel) vLabel.classList.add('hidden');
+      if (discBox) discBox.classList.add('hidden');
+      if (ptLeft) ptLeft.classList.add('hidden');
+      efStopTw();
+      if (vText) vText.textContent = '……写真の違いから、当時の記憶が流れ込んでくる……！';
+      const hitEchoId = efCurrentId;
+      const savedOpts = efCurrentOpts;
+      if (savedOpts.showMessage && ins.discoverText) {
+        savedOpts.showMessage({
+          tag: '天野 澪',
+          type: 'mio',
+          label: `残留思念獲得：${ins.markerLabel}`,
+          text: fmt(ins.discoverText),
+          actionHtml: savedOpts.actionHtml,
+          onAction: savedOpts.onAction,
+          instant: true,
+        });
+      }
+      setTimeout(() => {
+        document.getElementById('echo-flash-overlay').classList.add('hidden');
+        openEchoEpisode(hitEchoId, { isNew: true, opts: savedOpts });
+      }, 650);
+      return;
+    }
+
+    // Stage 1: Reveal & type the unlocked residual voice first!
     if (vLabel) { vLabel.textContent = `🎙 ${def.ts} ／ ${def.who}`; vLabel.classList.remove('hidden'); }
     if (ptLeft) ptLeft.classList.add('hidden');
     if (discBox) discBox.classList.add('hidden');
@@ -912,6 +939,122 @@
         instant: true,
       });
     }
+  }
+
+  // Illustrated Residual Memory Episode Playback (with Character Face Portraits)
+  let eepTwTimer = null, eepTwFull = '', eepTwTyping = false, eepActive = false;
+  function eepStopTw() {
+    eepTwTyping = false;
+    if (eepTwTimer) { clearTimeout(eepTwTimer); eepTwTimer = null; }
+  }
+  function openEchoEpisode(echoId, { isNew = false, opts = {} } = {}) {
+    const def = EP && EP.echoes && EP.echoes.defs && EP.echoes.defs[echoId];
+    if (!def || !Array.isArray(def.episode) || !def.episode.length) return;
+    const ov = document.getElementById('echo-ep-overlay');
+    if (!ov) return;
+
+    const beats = def.episode;
+    const imgEl = document.getElementById('eep-img');
+    const dateEl = document.getElementById('eep-date');
+    const placeEl = document.getElementById('eep-place');
+    const eyebrowEl = document.getElementById('eep-eyebrow');
+    const stepEl = document.getElementById('eep-step');
+    const dlgBox = document.getElementById('eep-dlg-box');
+    const ptLeft = document.getElementById('eep-pt-left');
+    const ptRight = document.getElementById('eep-pt-right');
+    const tagEl = document.getElementById('eep-tag');
+    const pillEl = document.getElementById('eep-beat-pill');
+    const textEl = document.getElementById('eep-text');
+    const fillEl = document.getElementById('eep-fill');
+    const nextBtn = document.getElementById('eep-next');
+    const skipBtn = document.getElementById('eep-skip');
+
+    let idx = 0;
+    eepActive = true;
+    const finishTw = () => {
+      if (!eepTwTyping) return;
+      eepStopTw();
+      textEl.textContent = eepTwFull;
+    };
+    const closeEp = () => {
+      eepStopTw();
+      eepActive = false;
+      ov.classList.add('hidden');
+      dlgBox.onclick = null;
+      nextBtn.onclick = null;
+      skipBtn.onclick = null;
+      updateEchoChip();
+      if (isNew && opts && opts.onEpisodeEnd) opts.onEpisodeEnd();
+    };
+    const renderBeat = () => {
+      const b = beats[idx];
+      const imgKey = b.img || def.memoryImg || def.img;
+      const newSrc = getImage(imgKey);
+      if (imgEl.src !== newSrc) {
+        imgEl.src = newSrc;
+        imgEl.style.animation = 'none'; void imgEl.offsetWidth; imgEl.style.animation = '';
+      }
+      eyebrowEl.textContent = isNew ? 'MEMORY PLAYBACK // 残留思念エピソード' : 'MEMORY REPLAY // 残留思念エピソード';
+      dateEl.textContent = b.ts || def.ts || '';
+      placeEl.textContent = b.place || def.place || '';
+      stepEl.textContent = `${idx + 1} / ${beats.length}`;
+      fillEl.style.width = `${Math.round(((idx + 1) / beats.length) * 100)}%`;
+
+      const tone = b.tone || b.speaker || 'spirit';
+      dlgBox.className = 'eep-dlg-box ' + (tone === 'aoi' ? 'aoi' : tone === 'mio' ? 'mio' : tone === 'narration' ? 'narration' : 'spirit');
+      tagEl.className = 'speaker-tag ' + (tone === 'aoi' ? 'aoi' : tone === 'mio' ? 'mio' : tone === 'narration' ? 'narration' : 'spirit');
+      tagEl.textContent = b.tag || def.who || '残留思念';
+      pillEl.textContent = b.label || '';
+
+      ptLeft.className = 'dlg-portrait left hidden';
+      ptRight.className = 'dlg-portrait right hidden';
+      if (b.portrait) {
+        const targetPt = b.side === 'right' ? ptRight : ptLeft;
+        const pImg = targetPt.querySelector('img');
+        pImg.src = getImage(b.portrait);
+        pImg.alt = b.tag || '';
+        const glowCls = b.portrait.includes('shiori') ? 'shiori' : b.portrait.includes('hina') ? 'hina' : b.portrait.includes('mio') ? 'mio' : '';
+        targetPt.className = `dlg-portrait ${b.side === 'right' ? 'right' : 'left'} ${glowCls}`;
+      }
+
+      if (b.sfx && AudioFX[b.sfx]) AudioFX[b.sfx]();
+      const isLast = idx >= beats.length - 1;
+      nextBtn.textContent = isLast ? (isNew ? '記憶をアルバムに収める' : '閉じる') : 'つぎへ ▸';
+      nextBtn.className = isLast ? 'btn btn-amber' : 'btn btn-primary';
+      nextBtn.style.flex = '1';
+      skipBtn.classList.toggle('hidden', isLast);
+
+      eepStopTw();
+      eepTwFull = fmt(b.text || '');
+      eepTwTyping = true;
+      textEl.textContent = '';
+      dlgBox.scrollTop = 0;
+      let i = 0;
+      const blipWho = b.voice || (tone === 'aoi' ? 'aoi' : tone === 'mio' ? 'mio' : tone === 'narration' ? 'narration' : 'spirit');
+      const tick = () => {
+        if (!eepTwTyping) return;
+        if (i >= eepTwFull.length) { eepTwTyping = false; return; }
+        const ch = eepTwFull[i++];
+        textEl.textContent += ch;
+        AudioFX.textBlip(blipWho, ch);
+        const delay = (ch === '。' || ch === '！' || ch === '？' || ch === '\n') ? 105 : (ch === '、' || ch === '…' || ch === '―') ? 62 : 24;
+        eepTwTimer = setTimeout(tick, delay);
+      };
+      eepTwTimer = setTimeout(tick, 90);
+    };
+
+    dlgBox.onclick = () => { if (eepTwTyping) finishTw(); };
+    skipBtn.onclick = () => { AudioFX.click(); closeEp(); };
+    nextBtn.onclick = () => {
+      AudioFX.click();
+      if (eepTwTyping) { finishTw(); return; }
+      if (idx < beats.length - 1) { idx++; renderBeat(); }
+      else { closeEp(); }
+    };
+
+    ov.classList.remove('hidden');
+    imgEl.style.animation = 'none'; void imgEl.offsetWidth; imgEl.style.animation = '';
+    renderBeat();
   }
 
   function triggerMemoryEcho(id, opts = {}) {

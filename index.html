@@ -223,6 +223,41 @@
       </div>
     </div>
   </div>
+
+  <!-- Residual Memory Illustrated Episode Playback Overlay -->
+  <div class="echo-ep-backdrop hidden" id="echo-ep-overlay">
+    <div class="echo-ep-card" id="eep-card">
+      <div class="echo-ep-head">
+        <span class="echo-ep-eyebrow" id="eep-eyebrow">MEMORY PLAYBACK // 残留思念エピソード</span>
+        <span class="echo-ep-step" id="eep-step">1 / 4</span>
+      </div>
+      <div class="echo-ep-frame">
+        <img id="eep-img" alt="" draggable="false" />
+        <div class="echo-ep-date" id="eep-date">2013.08.18 19:18</div>
+        <div class="echo-ep-place" id="eep-place">旧昇降口・下駄箱</div>
+      </div>
+      <div class="echo-ep-body" id="eep-body">
+        <div class="eep-dlg-box" id="eep-dlg-box">
+          <div class="eep-dlg-row">
+            <div class="dlg-portrait left hidden" id="eep-pt-left"><img alt="" /></div>
+            <div class="eep-dlg-main">
+              <div class="eep-speaker-row">
+                <span class="speaker-tag spirit" id="eep-tag">しーちゃん（栞）</span>
+                <span class="eep-beat-pill" id="eep-beat-pill"></span>
+              </div>
+              <p class="eep-text" id="eep-text"></p>
+            </div>
+            <div class="dlg-portrait right hidden" id="eep-pt-right"><img alt="" /></div>
+          </div>
+        </div>
+        <div class="eep-progress"><div class="eep-progress-fill" id="eep-fill"></div></div>
+      </div>
+      <div class="eep-actions">
+        <button class="btn btn-ghost btn-sm" id="eep-skip" type="button">閉じる</button>
+        <button class="btn btn-primary" id="eep-next" type="button" style="flex:1;">つぎへ ▸</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script src="js/audio.js"></script>
