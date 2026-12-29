@@ -377,7 +377,7 @@
       }
       ctx.save();
       const sAlpha = 0.32 + focusScore * 0.62;
-      const isRawCam = !ctxApi.getFlag('s3Delivered');
+      const isRawCam = !ctxApi.getFlag('spiritReleased');
       const glow = ctx.createRadialGradient(soul.x, soul.y, 4, soul.x, soul.y, 58);
       if (isRawCam) {
         glow.addColorStop(0, `rgba(255,148,148,${sAlpha})`); glow.addColorStop(0.5, `rgba(208,68,68,${sAlpha * 0.52})`); glow.addColorStop(1, 'rgba(208,68,68,0)');
@@ -425,8 +425,8 @@
     State.cleanupFn = () => { alive = false; };
 
   function renderUSBSaveSequence() {
-    cleanupStage(); ctxApi.setFlag('rightArmSaved', true); State.usbActive = true; updateHUD();
-    const purified = ctxApi.getFlag('s3Delivered');
+    cleanupStage(); ctxApi.setFlag('vesselSaved', true); State.usbActive = true; updateHUD();
+    const purified = ctxApi.getFlag('spiritReleased');
     const filePurified = cfg.filePurified || 'IMG_1997_SHELL.RAW';
     const fileRaw = cfg.fileRaw || 'IMG_1997_CURSED.RAW';
     const linesPurified = cfg.linesPurified || [

@@ -1,0 +1,21 @@
+{
+  "defaultEpisode": "ep02",
+  "episodes": [
+    {
+      "id": "ep01",
+      "num": "EP.01",
+      "title": "第1話『起動』",
+      "sub": "旧・廃駅舎 ／ 右腕",
+      "nextEpisodeId": "ep02",
+      "nextEpisodeBtn": "第2話『残響』へ進む →"
+    },
+    {
+      "id": "ep02",
+      "num": "EP.02",
+      "title": "第2話『残響』",
+      "sub": "旧校舎 ／ 左腕",
+      "isNew": true,
+      "nextEpisodeId": null
+    }
+  ]
+}

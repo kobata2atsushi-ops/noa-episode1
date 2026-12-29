@@ -11,7 +11,12 @@
     "titleTime": "02:38",
     "vesselLabel": "右腕",
     "nextEpisode": "次回・第2話：旧校舎の渡り廊下『左腕の魂』へ続く",
-    "minEchoForDeduction": 6
+    "minEchoForDeduction": 6,
+    "deductionItems": [
+      "letter",
+      "reply"
+    ],
+    "rawNoiseLabel": "98%"
   },
   "images": {
     "face_mio": "assets/common/face_mio.webp",
@@ -46,18 +51,22 @@
     "mio": {
       "tag": "天野 澪",
       "side": "left",
-      "portrait": "face_mio"
+      "portrait": "face_mio",
+      "accent": "amber"
     },
     "noa": {
       "tag": "N.O.A.（スマホ通知）",
       "side": "right",
-      "portrait": "face_noa"
+      "portrait": "face_noa",
+      "accent": "rose"
     },
     "spirit": {
-      "tag": "律"
+      "tag": "律",
+      "accent": "cyan"
     },
     "aoi": {
-      "tag": "蒼"
+      "tag": "蒼",
+      "accent": "mint"
     },
     "echo": {
       "tag": "残留思念"
@@ -69,7 +78,8 @@
       "tag": "発見！"
     },
     "narration": {
-      "tag": "モノローグ"
+      "tag": "モノローグ",
+      "accent": "slate"
     }
   },
   "initialFlags": {
@@ -77,13 +87,13 @@
     "s2PosterRead": false,
     "s3KeyholeOiled": false,
     "s3VisitedOnce": false,
-    "s3Delivered": false,
+    "spiritReleased": false,
     "s3ScaredOnce": false,
-    "s4ReconnectedOnce": false,
-    "s4SpiritSpotted": false,
+    "climaxReconnectedOnce": false,
+    "climaxSpiritSpotted": false,
     "s5LockUnlocked": false,
     "deductionSolved": false,
-    "rightArmSaved": false,
+    "vesselSaved": false,
     "decryptedLog": false,
     "finalChoice": null,
     "s2PhotoAnalyzed": false,
@@ -128,7 +138,7 @@
       "note": "……その場で書いたんじゃない。今日ホームで直接渡すつもりで家から書いてきた手紙に、2分遅れた追伸だけを添えて、来週戻る予定だった蒼のために4番へ預けたんだ……。",
       "useLabel": "使う（届ける場所を選ぶ）",
       "useBtnClass": "btn-amber",
-      "canEquipWhenNotFlag": "s3Delivered"
+      "canEquipWhenNotFlag": "spiritReleased"
     },
     "reply": {
       "id": "reply",
@@ -142,7 +152,7 @@
       "note": "他校で携帯も持たない2人にとって、この連絡先メモが唯一の綱だった。けれど翌朝未明の土砂崩れで駅ごと封鎖され、撤収班に保管庫へ移されたまま29年間届かなかったんだ……。",
       "useLabel": "使う（届ける場所を選ぶ）",
       "useBtnClass": "btn-amber",
-      "canEquipWhenNotFlag": "s3Delivered"
+      "canEquipWhenNotFlag": "spiritReleased"
     }
   },
   "echoes": {
@@ -186,7 +196,8 @@
             "s2PhotoAnalyzed": true
           },
           "prePrompt": "「……っ！？ 誰もいないはずの券売機に、29年前の誰かが写り込んでる……！ 『👁 現代と見比べる』で確かめて、気になる箇所をタップしてみよう。」"
-        }
+        },
+        "accent": "cyan"
       },
       "phone": {
         "ts": "1997.10.14 21:53",
@@ -217,7 +228,8 @@
           "discoverText": "「1997年当時、2人とも携帯は持っていなかったんだ。ホームに誰もいなくて、唯一知っていた蒼の実家の固定電話にかけたけど、引っ越し当日でもう回線が止められていた……。\n別々の高校に通っていた2人には、この駅以外に連絡手段がなかったんだ。」",
           "setFlags": {},
           "prePrompt": "「……無人の電話ボックスの中に、誰かの姿が写ってる。現代と見比べて、怪しい箇所をタップしてみよう。」"
-        }
+        },
+        "accent": "cyan"
       },
       "locker": {
         "ts": "1997.10.14 21:56",
@@ -268,7 +280,8 @@
             }
           ],
           "prePrompt": "「錆びて番号も読めなかったロッカーが、1997年の写真でははっきり写ってる！ 現代と見比べて、彼が何かをしている箇所をタップしよう。」"
-        }
+        },
+        "accent": "cyan"
       },
       "landslide": {
         "ts": "1997.10.15 06:18",
@@ -329,7 +342,8 @@
             }
           ],
           "prePrompt": "「……これ、翌朝の駅前！？ 現代とはまるで違うものが写ってる……。『👁 現代と見比べる』で確かめて、異変の箇所をタップしてみよう。」"
-        }
+        },
+        "accent": "cyan"
       },
       "postbox": {
         "ts": "1997.10.14 21:45",
@@ -362,7 +376,8 @@
             "s4PhotoAnalyzed": true
           },
           "prePrompt": "「雨のホームに誰かが立ってる……赤いポストのあたりも現代と違う気がする。『👁 現代と見比べる』で確かめてタップしてみよう。」"
-        }
+        },
+        "accent": "mint"
       },
       "office": {
         "ts": "1997.10.14 21:47",
@@ -395,7 +410,8 @@
             "s5PhotoAnalyzed": true
           },
           "prePrompt": "「1997年の駅務室だ……誰かが何かを預けているみたい。『👁 現代と見比べる』で、現代では消えてしまった箇所をタップしよう。」"
-        }
+        },
+        "accent": "mint"
       }
     }
   },
@@ -1760,7 +1776,7 @@
       "imageRules": [
         {
           "when": {
-            "flag": "s3Delivered"
+            "flag": "spiritReleased"
           },
           "img": "scene3_clear"
         },
@@ -1777,7 +1793,7 @@
       "initialMsgRules": [
         {
           "when": {
-            "flag": "s3Delivered"
+            "flag": "spiritReleased"
           },
           "tag": "観察",
           "type": "narration",
@@ -1792,7 +1808,7 @@
       "hintRules": [
         {
           "when": {
-            "flag": "s3Delivered"
+            "flag": "spiritReleased"
           },
           "text": "冷たい気配は消えた。コンコース経由でホームへ向かおう。"
         },
@@ -1906,7 +1922,7 @@
             },
             {
               "when": {
-                "flag": "s3Delivered"
+                "flag": "spiritReleased"
               },
               "do": [
                 {
@@ -2233,7 +2249,7 @@
                 "hasItem": "letter"
               },
               {
-                "notFlag": "s3Delivered"
+                "notFlag": "spiritReleased"
               }
             ]
           },
@@ -2244,7 +2260,7 @@
           "cases": [
             {
               "when": {
-                "flag": "s3Delivered"
+                "flag": "spiritReleased"
               },
               "do": [
                 {
@@ -2404,7 +2420,7 @@
           "cases": [
             {
               "when": {
-                "flag": "s3Delivered"
+                "flag": "spiritReleased"
               },
               "do": [
                 {
@@ -2616,7 +2632,7 @@
       "initialMsgRules": [
         {
           "when": {
-            "flag": "s3Delivered"
+            "flag": "spiritReleased"
           },
           "tag": "観察",
           "type": "narration",
@@ -2631,7 +2647,7 @@
       "hintRules": [
         {
           "when": {
-            "flag": "s3Delivered"
+            "flag": "spiritReleased"
           },
           "text": "律の想いは届けた。コンコースを経由してホームへ向かおう。"
         },
@@ -2781,7 +2797,7 @@
                     "hasItem": "reply"
                   },
                   {
-                    "notFlag": "s3Delivered"
+                    "notFlag": "spiritReleased"
                   }
                 ]
               }
@@ -2794,7 +2810,7 @@
           "cases": [
             {
               "when": {
-                "flag": "s3Delivered"
+                "flag": "spiritReleased"
               },
               "do": [
                 {
@@ -2813,7 +2829,7 @@
                     "notEcho": "office"
                   },
                   {
-                    "notFlag": "s3Delivered"
+                    "notFlag": "spiritReleased"
                   }
                 ]
               },

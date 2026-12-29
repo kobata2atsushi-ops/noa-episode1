@@ -25,7 +25,12 @@
     "endingCode": "EPISODE 02 COMPLETE",
     "endingBtnLabel": "第2話 結末を見る",
     "nextEpisode": "次回・第3話：廃病院の地下霊安室『右脚のカケラ』へ続く",
-    "minEchoForDeduction": 6
+    "minEchoForDeduction": 6,
+    "deductionItems": [
+      "letter",
+      "reply"
+    ],
+    "rawNoiseLabel": "99%"
   },
   "images": {
     "face_mio": "assets/common/face_mio.webp",
@@ -65,18 +70,22 @@
     "mio": {
       "tag": "天野 澪",
       "side": "left",
-      "portrait": "face_mio"
+      "portrait": "face_mio",
+      "accent": "amber"
     },
     "noa": {
       "tag": "N.O.A.（スマホ通知）",
       "side": "right",
-      "portrait": "face_noa"
+      "portrait": "face_noa",
+      "accent": "rose"
     },
     "spirit": {
-      "tag": "しーちゃん（栞）"
+      "tag": "しーちゃん（栞）",
+      "accent": "cyan"
     },
     "aoi": {
-      "tag": "陽菜"
+      "tag": "陽菜",
+      "accent": "mint"
     },
     "echo": {
       "tag": "残留思念"
@@ -88,7 +97,8 @@
       "tag": "発見！"
     },
     "narration": {
-      "tag": "モノローグ"
+      "tag": "モノローグ",
+      "accent": "slate"
     }
   },
   "initialFlags": {
@@ -102,11 +112,11 @@
     "ep2PianoSolved": false,
     "ep2CabinetUnlocked": false,
     "ep2MusicVisited": false,
-    "s3Delivered": false,
-    "s4ReconnectedOnce": false,
-    "s4SpiritSpotted": false,
+    "spiritReleased": false,
+    "climaxReconnectedOnce": false,
+    "climaxSpiritSpotted": false,
     "deductionSolved": false,
-    "rightArmSaved": false,
+    "vesselSaved": false,
     "decryptedLog": false,
     "finalChoice": null
   },
@@ -146,7 +156,7 @@
       "surveillanceWarn": "「警告：被験者関連（SUBJECT: AMANO）の個人記録へのアクセスを検知。閲覧を直ちに中止しなさい」",
       "useLabel": "使う（届ける場所を選ぶ）",
       "useBtnClass": "btn-amber",
-      "canEquipWhenNotFlag": "s3Delivered",
+      "canEquipWhenNotFlag": "spiritReleased",
       "desc": "2013年8月18日の夜、事故で救出された際に栞が理科室へ落としていった封筒。翌朝、教員が『6-2 天野 栞・私物（後日返却）』として準備室の書庫（整理番号 0818）へ一時保管したが、直後のアスベスト緊急封鎖で13年間返却されないまま残っていた。"
     },
     "reply": {
@@ -162,7 +172,7 @@
       "surveillanceWarn": "「警告：不要な感傷データの閲覧を確認。第1話に続き規則違反を繰り返すなら、お姉さんの安全は保証しません」",
       "useLabel": "使う（届ける場所を選ぶ）",
       "useBtnClass": "btn-amber",
-      "canEquipWhenNotFlag": "s3Delivered"
+      "canEquipWhenNotFlag": "spiritReleased"
     }
   },
   "echoes": {
@@ -218,7 +228,8 @@
             "portrait": "face_shiori",
             "side": "left",
             "img": "ep02_echo_entrance",
-            "text": "「しーっ、静かに！ まだ夏休みだから誰もいないよ。ほんとに大丈夫だって！」"
+            "text": "「しーっ、静かに！ まだ夏休みだから誰もいないよ。ほんとに大丈夫だって！」",
+            "accent": "cyan"
           },
           {
             "speaker": "aoi",
@@ -229,7 +240,8 @@
             "portrait": "face_hina",
             "side": "right",
             "img": "ep02_echo_entrance",
-            "text": "「……うぅ、やっぱり暗いよぉ……。あっ、ちょっと待って！ あたしの青い鈴のゴム、下駄箱の扉に引っかかっちゃったかも……！」"
+            "text": "「……うぅ、やっぱり暗いよぉ……。あっ、ちょっと待って！ あたしの青い鈴のゴム、下駄箱の扉に引っかかっちゃったかも……！」",
+            "accent": "mint"
           },
           {
             "speaker": "spirit",
@@ -240,7 +252,8 @@
             "portrait": "face_shiori",
             "side": "left",
             "img": "ep02_echo_entrance",
-            "text": "「あはは、帰り道に拾えばいいよ！ ほら、早く理科室の黒板に名前書きに行こう！」"
+            "text": "「あはは、帰り道に拾えばいいよ！ ほら、早く理科室の黒板に名前書きに行こう！」",
+            "accent": "cyan"
           },
           {
             "speaker": "mio",
@@ -251,9 +264,11 @@
             "portrait": "face_mio",
             "side": "left",
             "img": "ep02_echo_entrance",
-            "text": "「……これが、13年前にここで肝試しをしてた2人の記憶……！\n現代の下駄箱の奥に、あの青い鈴のヘアゴムがまだ残っているかもしれない。もう一度、左の下駄箱を調べてみよう！」"
+            "text": "「……これが、13年前にここで肝試しをしてた2人の記憶……！\n現代の下駄箱の奥に、あの青い鈴のヘアゴムがまだ残っているかもしれない。もう一度、左の下駄箱を調べてみよう！」",
+            "accent": "amber"
           }
-        ]
+        ],
+        "accent": "cyan"
       },
       "corridor": {
         "ts": "2013.08.18 19:22",
@@ -298,7 +313,8 @@
             "portrait": "face_hina_worried",
             "side": "right",
             "img": "ep02_echo_corridor",
-            "text": "「……ねぇ、ここすごく長いよ……。ほんとにこのまま理科室まで行くの……？」"
+            "text": "「……ねぇ、ここすごく長いよ……。ほんとにこのまま理科室まで行くの……？」",
+            "accent": "mint"
           },
           {
             "speaker": "spirit",
@@ -309,7 +325,8 @@
             "portrait": "face_shiori_smile",
             "side": "left",
             "img": "ep02_echo_corridor",
-            "text": "「大丈夫だよ、ひなちゃん！ 怖かったらあたしの左腕、ぎゅって掴んでていいよ。ほら、お揃いの青い鈴もついてるでしょ？ 絶対に離さないからさ！」"
+            "text": "「大丈夫だよ、ひなちゃん！ 怖かったらあたしの左腕、ぎゅって掴んでていいよ。ほら、お揃いの青い鈴もついてるでしょ？ 絶対に離さないからさ！」",
+            "accent": "cyan"
           },
           {
             "speaker": "aoi",
@@ -320,7 +337,8 @@
             "portrait": "face_hina_worried",
             "side": "right",
             "img": "ep02_echo_corridor",
-            "text": "「……うん。しーちゃんが一緒なら、ちょっとだけ怖くないかも……」"
+            "text": "「……うん。しーちゃんが一緒なら、ちょっとだけ怖くないかも……」",
+            "accent": "mint"
           },
           {
             "speaker": "mio",
@@ -332,7 +350,8 @@
             "side": "left",
             "img": "ep02_echo_corridor",
             "sfx": "revealSting",
-            "text": "「……っ！？ 待って、振り向いたその顔とリボンの髪留め、左腕の青い鈴のゴム……！！\nこれ、実家のアルバムで見た小学生時代の『お姉ちゃん（栞）』じゃない……！？」"
+            "text": "「……っ！？ 待って、振り向いたその顔とリボンの髪留め、左腕の青い鈴のゴム……！！\nこれ、実家のアルバムで見た小学生時代の『お姉ちゃん（栞）』じゃない……！？」",
+            "accent": "amber"
           },
           {
             "speaker": "mio",
@@ -343,9 +362,11 @@
             "portrait": "face_mio",
             "side": "left",
             "img": "ep02_echo_corridor",
-            "text": "「嘘……13年前の肝試しをしていた1人が、お姉ちゃんだったの……！？\n廊下の奥の『理科室』で一体何が起きたのか、絶対に確かめなきゃ！」"
+            "text": "「嘘……13年前の肝試しをしていた1人が、お姉ちゃんだったの……！？\n廊下の奥の『理科室』で一体何が起きたのか、絶対に確かめなきゃ！」",
+            "accent": "amber"
           }
-        ]
+        ],
+        "accent": "cyan"
       },
       "science": {
         "ts": "2013.08.18 19:28",
@@ -384,7 +405,8 @@
             "ep2BoardAnalyzed": true
           },
           "prePrompt": "「消えていたはずの黒板に名前が書かれてる……！ それに2人が驚いて見つめる右奥の扉も光ってる！ 気になる箇所をタップしよう。」"
-        }
+        },
+        "accent": "cyan"
       },
       "accident": {
         "ts": "2013.08.18 19:31",
@@ -447,7 +469,8 @@
             "portrait": "face_hina_scared",
             "side": "right",
             "img": "ep02_echo_accident",
-            "text": "「っ……きゃあっ！ 奥の扉が鳴った……！ 標本棚が揺れてる、上から瓶が落ちてくる……っ！」"
+            "text": "「っ……きゃあっ！ 奥の扉が鳴った……！ 標本棚が揺れてる、上から瓶が落ちてくる……っ！」",
+            "accent": "mint"
           },
           {
             "speaker": "spirit",
@@ -459,7 +482,8 @@
             "side": "left",
             "img": "ep02_echo_accident",
             "sfx": "revealSting",
-            "text": "「危ないっ、ひなちゃんどいて――！！ ……っつぅ……！！」"
+            "text": "「危ないっ、ひなちゃんどいて――！！ ……っつぅ……！！」",
+            "accent": "cyan"
           },
           {
             "speaker": "aoi",
@@ -470,7 +494,8 @@
             "portrait": "face_hina_scared",
             "side": "right",
             "img": "ep02_echo_accident",
-            "text": "「しーちゃんっ……！ 左腕から血が出てる……！ あたしのせいで……っ！」"
+            "text": "「しーちゃんっ……！ 左腕から血が出てる……！ あたしのせいで……っ！」",
+            "accent": "mint"
           },
           {
             "speaker": "spirit",
@@ -481,7 +506,8 @@
             "portrait": "face_shiori_hurt",
             "side": "left",
             "img": "ep02_echo_accident",
-            "text": "「だ、大丈夫、かすり傷だよ……！ 早く音楽室へ逃げよう！ ……あ、準備室の鍵、棚の下に蹴り込んじゃったかも……！」"
+            "text": "「だ、大丈夫、かすり傷だよ……！ 早く音楽室へ逃げよう！ ……あ、準備室の鍵、棚の下に蹴り込んじゃったかも……！」",
+            "accent": "cyan"
           },
           {
             "speaker": "mio",
@@ -492,9 +518,11 @@
             "portrait": "face_mio",
             "side": "left",
             "img": "ep02_echo_accident",
-            "text": "「……っ、お姉ちゃんの左腕の傷跡……『自転車で転んだ』なんて嘘だったんだ。\n陽菜ちゃんを庇って、このガラスで深く切ったんだ……！\nそれに今、棚の下の暗い隙間に『理科準備室の鍵』が滑り込んだって言ってた。標本棚の足元を探れば見つかるはず！」"
+            "text": "「……っ、お姉ちゃんの左腕の傷跡……『自転車で転んだ』なんて嘘だったんだ。\n陽菜ちゃんを庇って、このガラスで深く切ったんだ……！\nそれに今、棚の下の暗い隙間に『理科準備室の鍵』が滑り込んだって言ってた。標本棚の足元を探れば見つかるはず！」",
+            "accent": "amber"
           }
-        ]
+        ],
+        "accent": "cyan"
       },
       "music": {
         "ts": "2013.08.18 19:36",
@@ -539,7 +567,8 @@
             "portrait": "face_shiori_laugh",
             "side": "left",
             "img": "ep02_cut_2013",
-            "text": "「ほらひなちゃん、ここだよ！ 『ド・ミ・ソ』って一緒に弾いたら、すっごくきれいな音になるでしょ！」"
+            "text": "「ほらひなちゃん、ここだよ！ 『ド・ミ・ソ』って一緒に弾いたら、すっごくきれいな音になるでしょ！」",
+            "accent": "cyan"
           },
           {
             "speaker": "aoi",
@@ -550,7 +579,8 @@
             "portrait": "face_hina_laugh",
             "side": "right",
             "img": "ep02_cut_2013",
-            "text": "「あはは、ほんとだ！ じゃあこれ、あたしたち2人だけの合図にしようよ！」"
+            "text": "「あはは、ほんとだ！ じゃあこれ、あたしたち2人だけの合図にしようよ！」",
+            "accent": "mint"
           },
           {
             "speaker": "aoi",
@@ -561,7 +591,8 @@
             "portrait": "face_hina_worried",
             "side": "right",
             "img": "ep02_echo_music",
-            "text": "「……ごめんね、しーちゃん……あたしが肝試ししようって言ったから……！ 痛いよね……今、いつもの合図を弾くからね……」"
+            "text": "「……ごめんね、しーちゃん……あたしが肝試ししようって言ったから……！ 痛いよね……今、いつもの合図を弾くからね……」",
+            "accent": "mint"
           },
           {
             "speaker": "spirit",
@@ -573,7 +604,8 @@
             "side": "left",
             "img": "ep02_echo_music",
             "sfx": "revealSting",
-            "text": "「……泣かないで、ひなちゃん。大丈夫だよ……ほら、『ド・ミ・ソ』。誰かきっと、気づいて開けてくれるよ……」"
+            "text": "「……泣かないで、ひなちゃん。大丈夫だよ……ほら、『ド・ミ・ソ』。誰かきっと、気づいて開けてくれるよ……」",
+            "accent": "cyan"
           },
           {
             "speaker": "mio",
@@ -584,9 +616,11 @@
             "portrait": "face_mio",
             "side": "left",
             "img": "ep02_cut_2013",
-            "text": "「……閉じ込められた暗闇で、陽菜ちゃんはお姉ちゃんの左腕をハンカチで縛って、2人だけの合図『ド・ミ・ソ』を弾いていたんだ……。\n――現代のピアノの鍵盤蓋を開けて、陽菜ちゃんが残した手がかりがないか調べてみよう。」"
+            "text": "「……閉じ込められた暗闇で、陽菜ちゃんはお姉ちゃんの左腕をハンカチで縛って、2人だけの合図『ド・ミ・ソ』を弾いていたんだ……。\n――現代のピアノの鍵盤蓋を開けて、陽菜ちゃんが残した手がかりがないか調べてみよう。」",
+            "accent": "amber"
           }
-        ]
+        ],
+        "accent": "mint"
       },
       "prep": {
         "ts": "2013.08.18 19:45",
@@ -1878,7 +1912,7 @@
       "initialMsgRules": [
         {
           "when": {
-            "flag": "s3Delivered"
+            "flag": "spiritReleased"
           },
           "tag": "観察",
           "type": "narration",
@@ -1893,7 +1927,7 @@
       "hintRules": [
         {
           "when": {
-            "flag": "s3Delivered"
+            "flag": "spiritReleased"
           },
           "text": "2人の後悔はほどけた！ 防音扉から『渡り廊下』へ戻って、残された『左腕の抜け殻』に向き合おう。"
         },
@@ -1960,7 +1994,7 @@
                     "flag": "deductionSolved"
                   },
                   {
-                    "notFlag": "s3Delivered"
+                    "notFlag": "spiritReleased"
                   }
                 ]
               }
@@ -2117,7 +2151,7 @@
                     "flag": "deductionSolved"
                   },
                   {
-                    "notFlag": "s3Delivered"
+                    "notFlag": "spiritReleased"
                   }
                 ]
               },
@@ -2145,7 +2179,7 @@
             },
             {
               "when": {
-                "flag": "s3Delivered"
+                "flag": "spiritReleased"
               },
               "do": [
                 {

@@ -8,11 +8,9 @@
 
   let EP = null;
   let IMAGES = {};
-  let currentEpId = 'ep02';
-  const EPISODE_CATALOG = [
-    { id: 'ep01', num: 'EP.01', title: '第1話『起動』', sub: '旧・廃駅舎 ／ 右腕' },
-    { id: 'ep02', num: 'EP.02', title: '第2話『残響』', sub: '旧校舎 ／ 左腕', isNew: true },
-  ];
+  let DEFAULT_EP_ID = 'ep02';
+  let currentEpId = DEFAULT_EP_ID;
+  let EPISODE_CATALOG = [];
 
   const State = {
     step: 'title',
@@ -23,7 +21,7 @@
     lastSignal: null,
     usbActive: false,
     bpm: 88,
-    rightArmSaved: false,
+    vesselSaved: false,
     debugHotspots: false,
     capturedPhotoUrl: null,
     visited: {},
@@ -88,8 +86,34 @@
   function totalEchoCount() { return (EP && EP.echoes && EP.echoes.order) ? EP.echoes.order.length : 6; }
   function minEcho() { return (EP && EP.meta && EP.meta.minEchoForDeduction) || totalEchoCount(); }
   function needEchoCount() { return Math.max(0, minEcho() - analyzedCount()); }
+  function getDeductionItems() {
+    const list = EP && EP.meta && EP.meta.deductionItems;
+    return (Array.isArray(list) && list.length > 0) ? list : ['letter', 'reply'];
+  }
+  function hasAllDeductionItems() {
+    return getDeductionItems().every(id => !!State.items[id]);
+  }
+  function hasAnyDeductionItem() {
+    return getDeductionItems().some(id => !!State.items[id]);
+  }
+  function isDeductionItem(id) {
+    return getDeductionItems().includes(id);
+  }
+  function resolveAccent(toneOrKey, explicitAccent) {
+    if (explicitAccent) return String(explicitAccent);
+    const sp = EP && EP.speakers && EP.speakers[toneOrKey];
+    if (sp && sp.accent) return String(sp.accent);
+    if (toneOrKey === 'aoi') return 'mint';
+    if (toneOrKey === 'mio') return 'amber';
+    if (toneOrKey === 'noa') return 'rose';
+    if (toneOrKey === 'narration') return 'slate';
+    return 'cyan';
+  }
+  function getCatalogEntry(epId) {
+    return EPISODE_CATALOG.find(e => e.id === epId) || null;
+  }
   function canStartDeduction() {
-    return !!State.items.letter && !!State.items.reply && analyzedCount() >= minEcho() && !State.flags.deductionSolved;
+    return hasAllDeductionItems() && analyzedCount() >= minEcho() && !State.flags.deductionSolved;
   }
   function isOfflineArea() { return State.signal === 'offline'; }
   function offlineZonesLabel() { return (EP && EP.meta && EP.meta.offlineZonesHint) || 'ロッカー室／駅務室'; }
@@ -205,12 +229,12 @@
     }
 
     const vesselBase = (EP && EP.meta && EP.meta.vesselCountBase) || 0;
-    const vesselNow = vesselBase + (State.flags.rightArmSaved ? 1 : 0);
+    const vesselNow = vesselBase + (State.flags.vesselSaved ? 1 : 0);
 
     const usbEl = document.getElementById('hud-usb');
     usbEl.classList.toggle('hidden', !State.usbActive);
     usbEl.classList.toggle('usb-on', State.usbActive);
-    usbEl.textContent = State.flags.rightArmSaved ? `USB ${vesselNow}/5` : 'USB接続中';
+    usbEl.textContent = State.flags.vesselSaved ? `USB ${vesselNow}/5` : 'USB接続中';
 
     const bpmInt = Math.round(State.bpm);
     const bpmVal = document.getElementById('bpm-val');
@@ -231,7 +255,7 @@
     const vCount = document.getElementById('vessel-count');
     if (armR) armR.setAttribute('fill', vesselNow >= 1 ? '#e04f4f' : '#4f606e');
     if (armL) armL.setAttribute('fill', vesselNow >= 2 ? '#e04f4f' : '#4f606e');
-    vChip.classList.toggle('lit', State.flags.rightArmSaved || vesselNow >= 1);
+    vChip.classList.toggle('lit', State.flags.vesselSaved || vesselNow >= 1);
     vCount.textContent = `${vesselLabel} ${vesselNow}/5`;
     AudioFX.updateStatusUI();
     const st = document.getElementById('dbg-state');
@@ -264,7 +288,7 @@
     State.area = EP.meta.startArea || 's1';
     State.bpm = 88;
     State.lastSignal = null;
-    State.rightArmSaved = false;
+    State.vesselSaved = false;
     State.capturedPhotoUrl = null;
     State.usbActive = false;
     State.equippedItem = null;
@@ -714,7 +738,8 @@
     const isAnalyzed = !!State.echoAnalyzed[id];
     const ins = def.inspect || null;
 
-    card.className = 'echo-flash-card' + (isAnalyzed && def.voice === 'aoi' ? ' aoi' : '');
+    const fbAcc = resolveAccent(def.voice, def.accent);
+    card.className = 'echo-flash-card' + (isAnalyzed && fbAcc !== 'cyan' ? ` accent-${fbAcc}` : '');
     document.getElementById('ef-eyebrow').textContent = isAnalyzed
       ? 'MEMORY ARCHIVE // 残留思念'
       : (opts.isNew ? 'PHOTO DEVELOPED // 違和感を探せ' : 'PHOTO INSPECT // 違和感を探せ');
@@ -864,7 +889,8 @@
     const discText = document.getElementById('ef-discover-text');
     const dlgScroll = document.getElementById('ef-dlg-scroll');
 
-    card.className = 'echo-flash-card' + (def.voice === 'aoi' ? ' aoi' : '');
+    const hitAcc = resolveAccent(def.voice, def.accent);
+    card.className = 'echo-flash-card' + (hitAcc !== 'cyan' ? ` accent-${hitAcc}` : '');
     const mx = ins.markerX || px;
     marker.style.left = mx + '%';
     marker.style.top = (ins.markerY || py) + '%';
@@ -929,7 +955,7 @@
     if (dlgScroll) dlgScroll.scrollTop = 0;
     updateEfActionButton(efCurrentOpts);
 
-    const speaker = def.voice === 'aoi' ? 'aoi' : 'spirit';
+    const speaker = def.voice || 'spirit';
     efTypeInto(vText, def.text || '', speaker, () => {
       // Stage 2: Follow immediately with Mio's realization!
       if (discBox && discText && ins.discoverText) {
@@ -1028,8 +1054,9 @@
       fillEl.style.width = `${Math.round(((idx + 1) / beats.length) * 100)}%`;
 
       const tone = b.tone || b.speaker || 'spirit';
-      dlgBox.className = 'eep-dlg-box ' + (tone === 'aoi' ? 'aoi' : tone === 'mio' ? 'mio' : tone === 'narration' ? 'narration' : 'spirit');
-      tagEl.className = 'speaker-tag ' + (tone === 'aoi' ? 'aoi' : tone === 'mio' ? 'mio' : tone === 'narration' ? 'narration' : 'spirit');
+      const accent = resolveAccent(tone, b.accent);
+      dlgBox.className = `eep-dlg-box accent-${accent}`;
+      tagEl.className = `speaker-tag accent-${accent}`;
       tagEl.textContent = b.tag || def.who || '残留思念';
       pillEl.textContent = b.label || '';
 
@@ -1040,8 +1067,7 @@
         const pImg = targetPt.querySelector('img');
         pImg.src = getImage(b.portrait);
         pImg.alt = b.tag || '';
-        const glowCls = b.portrait.includes('shiori') ? 'shiori' : b.portrait.includes('hina') ? 'hina' : b.portrait.includes('mio') ? 'mio' : '';
-        targetPt.className = `dlg-portrait ${b.side === 'right' ? 'right' : 'left'} ${glowCls}`;
+        targetPt.className = `dlg-portrait ${b.side === 'right' ? 'right' : 'left'} accent-${accent}`;
       }
 
       if (b.sfx && AudioFX[b.sfx]) AudioFX[b.sfx]();
@@ -1053,7 +1079,7 @@
       textEl.textContent = '';
       dlgBox.scrollTop = 0;
       let i = 0;
-      const blipWho = b.voice || (tone === 'aoi' ? 'aoi' : tone === 'mio' ? 'mio' : tone === 'narration' ? 'narration' : 'spirit');
+      const blipWho = b.voice || tone;
       const tick = () => {
         if (!eepTwTyping) return;
         if (i >= eepTwFull.length) {
@@ -1113,7 +1139,7 @@
         ? `発見：${d.inspect.markerLabel}`
         : '現代と見比べて、写真上の怪しい箇所をタップしよう';
       return `
-        <div class="echo-log-item ${got ? 'got' : ''} ${done && d.voice === 'aoi' ? 'aoi' : ''}" ${got ? `data-echo-replay="${id}"` : ''}>
+        <div class="echo-log-item ${got ? 'got' : ''} ${done && resolveAccent(d.voice, d.accent) !== 'cyan' ? `accent-${resolveAccent(d.voice, d.accent)}` : ''}" ${got ? `data-echo-replay="${id}"` : ''}>
           <div class="echo-log-head">
             <span>${done ? `${d.ts} ／ ${d.who}` : got ? `${d.ts} ／ ${d.place}` : '？？？？.？？.？？ ／ 未撮影'}</span>
             <span>${badge || '手がかり'}</span>
@@ -1124,7 +1150,7 @@
         </div>
       `;
     }).join('');
-    const lettersOk = State.items.letter && State.items.reply;
+    const lettersOk = hasAllDeductionItems();
     const canGo = canStartDeduction();
     const offline = isOfflineArea();
     const offHint = offlineZonesLabel();
@@ -1164,7 +1190,7 @@
   function openItemReadModal(id) {
     const it = EP.items[id];
     if (!it) return;
-    const isPrivatePaper = (id === 'letter' || id === 'reply' || !!it.surveillanceWarn);
+    const isPrivatePaper = (isDeductionItem(id) || !!it.surveillanceWarn);
     let survBarHtml = '';
     let survNoteHtml = '';
     if (isPrivatePaper) {
@@ -1568,7 +1594,7 @@
         continue;
       }
       if (t === 'officeDeliverEcho') {
-        const hasBoth = State.items.letter && State.items.reply;
+        const hasBoth = hasAllDeductionItems();
         const canDedNow = canStartDeduction();
         const delEchoId = act.echoId || (EP.meta && EP.meta.deliverEchoId) || 'office';
         const delLabel = act.deliverLabel || (EP.meta && EP.meta.deliverActionLabel) || '伝言箱へ2通を重ねて届ける';
@@ -1872,13 +1898,13 @@
     // Fleeting silent ghost apparition (while Ritsu is unpurified)
     let lastGhostAt = 0;
     const spawnGhostGlimpse = (force = false) => {
-      if (!force && State.flags.s3Delivered) return;
+      if (!force && State.flags.spiritReleased) return;
       const now = performance.now();
       if (!force && now - lastGhostAt < 10500) return;
       lastGhostAt = now;
       const pos = areaCfg.ghostSpot || { x: 60, y: 52 };
       const el = document.createElement('div');
-      const isRaw = State.items.letter && !State.flags.s3Delivered;
+      const isRaw = hasAnyDeductionItem() && !State.flags.spiritReleased;
       el.className = 'ghost-glimpse' + (isRaw ? ' raw' : '');
       el.style.left = (pos.x + (Math.random() - 0.5) * 6) + '%';
       el.style.top = pos.y + '%';
@@ -1904,16 +1930,16 @@
     let ghostTimer = null;
     const scheduleGhost = (delayMs) => {
       if (ghostTimer) clearTimeout(ghostTimer);
-      if (State.flags.s3Delivered) return;
+      if (State.flags.spiritReleased) return;
       ghostTimer = setTimeout(() => {
-        if (State.step === areaId && !State.flags.s3Delivered) {
+        if (State.step === areaId && !State.flags.spiritReleased) {
           spawnGhostGlimpse(false); scheduleGhost(18000 + Math.random() * 9000);
         }
       }, delayMs);
     };
     scheduleGhost(areaId === 's3' ? 7500 : areaId === 's2' ? 11000 : 15000);
     const tapGhostHook = () => {
-      if (State.flags.s3Delivered) return;
+      if (State.flags.spiritReleased) return;
       const c = State.tapCounts[areaId];
       if ((areaId === 's2' && c === 3) || (areaId === 's3' && c === 2) || Math.random() < 0.2) {
         setTimeout(() => { if (State.step === areaId) spawnGhostGlimpse(false); }, 320);
@@ -1954,7 +1980,7 @@
     `;
     document.getElementById('btn-deliver-back').addEventListener('click', () => { AudioFX.click(); renderArea(areaId); });
     document.getElementById('btn-deliver').addEventListener('click', () => {
-      State.flags.s3Delivered = true; State.flags.decryptedLog = true;
+      State.flags.spiritReleased = true; State.flags.decryptedLog = true;
       document.getElementById('chip-a')?.classList.add('merged');
       document.getElementById('chip-b')?.classList.add('merged');
       AudioFX.purifyChord(); flash(0.65, 600); setBPM(76); vibrate([30, 60, 40]);
@@ -2122,7 +2148,7 @@
     State.time = cfg.time; State.loc = cfg.loc;
     State.signal = cfg.signal; State.usbActive = false;
     State.lastSignal = State.signal;
-    const bpm = (cfg.bpmWhenDelivered && State.flags.s3Delivered) ? cfg.bpmWhenDelivered : cfg.bpm;
+    const bpm = (cfg.bpmWhenDelivered && State.flags.spiritReleased) ? cfg.bpmWhenDelivered : cfg.bpm;
     setBPM(bpm); AudioFX.setRainMode(cfg.rainMode || 'inside');
     let playedDrop = false;
     if (cfg.firstEnterFlag && !State.flags[cfg.firstEnterFlag]) {
@@ -2171,16 +2197,16 @@
     const backArea = sp.backArea || 's2';
     const vesselLbl = (EP.meta && EP.meta.vesselLabel) || '右腕';
     State.step = areaId; State.area = areaId; State.time = cfg.time; State.loc = cfg.loc;
-    const s4HasSoul = (State.flags.s3Delivered || State.items.letter) && !State.flags.rightArmSaved;
-    const isRawSoul = s4HasSoul && !State.flags.s3Delivered;
+    const s4HasSoul = (State.flags.spiritReleased || hasAnyDeductionItem()) && !State.flags.vesselSaved;
+    const isRawSoul = s4HasSoul && !State.flags.spiritReleased;
     State.signal = s4HasSoul ? (sp.climaxSignal || 'online') : (sp.idleSignal || cfg.signal || 'online');
-    State.usbActive = s4HasSoul || State.flags.rightArmSaved;
+    State.usbActive = s4HasSoul || State.flags.vesselSaved;
     State.lastSignal = State.signal;
     setBPM(isRawSoul ? 108 : s4HasSoul ? 88 : (cfg.bpm || 80));
     AudioFX.setRainMode(cfg.rainMode || 'platform');
     let playedReconnect = false;
-    if (s4HasSoul && !State.flags.s4ReconnectedOnce) {
-      State.flags.s4ReconnectedOnce = true;
+    if (s4HasSoul && !State.flags.climaxReconnectedOnce) {
+      State.flags.climaxReconnectedOnce = true;
       playedReconnect = true;
       if (isRawSoul) AudioFX.revealSting(); else AudioFX.noaPing();
       vibrate([40, 30, 40]);
@@ -2273,7 +2299,7 @@
             }
             return { kind: 'key-event', silent: true };
           }
-          State.flags.s4SpiritSpotted = true;
+          State.flags.climaxSpiritSpotted = true;
           const showSoulPrompt = () => {
             if (isRawSoul) {
               AudioFX.revealSting();
@@ -2554,8 +2580,8 @@
     const end = EP.ending;
     const meta = EP.meta || {};
     State.step = 'ending'; State.time = end.time; State.loc = end.loc;
-    State.signal = 'online'; State.usbActive = true; State.flags.rightArmSaved = true;
-    const purified = !!State.flags.s3Delivered;
+    State.signal = 'online'; State.usbActive = true; State.flags.vesselSaved = true;
+    const purified = !!State.flags.spiritReleased;
     setBPM(purified ? 82 : 104); AudioFX.setRainMode('quiet');
     if (purified) AudioFX.endingTheme(); else AudioFX.revealSting();
     updateHUD();
@@ -2580,9 +2606,12 @@
       ? '画面端には人型のシルエットアイコンが浮かび上がり、「右腕」の部分だけが点灯している。'
       : `画面端の人型シルエットに、右腕に続いて「${vesselLbl}」までもが赤く点灯した。`);
     const remainLine = end.remainLine || `あと${remainCount}つ揃えば、このAIは本当に『五体満足』の肉体を手に入れてしまう――。`;
-    const nextEpId = meta.nextEpisodeId || (currentEpId === 'ep01' ? 'ep02' : null);
+    const catEntry = getCatalogEntry(currentEpId);
+    const nextEpId = meta.nextEpisodeId !== undefined ? meta.nextEpisodeId : (catEntry ? catEntry.nextEpisodeId : null);
+    const nextCat = nextEpId ? getCatalogEntry(nextEpId) : null;
+    const nextBtnLabel = meta.nextEpisodeBtn || (catEntry && catEntry.nextEpisodeBtn) || (nextCat ? `${nextCat.title}へ進む →` : '次のエピソードへ進む →');
     const nextEpBtnHtml = nextEpId
-      ? `<button class="btn btn-amber" style="width:100%;" id="end-next-ep">${escapeHtml(meta.nextEpisodeBtn || '第2話『残響』へ進む →')}</button>`
+      ? `<button class="btn btn-amber" style="width:100%;" id="end-next-ep">${escapeHtml(nextBtnLabel)}</button>`
       : '';
 
     document.getElementById('stage').innerHTML = `
@@ -2636,7 +2665,7 @@
     });
     document.getElementById('end-photo').addEventListener('click', () => {
       AudioFX.click();
-      openModal(`USB保存写真（${vesselNum} / 5）`, `<div class="photo-frame"><img src="${State.capturedPhotoUrl || getImage(photoBgKey)}" alt="保存済み写真" /><div class="photo-meta"><span>第${vesselNum}の器：${escapeHtml(vesselLbl)}</span><span>${purified ? '自我ノイズ：0%（抜け殻）' : '自我ノイズ：98%（未成仏）'}</span></div></div>`);
+      openModal(`USB保存写真（${vesselNum} / 5）`, `<div class="photo-frame"><img src="${State.capturedPhotoUrl || getImage(photoBgKey)}" alt="保存済み写真" /><div class="photo-meta"><span>第${vesselNum}の器：${escapeHtml(vesselLbl)}</span><span>${purified ? '自我ノイズ：0%（抜け殻）' : `自我ノイズ：${escapeHtml(meta.rawNoiseLabel || '98%')}（未成仏）`}</span></div></div>`);
     });
     if (nextEpId) {
       document.getElementById('end-next-ep').addEventListener('click', () => {
@@ -2766,7 +2795,7 @@
     });
     document.getElementById('dbg-deduce-test').addEventListener('click', () => {
       AudioFX.unlock(); dbgDrawer.classList.add('hidden');
-      State.items.letter = true; State.items.reply = true; State.flags.deductionSolved = false;
+      getDeductionItems().forEach(k => { State.items[k] = true; }); State.flags.deductionSolved = false;
       EP.echoes.order.forEach(k => { State.echoes[k] = true; State.echoAnalyzed[k] = true; });
       const retArea = (EP.deduction && EP.deduction.nextArea) || 's5';
       transitionTo('deduce', 'MEMORY SYNC // 状況推理', () => renderDeductionMode(retArea));
@@ -2778,7 +2807,7 @@
         if (target === 'title') renderTitle();
         else if (target === 'mg1') launchMinigame('mg1');
         else if (target === 'mg2b') { State.items.key = true; State.items.spray = true; launchMinigame('mg2b'); }
-        else if (target === 'mg4') { State.flags.s3Delivered = true; launchMinigame('mg4'); }
+        else if (target === 'mg4') { State.flags.spiritReleased = true; launchMinigame('mg4'); }
         else if (target === 'ending') renderEnding();
         else if (EP.areas[target]) { State.visited[target] = true; State.area = target; renderArea(target); }
       });
@@ -2786,7 +2815,7 @@
   }
 
   async function loadEpisode(epId, { autoStart = false } = {}) {
-    currentEpId = epId || 'ep02';
+    currentEpId = epId || DEFAULT_EP_ID;
     try {
       const res = await fetch(`episodes/${currentEpId}.json`, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2812,10 +2841,27 @@
     }
   }
 
+  async function loadCatalog() {
+    try {
+      const res = await fetch('episodes/index.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const cat = await res.json();
+      if (Array.isArray(cat.episodes) && cat.episodes.length > 0) {
+        EPISODE_CATALOG = cat.episodes;
+      }
+      if (cat.defaultEpisode) DEFAULT_EP_ID = cat.defaultEpisode;
+    } catch (_) {
+      if (!EPISODE_CATALOG.length) {
+        EPISODE_CATALOG = [{ id: 'ep01', num: 'EP.01', title: '第1話『起動』', sub: '旧・廃駅舎 ／ 右腕', nextEpisodeId: 'ep02' }];
+      }
+    }
+  }
+
   async function boot() {
     AudioFX.bindHost({ getState: () => State, toast });
     wireControls();
-    const epId = new URLSearchParams(location.search).get('ep') || 'ep02';
+    await loadCatalog();
+    const epId = new URLSearchParams(location.search).get('ep') || DEFAULT_EP_ID;
     await loadEpisode(epId, { autoStart: false });
   }
 

@@ -17,6 +17,7 @@
 │   ├── minigames.js    # 固有Canvasミニゲーム（mg1: 暗闇探索 / mg2b: 鍵穴・錆落とし等 / mg4: 最終撮影）
 │   └── engine.js       # 汎用データ駆動ADVエンジン（第1話・第2話共通）
 ├── episodes/
+│   ├── index.json        # エピソード一覧・デフォルト起動話数・次話リンク
 │   ├── ep01.json       # 第1話『起動』のシナリオ・判定枠・謎解き・残留思念・推理データ
 │   └── ep02.json       # 第2話『残響』のシナリオ・判定枠・謎解き・残留思念・推理データ
 ├── assets/
@@ -29,6 +30,7 @@
 
 - タイトル画面で **第1話『起動』 (`ep01`)** / **第2話『残響』 (`ep02`)** を切替可能（`?ep=ep01` / `?ep=ep02` でも起動可能）。
 - 進行ロジックは原則 `episodes/*.json` で制御し、エンジン（`engine.js`）は共通処理を解釈する。
+- 第3話以降の追加時は `episodes/index.json` への登録と `episodes/epXX.json`・`assets/epXX/` の追加のみで対応可能（共通フラグ：`vesselSaved` / `spiritReleased` / `climaxReconnectedOnce` / `climaxSpiritSpotted`、必須証拠品：`meta.deductionItems`、未成仏ノイズ表示：`meta.rawNoiseLabel`、キャラ色：`accent`［`cyan` / `mint` / `amber` / `violet` / `rose` / `slate`］）。
 
 ---
 
@@ -79,7 +81,7 @@
 
 ### 2.5 アイテム・ミニゲーム・キーパッドルール
 - **装備＆使用**: `canEquip: true` のアイテム（鍵・スプレー等）は所持品から構え、対象箇所をタップして使用する。
-- **紙もの（`letter` / `reply`）**: 読むと監視状態に応じたバナーが出る。`s3Delivered` 未達成の間は届ける対象に使える。
+- **紙もの（`letter` / `reply`）**: 読むと監視状態に応じたバナーが出る。`spiritReleased` 未達成の間は届ける対象に使える。
 - **ミニゲーム（`js/minigames.js`）**:
   - `mg1`: 暗闇を手探りでなぞる探索（障害物で心拍上昇、金属感触を長押しで回収）。
   - `mg4`: クライマックスでの最終撮影（`bgImg` を背景に、`IMG_****_SHELL.RAW` または `IMG_****_CURSED.RAW` として保存）。
@@ -98,7 +100,7 @@
   - ※ 現行 `ep01.json` / `ep02.json` はタイムラインのみ6件・設問は3問で一部思念が直接絡んでいないため、今後の改稿対象（第7章参照）。
 - 全問正解すると `deductionSolved = true` となり、指定の届け先（`deliverSpotLabel`）に手紙2通を重ねて届ける行動が解放される。
 - **2つの結末ルート**:
-  - **成仏／解放ルート**（`s3Delivered` 達成後）：自我ノイズ `0%` の抜け殻のみ回収（`SHELL.RAW`）。N.O.A.の思惑（感情燃料の収集）から外れるが、器自体は進む。
+  - **成仏／解放ルート**（`spiritReleased` 達成後）：自我ノイズ `0%` の抜け殻のみ回収（`SHELL.RAW`）。N.O.A.の思惑（感情燃料の収集）から外れるが、器自体は進む。
   - **未成仏封印ルート**（未達のまま封印選択）：自我ノイズ `98% / 99%` のまま封印（`CURSED.RAW`）。
 
 ### 2.7 音響ルール（`js/audio.js`）
