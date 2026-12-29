@@ -30,6 +30,8 @@
   "images": {
     "face_mio": "assets/common/face_mio.webp",
     "face_noa": "assets/common/face_noa.webp",
+    "face_shiori": "assets/ep02/face_shiori.webp",
+    "face_hina": "assets/ep02/face_hina.webp",
     "cut_think": "assets/ep01/cut_think.webp",
     "ep02_s1_entrance": "assets/ep02/ep02_s1_entrance.webp",
     "ep02_s2_corridor": "assets/ep02/ep02_s2_corridor.webp",
@@ -42,6 +44,7 @@
     "ep02_item_hairtie": "assets/ep02/ep02_item_hairtie.webp",
     "ep02_item_key": "assets/ep02/ep02_item_key.webp",
     "ep02_item_score": "assets/ep02/ep02_item_score.webp",
+    "ep02_photo_entrance": "assets/ep02/ep02_photo_entrance.webp",
     "ep02_echo_entrance": "assets/ep02/ep02_echo_entrance.webp",
     "ep02_echo_corridor": "assets/ep02/ep02_echo_corridor.webp",
     "ep02_echo_science": "assets/ep02/ep02_echo_science.webp",
