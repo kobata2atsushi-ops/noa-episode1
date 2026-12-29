@@ -1,5 +1,5 @@
 {
-  "defaultEpisode": "ep03",
+  "defaultEpisode": "ep04",
   "episodes": [
     {
       "id": "ep01",
@@ -22,6 +22,14 @@
       "num": "EP.03",
       "title": "第3話『呼び出し音』",
       "sub": "廃病院 ／ 第3の魂",
+      "nextEpisodeId": "ep04",
+      "nextEpisodeBtn": "第4話『404号室』へ進む →"
+    },
+    {
+      "id": "ep04",
+      "num": "EP.04",
+      "title": "第4話『404号室』",
+      "sub": "古い団地 ／ 第4の魂",
       "isNew": true,
       "nextEpisodeId": null
     }

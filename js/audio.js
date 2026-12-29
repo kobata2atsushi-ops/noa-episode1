@@ -515,6 +515,38 @@
       });
     },
 
+    intercomChime() {
+      this._play('sfx', () => {
+        // Classic dull Japanese apartment "Pin-Poon..." intercom chime
+        [{ f: 659.25, d: 0.0, len: 0.55 }, { f: 523.25, d: 0.42, len: 0.95 }].forEach(n => {
+          this._bellNote(n.f, n.d, n.len, 0.14, 'triangle', true);
+        });
+      });
+    },
+
+    mailFlap() {
+      this._play('sfx', () => {
+        // Hollow metallic "clack" of a door mail slot closing
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, t);
+        osc.frequency.exponentialRampToValueAtTime(75, t + 0.09);
+        g.gain.setValueAtTime(0.18, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t); osc.stop(t + 0.12);
+        const osc2 = this.ctx.createOscillator(), g2 = this.ctx.createGain();
+        osc2.type = 'square';
+        osc2.frequency.setValueAtTime(640, t + 0.04);
+        osc2.frequency.exponentialRampToValueAtTime(190, t + 0.08);
+        g2.gain.setValueAtTime(0.05, t + 0.04);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        osc2.connect(g2); g2.connect(this.master);
+        osc2.start(t + 0.04); osc2.stop(t + 0.10);
+      });
+    },
+
     revealSting() {
       this._play('drop', () => {
         this._subSwell(73.42, 0, 1.6, 0.28);

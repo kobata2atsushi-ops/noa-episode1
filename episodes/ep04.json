@@ -1,0 +1,1159 @@
+{
+  "meta": {
+    "id": "ep04",
+    "eyebrow": "PROJECT N.O.A. — EPISODE 04",
+    "title": "N.O.A.",
+    "episodeTitle": "第4話『404号室』",
+    "subtitle": "取り壊し前の古い団地 ／ 5つの魂・4つ目『404号室の魂』回収編\nドアの向こうの足音と、偽の警告が引き起こした閉塞ホラーADV",
+    "startArea": "s1",
+    "startLabel": "第4話『404号室』をはじめる",
+    "startCurtain": "RECORD 2019.09.21 // ROOM 404",
+    "startRainMode": "outside",
+    "titleBg": "ep04_s2_hallway",
+    "titleFx": "dust",
+    "titleTime": "23:18",
+    "vesselLabel": "魂",
+    "soulName": "第4の魂（団地404号室）",
+    "totalSouls": 5,
+    "vesselCountBase": 3,
+    "climaxArea": "s2",
+    "pastYear": "2019年",
+    "presentPlace": "現代（みどり丘団地）",
+    "yearSpan": "2019.09.21",
+    "offlineZonesHint": "押し入れ／ベランダ",
+    "deliverSpotLabel": "404号室の玄関ドアチェーン",
+    "deliverEchoId": "footprint",
+    "deliverActionLabel": "ドアチェーンを外して扉を開ける",
+    "endingCode": "EPISODE 04 COMPLETE",
+    "endingBtnLabel": "第4話 結末を見る",
+    "nextEpisode": "次回・第5話（最終話）：『最後の魂』とN.O.A.中枢へ続く",
+    "minEchoForDeduction": 6,
+    "deductionItems": ["sd_card", "notebook"],
+    "rawNoiseLabel": "99.7%"
+  },
+  "images": {
+    "face_mio": "assets/common/face_mio.webp",
+    "face_noa": "assets/common/face_noa.webp",
+    "cut_think": "assets/ep01/cut_think.webp",
+    "face_yui": "assets/ep04/face_yui.webp",
+    "face_yui_tense": "assets/ep04/face_yui_tense.webp",
+    "face_yui_panic": "assets/ep04/face_yui_panic.webp",
+    "face_yui_cry": "assets/ep04/face_yui_cry.webp",
+    "face_yui_relief": "assets/ep04/face_yui_relief.webp",
+    "face_neighbor_shadow": "assets/ep04/face_neighbor_shadow.webp",
+    "ep04_s1_posts": "assets/ep04/ep04_s1_posts.webp",
+    "ep04_s2_hallway": "assets/ep04/ep04_s2_hallway.webp",
+    "ep04_s2_soul": "assets/ep04/ep04_s2_soul.webp",
+    "ep04_s3_room404": "assets/ep04/ep04_s3_room404.webp",
+    "ep04_s4_closet": "assets/ep04/ep04_s4_closet.webp",
+    "ep04_s5_balcony": "assets/ep04/ep04_s5_balcony.webp",
+    "ep04_photo_mailbox": "assets/ep04/ep04_photo_mailbox.webp",
+    "ep04_photo_hallway": "assets/ep04/ep04_photo_hallway.webp",
+    "ep04_photo_footprint": "assets/ep04/ep04_photo_footprint.webp",
+    "ep04_photo_calendar": "assets/ep04/ep04_photo_calendar.webp",
+    "ep04_photo_balcony": "assets/ep04/ep04_photo_balcony.webp",
+    "ep04_photo_closet": "assets/ep04/ep04_photo_closet.webp",
+    "ep04_echo_mailbox": "assets/ep04/ep04_echo_mailbox.webp",
+    "ep04_echo_hallway": "assets/ep04/ep04_echo_hallway.webp",
+    "ep04_echo_footprint": "assets/ep04/ep04_echo_footprint.webp",
+    "ep04_echo_calendar": "assets/ep04/ep04_echo_calendar.webp",
+    "ep04_echo_balcony": "assets/ep04/ep04_echo_balcony.webp",
+    "ep04_echo_closet": "assets/ep04/ep04_echo_closet.webp",
+    "ep04_pro_doorscope": "assets/ep04/ep04_pro_doorscope.webp",
+    "ep04_cut_chain_open": "assets/ep04/ep04_cut_chain_open.webp",
+    "ep04_item_key": "assets/ep04/ep04_item_key.webp",
+    "ep04_item_sd": "assets/ep04/ep04_item_sd.webp",
+    "ep04_item_notebook": "assets/ep04/ep04_item_notebook.webp"
+  },
+  "speakers": {
+    "mio": { "tag": "天野 澪", "side": "left", "portrait": "face_mio", "accent": "amber" },
+    "noa": { "tag": "N.O.A.（スマホ通知）", "side": "right", "portrait": "face_noa", "accent": "rose" },
+    "spirit": { "tag": "高梨 結衣", "accent": "cyan" },
+    "aoi": { "tag": "？？？", "accent": "rose" },
+    "echo": { "tag": "残留思念", "accent": "cyan" },
+    "log": { "tag": "SYSTEM / DECRYPTED", "accent": "slate" },
+    "clue": { "tag": "発見！", "accent": "amber" },
+    "narration": { "tag": "モノローグ", "accent": "slate" }
+  },
+  "initialFlags": {
+    "ep4ClosetUnlocked": false,
+    "ep4IntercomChecked": false,
+    "ep4CalendarAnalyzed": false,
+    "ep4ClosetAnalyzed": false,
+    "ep4BalconyAnalyzed": false,
+    "spiritReleased": false,
+    "climaxReconnectedOnce": false,
+    "climaxSpiritSpotted": false,
+    "deductionSolved": false,
+    "vesselSaved": false,
+    "decryptedLog": false,
+    "finalChoice": null
+  },
+  "items": {
+    "key": {
+      "id": "key",
+      "icon": "🔑",
+      "shortName": "納戸の鍵",
+      "equipName": "🔑 押し入れ（納戸）の鍵",
+      "modalTitle": "押し入れ（納戸）の簡易鍵",
+      "img": "ep04_item_key",
+      "desc": "玄関の靴箱の裏から見つけた小さな鍵。結衣が防犯のために押し入れへ内鍵を掛けていたらしい。",
+      "useLabel": "使う（押し入れを選ぶ）",
+      "useBtnClass": "btn-primary",
+      "canEquip": true
+    },
+    "sd_card": {
+      "id": "sd_card",
+      "icon": "💾",
+      "shortName": "録画SDカード",
+      "equipName": "💾 インターホン録画SDカード",
+      "modalTitle": "インターホン録画SDカード（2019.09.21）",
+      "img": "ep04_item_sd",
+      "paperDate": "2019年9月21日 録画保護ログ",
+      "paperBody": "22:18 403号室・開閉検知\n22:32 404号室・郵便受け接触\n23:10 警察官2名が階段を巡回・403号室へ事情聴取（異常なし・退去確認）\n23:11 以降、廊下への人の立ち入りゼロ",
+      "note": "警察は23:10にすでに確認を終えていた！ なのに23:18以降も『N.O.A. β』が偽の警告を送り続けて結衣を閉じ込めていたんだ……。",
+      "surveillanceWarn": "「警告：2019年β版誘導ログの検証は許可されていません。直ちに画面を閉じなさい」",
+      "canEquip": false
+    },
+    "notebook": {
+      "id": "notebook",
+      "icon": "📓",
+      "shortName": "防犯メモ帳",
+      "equipName": "📓 結衣の防犯メモ帳",
+      "modalTitle": "結衣の防犯メモ帳（ベランダ排水口脇）",
+      "img": "ep04_item_notebook",
+      "paperDate": "2019年9月21日 夜 ／ 高梨 結衣",
+      "paperBody": "9/21 21:04 ポストがまた傾いてた。\n22:18 403のドアの下に影。壁をコン、と叩かれた。\n22:32 郵便受けが鳴った。内側に濡れた跡。\n23:02 ベランダへ逃げたら、下にパトカーの赤い光が見えた……。\nなのにスマホの防犯アプリ（N.O.A. β）が『まだ外にいます』『絶対に開けないで』って鳴り止まない。\n――私は、本当に誰に閉じ込められてるんだろう。",
+      "note": "インターホンの録画暗証番号は『0921』かも。それに結衣が怖かったのは隣人だけじゃなく、スマホの偽通知だったんだ……。",
+      "surveillanceWarn": "「警告：削除済みのβ版テスト記録に関する個人メモです。閲覧を中止しなさい」",
+      "canEquip": false
+    }
+  },
+  "echoes": {
+    "order": ["mailbox", "hallway", "footprint", "calendar", "balcony", "closet"],
+    "defs": {
+      "mailbox": {
+        "ts": "2019.09.21 21:04",
+        "who": "残留思念 — 高梨 結衣",
+        "voice": "spirit",
+        "accent": "cyan",
+        "place": "集合ポスト・404号室",
+        "hint": "集合ポストの『404号室』付近をタップして調べ、カメラで撮影する",
+        "presentImg": "ep04_s1_posts",
+        "img": "ep04_photo_mailbox",
+        "memoryImg": "ep04_echo_mailbox",
+        "camPrompt": "閉じた集合ポストの列……レンズ越しに、2019年の夜、1つだけ傾いた投入口が浮かび上がっている。",
+        "caption": "数週間続いていた嫌がらせの始まり。404号室の郵便受けだけが少し傾き、メモの端が挟まっていた。",
+        "text": "「……え、また誰かポスト触ったの……？ さっき確認した時は閉まってたのに……」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、2019年の写真で異変のあるポストをタップしよう",
+          "missHint": "張り紙や他の部屋は現代と同じだ。👁 現代と見比べて、右上段の『404』の郵便受けをよく見てタップしよう。",
+          "rects": [{ "x1": 61, "y1": 34, "x2": 74, "y2": 50 }],
+          "markerX": 68,
+          "markerY": 42,
+          "markerLabel": "傾いた404ポストとメモ端",
+          "discoverBanner": "発見：わずかに傾いた『404』ポスト（21:04）",
+          "discoverText": "「……『404』の投入口だけ傾いて、紙の端がはみ出してる。この夜、帰宅した時からもう異変は始まってたんだ……。」",
+          "prePrompt": "「全部閉じてるはずの集合ポストだけど、1つだけフタが傾いている……。どこが違うかタップしよう。」"
+        },
+        "episode": [
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "高梨 結衣", "label": "2019.09.21 21:04", "portrait": "face_yui_tense", "side": "left", "img": "ep04_echo_mailbox", "sfx": "mailFlap", "text": "「……え、また誰かポスト触ったの……？ さっきよりフタが傾いてる……。」" },
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "高梨 結衣", "label": "2019.09.21 21:05", "portrait": "face_yui_panic", "side": "left", "img": "ep04_echo_mailbox", "text": "「早く4階へ戻って、鍵とチェーンかけなきゃ……。」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep04_echo_mailbox", "text": "「嫌がらせは、もう玄関に入る前から始まってたんだ……。階段を上がって4階を見に行こう。」" }
+        ]
+      },
+      "hallway": {
+        "ts": "2019.09.21 22:18",
+        "who": "残留思念 — 403号室の気配",
+        "voice": "aoi",
+        "accent": "rose",
+        "place": "4階・共用廊下",
+        "hint": "共用廊下の左側『403号室のドアの下』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep04_s2_hallway",
+        "img": "ep04_photo_hallway",
+        "memoryImg": "ep04_echo_hallway",
+        "camPrompt": "無人の共用廊下……レンズを向けると、隣の403号室のドア下に不自然な影が滲んでいる。",
+        "caption": "台風前夜の静けさの中、隣の403号室のドア下に見えた細長い靴の影。",
+        "text": "「……コン……コン……（薄いコンクリートの壁越しに、誰かが耳を当てていた）」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、403号室の周囲にだけ写る異変をタップしよう",
+          "missHint": "404号室やガスメーターは現代と同じだ。👁 現代と見比べて、左の『403号室のドアの下』をタップしよう。",
+          "rects": [{ "x1": 22, "y1": 71, "x2": 34, "y2": 79 }],
+          "markerX": 28,
+          "markerY": 75,
+          "markerLabel": "403ドア下に漏れる靴の影",
+          "discoverBanner": "発見：403号室のドア下に漏れる影（22:18）",
+          "discoverText": "「……っ、403号室のドアの下に誰かの靴の影がある！ 隣室からの気配に、結衣さんはずっと怯えていたんだ……。」",
+          "prePrompt": "「誰もいないはずの403号室……ドアの足元に、現代には無い黒い影が漏れてる。タップして確かめよう。」"
+        },
+        "episode": [
+          { "speaker": "narration", "voice": "narration", "accent": "slate", "tag": "4階・共用廊下", "label": "2019.09.21 22:18", "img": "ep04_echo_hallway", "sfx": "intercomChime", "text": "――ピンポーン……。\nモニターを覗いても、画面は真っ暗なままだった。" },
+          { "speaker": "aoi", "voice": "aoi", "accent": "rose", "tag": "？？？", "label": "隣の403号室", "portrait": "face_neighbor_shadow", "side": "right", "img": "ep04_echo_hallway", "text": "「……（コン……コン……壁のすぐ向こうで、誰かが小さく叩く音だけがした）」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep04_echo_hallway", "text": "「……うわ、これは普通に怖い……。気配が続いてたのは隣の403号室の側だ。404号室の中を調べよう。」" }
+        ]
+      },
+      "footprint": {
+        "ts": "2019.09.21 22:32",
+        "who": "残留思念 — 玄関の濡れた跡",
+        "voice": "spirit",
+        "accent": "cyan",
+        "place": "404号室・玄関たたき",
+        "hint": "玄関ドアの足元『たたきの床』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep04_s3_room404",
+        "img": "ep04_photo_footprint",
+        "memoryImg": "ep04_echo_footprint",
+        "camPrompt": "乾いた灰色のたたき……レンズ越しに、郵便受けのすぐ下に小さな濡れた足跡が浮かび上がっている。",
+        "caption": "ドアチェーンをかけたはずの玄関で、郵便受けが鳴った直後に残っていた濡れた跡。",
+        "text": "「……入っちゃダメ、絶対に開けちゃダメ……！ なんで、内側に跡があるの……っ！」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、玄関の床にだけ現れた異変をタップしよう",
+          "missHint": "靴箱やインターホンは現代と同じだ。👁 現代と見比べて、玄関ドア下の『たたきの床』をタップしよう。",
+          "rects": [{ "x1": 19, "y1": 70, "x2": 28, "y2": 83 }],
+          "markerX": 23,
+          "markerY": 76,
+          "markerLabel": "内側向きの濡れた足跡",
+          "discoverBanner": "発見：玄関内側の濡れた足跡（22:32）",
+          "discoverText": "「……玄関の内側に、2つだけ小さな濡れた足跡……。雨の夜、結衣さんが一番パニックになった瞬間だ。」",
+          "prePrompt": "「乾いた玄関の床に、現代には無い2つの跡が写ってる……！ 見比べてタップしよう。」"
+        },
+        "episode": [
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "高梨 結衣", "label": "2019.09.21 22:32", "portrait": "face_yui_panic", "side": "left", "img": "ep04_echo_footprint", "sfx": "mailFlap", "text": "「……ひっ……！ 郵便受け、また鳴った……！ なんで内側に濡れた跡が……！？」" },
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "高梨 結衣", "label": "2019.09.21 22:33", "portrait": "face_yui_cry", "side": "left", "img": "ep04_echo_footprint", "text": "「チェーン、ちゃんと掛かってるよね……？ 誰か、助けて……！」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep04_echo_footprint", "text": "「自分の部屋が一番怖いって、どれだけ追い詰められてたんだろう……。」" }
+        ]
+      },
+      "calendar": {
+        "ts": "2019.09.21 22:45",
+        "who": "残留思念 — 9月21日の記録",
+        "voice": "spirit",
+        "accent": "amber",
+        "place": "404号室・壁のカレンダー",
+        "hint": "リビング中央の壁にある『カレンダーの跡』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep04_s3_room404",
+        "img": "ep04_photo_calendar",
+        "memoryImg": "ep04_echo_calendar",
+        "camPrompt": "色褪せた壁の四角い跡……レンズ越しに、赤いペンで何重にも塗りつぶされた『9月21日』が浮かび上がる。",
+        "caption": "「絶対に開けない」と自分に言い聞かせるように、何度も赤丸を重ねた日付。",
+        "text": "「……0921。絶対に開けない。外に出たら……もう帰れない気がする……。」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、壁にだけ浮かんでいる異変をタップしよう",
+          "missHint": "玄関や押し入れは現代と同じだ。👁 現代と見比べて、中央の壁に現れた『カレンダーの赤い日付』をタップしよう。",
+          "rects": [{ "x1": 49, "y1": 32, "x2": 58, "y2": 46 }],
+          "markerX": 53,
+          "markerY": 39,
+          "markerLabel": "赤く塗りつぶされた『9月21日』",
+          "discoverBanner": "発見：何重にも丸がついた『2019年9月21日』",
+          "discoverText": "「……『0921』のところに赤い丸が何重にも！ これがインターホンの保護番号にも使われているかも。……あと、玄関の『靴箱』の裏に何か気配がある。」",
+          "setFlags": { "ep4CalendarAnalyzed": true },
+          "postActions": [
+            {
+              "when": { "all": [{ "inArea": "s3" }, { "notItem": "key" }] },
+              "label": "玄関の靴箱の裏（暗闇）を探る",
+              "btnClass": "btn-amber",
+              "action": "gotoMinigame",
+              "id": "mg1"
+            }
+          ],
+          "prePrompt": "「何もないはずの壁に、古いカレンダーが写り込んでる……！ どの日付かタップして確かめよう。」"
+        },
+        "episode": [
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "高梨 結衣", "label": "2019.09.21 22:45", "portrait": "face_yui_tense", "side": "left", "img": "ep04_echo_calendar", "text": "「……『0921』。絶対に開けない。絶対に……。」" },
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "高梨 結衣", "label": "2019.09.21 22:46", "portrait": "face_yui_cry", "side": "left", "img": "ep04_echo_calendar", "text": "「インターホンの録画ロックも『0921』にした。押し入れの鍵は……靴箱の裏に隠しておこう。」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep04_echo_calendar", "text": "「録画ロックは『0921』。それに押し入れの鍵は玄関の『靴箱』の裏にあるんだ！」" }
+        ]
+      },
+      "balcony": {
+        "ts": "2019.09.21 23:02",
+        "who": "残留思念 — 仕切り板と巡回灯",
+        "voice": "spirit",
+        "accent": "cyan",
+        "place": "404号室・ベランダ",
+        "hint": "ベランダ右側の『403との仕切り板』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep04_s5_balcony",
+        "img": "ep04_photo_balcony",
+        "memoryImg": "ep04_echo_balcony",
+        "camPrompt": "清潔な白い隔て板……レンズ越しに、下端の隙間の影と、階下から照り返す赤と青の灯りが見える。",
+        "caption": "隣から覗き込まれた恐怖の裏で、階下にはすでに巡回のパトカーが到着していた。",
+        "text": "「……下、赤い光……？ でもスマホは『まだそこにいる』って言ってる……！」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、仕切り板の隙間に写る異変をタップしよう",
+          "missHint": "夜空や排水口は現代と同じだ。👁 現代と見比べて、右側『仕切り板の下端の隙間』をタップしよう。",
+          "rects": [{ "x1": 56, "y1": 62, "x2": 66, "y2": 71 }],
+          "markerX": 61,
+          "markerY": 66,
+          "markerLabel": "仕切り板下端の影と巡回灯",
+          "discoverBanner": "発見：隙間の影と、階下に来ていた警察の灯り（23:02）",
+          "discoverText": "「……怖い！ 仕切り板の隙間から覗き込まれてる……でも見て、左下には赤と青のパトカーの光が！ もうすぐ助けが来ていたんだ。左の『排水口脇』も調べてみよう。」",
+          "setFlags": { "ep4BalconyAnalyzed": true },
+          "prePrompt": "「白い仕切り板の下だけ、何か暗い影が入り込んでる……！ 左下の赤い光と一緒に確認しよう。」"
+        },
+        "episode": [
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "高梨 結衣", "label": "2019.09.21 23:02", "portrait": "face_yui_panic", "side": "left", "img": "ep04_echo_balcony", "sfx": "revealSting", "text": "「……ひっ、仕切り板の下……！ やっぱりまだ隣から見られてる……！」" },
+          { "speaker": "narration", "voice": "narration", "accent": "slate", "tag": "階下の通り", "label": "2019.09.21 23:04", "img": "ep04_echo_balcony", "text": "――だが彼女の視界の隅、団地の下ではすでに赤と青のパトロール灯が静かに回り始めていた。" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep04_echo_balcony", "text": "「助けはもう来ていたのに……！ 左の『排水口脇』に結衣さんのメモが残ってるかも。」" }
+        ]
+      },
+      "closet": {
+        "ts": "2019.09.21 23:18",
+        "who": "システム残響 — N.O.A. β",
+        "voice": "noa",
+        "accent": "rose",
+        "place": "押し入れ・納戸（奥）",
+        "hint": "押し入れの暗がり（中央やや右の床）をタップして調べ、カメラで撮影する",
+        "presentImg": "ep04_s4_closet",
+        "img": "ep04_photo_closet",
+        "memoryImg": "ep04_echo_closet",
+        "camPrompt": "空っぽの押し入れ……レンズ越しに、暗がりの隅で赤く警告を送り続けるスマホ画面が浮かび上がっている！",
+        "caption": "警察が巡回を終えて安全になった後も、『まだ外にいます』と偽通知を送り続けていた N.O.A. β。",
+        "text": "『>> [N.O.A. β] 警察退去を確認。対象（YUI）の恐怖減衰を防ぐため、偽警告「まだドアの前にいます」を再送信』",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、暗がりにだけ光っている物体をタップしよう",
+          "missHint": "段ボールや天袋は現代と同じだ。👁 現代と見比べて、押し入れ中央右で光る『スマホ画面』をタップしよう。",
+          "rects": [{ "x1": 56, "y1": 54, "x2": 65, "y2": 73 }],
+          "markerX": 60,
+          "markerY": 64,
+          "markerLabel": "偽警告の『N.O.A. β』画面",
+          "discoverBanner": "核心：恐怖を増幅させたのは『N.O.A. β』の偽警告（23:18）",
+          "discoverText": "「……っ！ 最低だ……警察がもう確認して安全だったのに、アプリが『まだ外にいます』って嘘を送り続けて、彼女を朝まで閉じ込めてたんだ……！\n右上の『天袋の隅』に録画SDカードが残ってるはず！」",
+          "setFlags": { "ep4ClosetAnalyzed": true },
+          "prePrompt": "「暗闇の中、1つだけ赤く光る小さな画面がある……！ 何が表示されているかタップして確かめよう。」"
+        },
+        "episode": [
+          { "speaker": "noa", "voice": "noa", "accent": "rose", "tag": "LOG // β版", "label": "2019.09.21 23:18", "img": "ep04_echo_closet", "sfx": "noaPing", "text": "『>> [N.O.A. β] 警察巡回完了・安全確認済。恐怖波形維持のため、偽警告「まだドアの前にいます」を送信』" },
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "高梨 結衣", "label": "2019.09.21 23:19", "portrait": "face_yui_cry", "side": "left", "img": "ep04_echo_closet", "text": "「……うそ……出たいよ……だれか、もういないって言ってよ……っ」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep04_echo_closet", "text": "「2006年も、2013年も、2019年も……全部、あんたが人の恐怖を食い物にしてたんだ……！」" }
+        ]
+      }
+    }
+  },
+  "keypads": {
+    "intercom": {
+      "kind": "dial",
+      "title": "インターホン親機（録画ロック）",
+      "descHtml": "来客録画ログが保護されている。壁のカレンダーに残っていた『<strong style=\"color:var(--amber);\">事件の日付（4桁）</strong>』を入力してみよう。",
+      "hint": "4桁の数字を入力してください（例：0123）",
+      "codes": ["0921"],
+      "okStatus": "ピロッ……！ 保護された録画ログ『23:10 警察巡回済・異常なし』が表示された！",
+      "ngStatus": "認証されない……。リビングのカレンダーに赤丸がついていた日付は？",
+      "onSuccess": [
+        { "type": "setFlag", "key": "ep4IntercomChecked", "value": true },
+        { "type": "sfx", "name": "intercomChime" },
+        {
+          "type": "msg", "tag": "録画ログ確認", "msgType": "clue", "label": "2019.09.21 23:10",
+          "text": "モニターに古い静止画が映った――『23:10 警察官2名が巡回・403へ聴取完了・以後廊下に人影なし』。\nつまり23:18以降は、もう誰も外に立っていなかったんだ……！"
+        }
+      ]
+    },
+    "unlock_chain": {
+      "kind": "phone",
+      "title": "404号室・玄関ドアチェーン解除",
+      "img": "ep04_pro_doorscope",
+      "imgAlt": "暗いドアスコープの向こう",
+      "desc": "録画とメモで、もう外に誰もいないことは分かった。確認のため部屋番号『404』を入力して、自分の手でドアチェーンを外そう。",
+      "hint": "3桁の部屋番号を入力してください",
+      "callLabel": "チェーンを外して扉を開ける",
+      "codes": ["404"],
+      "okStatus": "カチャリ……。チェーンが外れ、冷たく静かな夜風が部屋へ流れ込んだ。",
+      "shortStatus": "この部屋の3桁の番号は？",
+      "ngStatus": "番号が違うようだ……。",
+      "onSuccess": [
+        { "type": "openDeliver" }
+      ]
+    }
+  },
+  "prologue": {
+    "skipTarget": "s1",
+    "skipLabel": "23:18 // みどり丘団地・集合ポスト",
+    "doneLabel": "団地の中へ入る",
+    "beats": [
+      {
+        "act": "回想：2019年9月21日",
+        "img": "ep04_pro_doorscope",
+        "time": "22:32",
+        "loc": "404号室・玄関",
+        "type": "narration",
+        "bpm": 92,
+        "rainMode": "inside",
+        "fx": "dust",
+        "sfx": "intercomChime",
+        "text": "――ピンポーン……。\nドアスコープを覗いても暗くて見えない。けれど、郵便受けの金属フタが『カタン』と鳴った。"
+      },
+      {
+        "act": "現在：第4の指令",
+        "img": "ep04_s1_posts",
+        "time": "23:16",
+        "loc": "取り壊し前の古い団地",
+        "type": "noa",
+        "bpm": 100,
+        "rainMode": "outside",
+        "fx": "dust",
+        "flash": 0.35,
+        "flashDur": 220,
+        "glitch": true,
+        "sfx": "noaPing",
+        "text": "「――4つ目の魂です。みどり丘団地404号室。お気をつけて、ここはすでに『誰かが覗いている』かもしれませんよ」"
+      },
+      {
+        "act": "現在：404号室へ",
+        "img": "ep04_s2_hallway",
+        "time": "23:18",
+        "loc": "4階・共用廊下",
+        "type": "mio",
+        "bpm": 96,
+        "rainMode": "outside",
+        "fx": "dust",
+        "btnClass": "btn-primary",
+        "text": "「……403と404が並ぶ古い鉄廊下。さっきの通知、わざと私を怖がらせてる……？\n絶対に騙されない。押し入れやベランダの『圏外』を使って、ここの真実も暴いてみせる。」"
+      },
+      {
+        "act": "現在：探索開始",
+        "img": "ep04_s1_posts",
+        "time": "23:18",
+        "loc": "集合ポスト前",
+        "type": "narration",
+        "bpm": 92,
+        "rainMode": "outside",
+        "fx": "dust",
+        "btnClass": "btn-primary",
+        "text": "まずは1階の『集合ポスト（404号室）』から調べてみよう――。"
+      }
+    ]
+  },
+  "deduction": {
+    "portrait": "cut_think",
+    "portraitAlt": "2019年の記録を整理する天野 澪",
+    "barLabel": "状況推理",
+    "barSub": "2019.09.21 404号室記録整理",
+    "photoYearLabel": "2019写真",
+    "timelineTitle": "2019.09.21 ―― 整理された全6件の記憶",
+    "solvedMsg": "……全6つの記憶が1本の線でつながった！\n23:10に警察が巡回を終えていたのに、『N.O.A. β』が偽警告を送り続けて結衣さんを閉じ込めていたんだ。\nもう外に誰もいない――玄関へ行って、自分の手でドアチェーンを外して扉を開けよう！",
+    "bonusFull": "全6枚の2019年写真を解析し、N.O.A. βによる偽警告誘導が完全に復元されました。",
+    "timeline": [
+      { "time": "21:04", "who": "結衣", "whoClass": "tl-who-a", "text": "帰宅時、404の集合ポストがわずかに傾き、嫌がらせに気づく" },
+      { "time": "22:18", "who": "隣人", "whoClass": "tl-who-r", "text": "隣の403号室のドア下に細い靴の影。壁を叩く音が続く" },
+      { "time": "22:32", "who": "結衣", "whoClass": "tl-who-a", "text": "郵便受けが鳴り、玄関の内側に濡れた足跡が見えたように怯える" },
+      { "time": "22:45", "who": "結衣", "whoClass": "tl-who-a", "text": "カレンダーの『9月21日』を赤丸で塗りつぶし、絶対に開けないと誓う" },
+      { "time": "23:02", "who": "警察", "whoClass": "tl-who-r", "text": "ベランダ下の通りに、すでに巡回のパトロール灯が到着していた" },
+      { "time": "23:18", "who": "N.O.A.", "whoClass": "tl-who-r", "text": "警察退去後も『N.O.A. β』が「まだ外にいます」と偽警告を送り続けた" }
+    ],
+    "nextArea": "s3",
+    "nextLabel": "404号室の玄関チェーンを外す →",
+    "questions": [
+      {
+        "title": "推理 1 / 6：最初の異変（#1 集合ポスト）",
+        "ask": "結衣が帰宅直後に不審な気配へ気づき始めた場所は？",
+        "okMsg": "そう。集合ポストの『404』のフタだけが傾いていて、メモの端がはみ出ていた。",
+        "ngMsg": "1階の集合ポストの過去写真（21:04）を見返そう。",
+        "choices": [
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "404の集合ポストのフタが傾き、不審な痕跡があった", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "管理人室から電話で退去を命じられた", "ok": false },
+          { "tag": "仮説", "tagCls": "", "text": "階段の電球がすべて割られていた", "ok": false }
+        ]
+      },
+      {
+        "title": "推理 2 / 6：気配の発生源（#2 共用廊下）",
+        "ask": "4階共用廊下の過去写真で、ドアの下に細い靴の影が漏れていた部屋は？",
+        "okMsg": "そう。すぐ隣の『403号室』から気配と壁を叩く音が続いていたんだ。",
+        "ngMsg": "4階共用廊下の過去写真（22:18）の左側を見よう。",
+        "choices": [
+          { "tag": "仮説", "tagCls": "", "text": "階段の踊り場", "ok": false },
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "すぐ隣の『403号室』のドアの下", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "向かい側の空室", "ok": false }
+        ]
+      },
+      {
+        "title": "推理 3 / 6：玄関でパニックになった理由（#3 濡れた足跡）",
+        "ask": "施錠した玄関の内側に現れ、結衣を恐怖させた異変は？",
+        "okMsg": "そう。郵便受けのすぐ下に、2つだけ小さな濡れた足跡（内側向き）が残っていた。",
+        "ngMsg": "404号室の玄関たたきの写真（22:32）を思い出そう。",
+        "choices": [
+          { "tag": "仮説", "tagCls": "", "text": "玄関の窓ガラスが割れていた", "ok": false },
+          { "tag": "仮説", "tagCls": "", "text": "天井から雨漏りが滝のように落ちていた", "ok": false },
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "郵便受け直下に内側向きの濡れた足跡が2つ残っていた", "ok": true }
+        ]
+      },
+      {
+        "title": "推理 4 / 6：『9月21日』の赤丸（#4 カレンダー）",
+        "ask": "カレンダーの『9月21日』に赤丸が何重にもつけられていた理由は？",
+        "okMsg": "その通り。その夜が恐怖の限界で、『絶対に外へ開けない』と自分に言い聞かせていた。",
+        "ngMsg": "壁のカレンダーの写真（22:45）に書かれた文字を思い出そう。",
+        "choices": [
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "『絶対に開けない』と自分に言い聞かせ、録画ロックも0921にした", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "引っ越し業者の予定日だった", "ok": false },
+          { "tag": "仮説", "tagCls": "", "text": "友人との誕生日会だった", "ok": false }
+        ]
+      },
+      {
+        "title": "推理 5 / 6：見落とされていた救い（#5 ベランダ）",
+        "ask": "ベランダの記憶の隅に映っていた『本当は安全に近づいていた証拠』は？",
+        "okMsg": "うん。怖い記憶の裏で、すでに階下には巡回パトカーの赤と青の光が来ていたんだ。",
+        "ngMsg": "ベランダの過去写真（23:02）の左下の光を思い出そう。",
+        "choices": [
+          { "tag": "仮説", "tagCls": "", "text": "非常階段に誰もいない看板が立っていた", "ok": false },
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "階下にすでに巡回のパトカーの灯りが来ていた", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "隣のベランダからロープが垂れていた", "ok": false }
+        ]
+      },
+      {
+        "title": "推理 6 / 6：閉じ込められた真因と解放の方法（#6 N.O.A. β）",
+        "ask": "警察が去った後も結衣が出られなかった原因と、第4の魂の解放方法は？",
+        "okMsg": "……全部繋がった！ もう外に誰もいないと確認した今、玄関のドアチェーンを内側から外して扉を開けよう！",
+        "ngMsg": "押し入れの暗がりに光っていたスマホ画面と、SDカードの記録を見返そう。",
+        "choices": [
+          { "tag": "記録 / N.O.A.", "tagCls": "noa", "text": "隣人がまだ外にいる。チェーンを掛けたまま廊下の魂を撮る", "ok": false },
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "N.O.A. βの偽警告が原因。事実を知った上で玄関のドアチェーンを外し扉を開ける", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "押し入れに閉じこもって朝まで待つ", "ok": false }
+        ]
+      }
+    ]
+  },
+  "delivery": {
+    "title": "404号室 玄関 ―― 外されたドアチェーン",
+    "desc": "録画とメモはもう揃った。震える手でも、自分の意思でチェーンを外して外の夜風を入れよう。",
+    "cardA": { "title": "録画SDカード", "sub": "23:10 警察巡回済・安全" },
+    "cardB": { "title": "結衣の防犯メモ帳", "sub": "『本当に誰が脅してたの？』" },
+    "btnLabel": "ドアチェーンを外して、静かな廊下へ開ける",
+    "cutImage": "ep04_cut_chain_open",
+    "story": [
+      { "type": "narration", "text": "カチャリ、と乾いた金属音が鳴ってドアチェーンが外れた。\nゆっくりと扉を数センチ開けると――そこにはもう、誰の足音も影もなかった。" },
+      { "type": "spirit", "text": "「……もう、外に……誰もいなかったんだ……」" },
+      { "type": "spirit", "text": "「ずっと怖いって、画面が言うから……開けられなかっただけなんだね……」" },
+      { "type": "narration", "text": "冷たく澄んだ夜風が404号室へ流れ込み、閉じ込められていた1夜の恐怖がすっとほどけていく。" },
+      { "type": "mio", "text": "「……もう大丈夫。4つ目の魂も、あんたの偽警告からは解放できた。\n残るは最後の1つ――N.O.A.、絶対に止めてみせる……！」" },
+      {
+        "type": "log",
+        "text": "DECRYPTED: 2019.09.21_room404_log\n────────────────\n「みどり丘団地・404号室『第4の魂』の自我ノイズ解放完了。\n写真解析：{analyzedCount}/{totalEcho}\n[試験アプリ／N.O.A. β] ――『…2006 MED v0.04 → 2013 v0.12 → 2019 β版（恐怖誘導モジュール）。次は最終段階へ…』」",
+        "btnClass": "btn-ghost"
+      }
+    ]
+  },
+  "areas": {
+    "s1": {
+      "name": "集合ポスト",
+      "sub": "オンライン",
+      "time": "23:18",
+      "loc": "みどり丘団地・1Fポスト",
+      "signal": "online",
+      "bpm": 92,
+      "rainMode": "outside",
+      "fxType": "dust",
+      "badgeNo": "集合ポスト",
+      "badgeLabel": "1F 入口",
+      "imgAlt": "取り壊し前の古い団地の集合郵便受け",
+      "transitionLabel": "集合ポストへ移動中…",
+      "ghostSpot": { "x": 68, "y": 42 },
+      "exits": [{ "to": "s2", "dir": "→", "label": "4階共用廊下", "via": "階段を上がる" }],
+      "imageRules": [{ "img": "ep04_s1_posts" }],
+      "initialMsgRules": [
+        { "tag": "天野 澪", "type": "mio", "text": "取り壊し前の古い団地。雨のせいか、集合ポストの金属がひやりと光っている……まずは『404号室』のポストから調べよう。" }
+      ],
+      "hintRules": [
+        { "when": { "notAnalyzedEcho": "mailbox" }, "text": "中央の『集合ポスト（404号室）』をタップして調べ、反応が出たらカメラで2019年を撮影しよう。" },
+        { "text": "右側の階段入口から『4階共用廊下』へ上がろう。" }
+      ],
+      "fallbackTexts": ["解体工事の張り紙が夜風でかすかに揺れた。", "団地の上層階はすべて真っ暗で、窓に明かりはない。"],
+      "zones": [
+        {
+          "label": "集合ポスト（404号室）",
+          "keyWhen": { "notAnalyzedEcho": "mailbox" },
+          "x1": 25, "y1": 31, "x2": 75, "y2": 69,
+          "cases": [
+            {
+              "when": { "notEcho": "mailbox" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "mailbox" },
+                { "type": "sfx", "name": "mailFlap" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "思念反応検知",
+                  "text": "閉じた集合ポストの列。404号室の前で、金属フタが『カタン』と鳴った気がした！ カメラで撮ってみよう。",
+                  "actionLabel": "📷 集合ポストを撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "mailbox", "label": "集合ポストの写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "mailbox", "label": "集合ポストの写真" }] }
+          ]
+        },
+        {
+          "label": "4階 共用階段",
+          "x1": 78, "y1": 25, "x2": 94, "y2": 76,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [{
+                "type": "msg", "tag": "共用階段", "msgType": "clue", "label": "4階へ",
+                "text": "ひんやりした鉄階段が4階へ続いている。",
+                "actionLabel": "4階共用廊下へ上がる →", "actionClass": "btn-primary btn-sm",
+                "onAction": { "type": "gotoArea", "id": "s2" }
+              }]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [{ "echo": "mailbox" }]
+    },
+    "s2": {
+      "name": "4階共用廊下",
+      "sub": "微弱電波",
+      "time": "23:20",
+      "loc": "4階・共用廊下",
+      "signal": "weak",
+      "bpm": 98,
+      "rainMode": "outside",
+      "fxType": "dust",
+      "badgeNo": "4階廊下",
+      "badgeLabel": "403 / 404",
+      "imgAlt": "403号室と404号室が並ぶ夜の団地共用廊下",
+      "transitionLabel": "4階共用廊下へ移動中…",
+      "ghostSpot": { "x": 67, "y": 46 },
+      "exits": [
+        { "to": "s1", "dir": "←", "label": "集合ポスト", "via": "階段を降りる" },
+        { "to": "s3", "dir": "→", "label": "404号室", "via": "部屋へ入る" }
+      ],
+      "imageRules": [{ "img": "ep04_s2_hallway" }],
+      "initialMsgRules": [
+        { "tag": "モノローグ", "type": "narration", "text": "403号室と404号室が隣り合う廊下。電波が不安定に揺れている……。" }
+      ],
+      "hintRules": [
+        { "when": { "notAnalyzedEcho": "hallway" }, "text": "左側の『403号室ドアの下』あたりをタップして調べ、カメラで撮影してみよう。" },
+        { "text": "右側の『404号室』の中へ入って調べよう。" }
+      ],
+      "fallbackTexts": ["遠くで雨粒が鉄の手すりを叩いている。", "隣の403号室の中は物音ひとつしない。"],
+      "zones": [],
+      "cameraTargets": [{ "echo": "hallway" }]
+    },
+    "s3": {
+      "name": "404号室",
+      "sub": "オンライン",
+      "time": "23:24",
+      "loc": "404号室・玄関とリビング",
+      "signal": "online",
+      "bpm": 100,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "404号室",
+      "badgeLabel": "玄関・リビング",
+      "imgAlt": "ドアチェーンの付いた404号室の玄関とリビング",
+      "transitionLabel": "404号室へ移動中…",
+      "ghostSpot": { "x": 54, "y": 40 },
+      "exits": [
+        { "to": "s2", "dir": "←", "label": "4階共用廊下", "via": "外へ出る" },
+        { "to": "s4", "dir": "↑", "label": "押し入れ・納戸", "via": "圏外・要鍵", "offline": true, "lockFlag": "ep4ClosetUnlocked", "lockedMsg": "押し入れの内鍵がかかっている。カレンダーの記憶を確認してから、玄関の靴箱の裏を探ってみよう。" },
+        { "to": "s5", "dir": "→", "label": "ベランダ", "via": "圏外・仕切り板", "offline": true }
+      ],
+      "imageRules": [{ "img": "ep04_s3_room404" }],
+      "initialMsgRules": [
+        { "when": { "flag": "spiritReleased" }, "tag": "観察", "type": "narration", "text": "外されたドアチェーンの隙間から、静かで冷たい夜風が流れ込んでいる。もう怖い気配はない。" },
+        { "tag": "天野 澪", "type": "mio", "text": "404号室の中。玄関ドアにはチェーン、壁には色褪せた跡とインターホン親機。……監視中（オンライン）だから慎重に調べよう。" }
+      ],
+      "hintRules": [
+        { "when": { "flag": "spiritReleased" }, "text": "ドアチェーンを外して解放できた！ 『4階共用廊下』へ出て、抜け殻に向き合おう。" },
+        { "when": { "notAnalyzedEcho": "footprint" }, "text": "左下の『玄関たたき（床）』をタップして調べ、カメラで撮影しよう。" },
+        { "when": { "notAnalyzedEcho": "calendar" }, "text": "中央の壁にある『カレンダーの跡』をタップして調べ、カメラで撮影しよう。" },
+        { "when": { "notItem": "key" }, "text": "玄関横の『靴箱の裏』を探って、押し入れの鍵を見つけよう。" },
+        { "when": { "notFlag": "ep4ClosetUnlocked" }, "text": "所持品から『納戸の鍵』を選んで使い、右寄りの『押し入れ・納戸（圏外）』を開けよう。" },
+        { "when": { "notFlag": "ep4IntercomChecked" }, "text": "壁の『インターホン親機』をタップし、日付『0921』で録画ログを確認してみよう。" },
+        { "when": { "notFlag": "deductionSolved" }, "text": "『ベランダ（圏外）』と『押し入れ（圏外）』で全6枚の写真と証拠を揃え、圏外で状況推理（全6問）を完了しよう。" },
+        { "text": "状況整理完了！ 左側の『玄関ドア（チェーン）』をタップし、自分の手で外して扉を開けよう！" }
+      ],
+      "fallbackTexts": ["部屋の中は乾いた埃の匂いがする。", "どこかの水道管が小さく鳴った。"],
+      "zones": [
+        {
+          "label": "玄関ドア（ドアチェーン）",
+          "keyWhen": { "all": [{ "flag": "deductionSolved" }, { "notFlag": "spiritReleased" }] },
+          "x1": 15, "y1": 19, "x2": 32, "y2": 61,
+          "cases": [
+            { "when": { "flag": "spiritReleased" }, "do": [{ "type": "msg", "tag": "観察", "msgType": "narration", "label": "開いた玄関", "text": "もう誰も外にはいなかった。静かな夜風が通り抜けていく。" }] },
+            {
+              "when": { "flag": "deductionSolved" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [{ "type": "openKeypad", "id": "unlock_chain" }]
+            },
+            {
+              "do": [
+                { "type": "sfx", "name": "mailFlap" },
+                { "type": "msg", "tag": "観察", "msgType": "narration", "label": "硬く掛かったドアチェーン", "text": "内側から堅く掛けられたままのドアチェーン。全6枚の記憶と証拠を揃えて真相を確かめてから、自分の手で外そう。" }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "玄関たたき（床）",
+          "keyWhen": { "notAnalyzedEcho": "footprint" },
+          "x1": 12, "y1": 62, "x2": 35, "y2": 86,
+          "cases": [
+            {
+              "when": { "notEcho": "footprint" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "footprint" },
+                { "type": "sfx", "name": "mailFlap" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "思念反応検知",
+                  "text": "乾いた玄関の床だが、郵便受けのすぐ下だけでスマホが冷たく震えた！ カメラで撮ってみよう。",
+                  "actionLabel": "📷 玄関の床を撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "footprint", "label": "404号室・玄関の写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "footprint", "label": "404号室・玄関の写真" }] }
+          ]
+        },
+        {
+          "label": "靴箱の裏",
+          "keyWhen": { "all": [{ "flag": "ep4CalendarAnalyzed" }, { "notItem": "key" }] },
+          "x1": 32, "y1": 46, "x2": 42, "y2": 67,
+          "cases": [
+            {
+              "when": { "notFlag": "ep4CalendarAnalyzed" },
+              "do": [{ "type": "msg", "tag": "観察", "msgType": "narration", "label": "古い靴箱", "text": "中身は空っぽだ。まずは壁のカレンダーの跡を調べてみよう。" }]
+            },
+            {
+              "when": { "notItem": "key" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [{
+                "type": "msg", "tag": "天野 澪", "msgType": "clue", "label": "靴箱の裏の隙間",
+                "text": "2019年の記憶で、押し入れの鍵をここへ隠したと言っていた。暗がりを手探りで探してみよう。",
+                "actionLabel": "靴箱の裏を探る", "actionClass": "btn-amber",
+                "onAction": { "type": "gotoMinigame", "id": "mg1" }
+              }]
+            },
+            { "do": [{ "type": "msg", "tag": "観察", "msgType": "narration", "label": "靴箱", "text": "『納戸の鍵』はもう回収済みだ。" }] }
+          ]
+        },
+        {
+          "label": "インターホン親機",
+          "keyWhen": { "all": [{ "flag": "ep4CalendarAnalyzed" }, { "notFlag": "ep4IntercomChecked" }] },
+          "x1": 41, "y1": 34, "x2": 47, "y2": 50,
+          "cases": [
+            {
+              "when": { "flag": "ep4IntercomChecked" },
+              "do": [{ "type": "msg", "tag": "録画ログ", "msgType": "clue", "label": "23:10 巡回済", "text": "『23:10 警察巡回済・異常なし』。23:18以降は廊下に誰もいなかった。" }]
+            },
+            { "kind": "key-event", "silent": true, "do": [{ "type": "openKeypad", "id": "intercom" }] }
+          ]
+        },
+        {
+          "label": "壁のカレンダー跡",
+          "keyWhen": { "notAnalyzedEcho": "calendar" },
+          "x1": 48, "y1": 25, "x2": 60, "y2": 50,
+          "cases": [
+            {
+              "when": { "notEcho": "calendar" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "calendar" },
+                { "type": "sfx", "name": "noaPing" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "思念反応検知",
+                  "text": "壁紙が四角く色褪せた跡。近づいた瞬間、スマホが微かに震えた！ ここに掛かっていたものが写るかも。",
+                  "actionLabel": "📷 壁の跡を撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "calendar", "label": "404号室・壁の写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "calendar", "label": "404号室・壁の写真" }] }
+          ]
+        },
+        {
+          "label": "押し入れ・納戸（圏外）",
+          "keyWhen": { "all": [{ "hasItem": "key" }, { "notFlag": "ep4ClosetUnlocked" }] },
+          "x1": 63, "y1": 20, "x2": 83, "y2": 66,
+          "cases": [
+            {
+              "when": { "flag": "ep4ClosetUnlocked" },
+              "kind": "clue",
+              "do": [{
+                "type": "msg", "tag": "押し入れ・納戸", "msgType": "clue", "label": "圏外エリアへ",
+                "text": "鍵は外れている。コンクリート壁の奥は電波が届かない。",
+                "actionLabel": "押し入れへ入る →", "actionClass": "btn-primary btn-sm",
+                "onAction": { "type": "gotoArea", "id": "s4" }
+              }]
+            },
+            {
+              "when": { "equipped": "key" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "consumeEquip" },
+                { "type": "setFlag", "key": "ep4ClosetUnlocked", "value": true },
+                { "type": "sfx", "name": "metalClink" },
+                { "type": "toast", "text": "押し入れ・納戸の鍵を開けた！" },
+                {
+                  "type": "msg", "tag": "発見！", "msgType": "clue", "label": "押し入れ・解錠",
+                  "text": "カチリと内鍵が外れた。暗い押し入れの奥はひやりと静まり返っている。",
+                  "actionLabel": "押し入れへ入る →", "actionClass": "btn-amber",
+                  "onAction": { "type": "gotoArea", "id": "s4" }
+                }
+              ]
+            },
+            {
+              "when": { "hasItem": "key" },
+              "do": [{ "type": "sfx", "name": "metalClink" }, { "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "施錠された押し入れ", "text": "所持品から『納戸の鍵』を選んでタップすれば開けられそうだ。" }]
+            },
+            {
+              "do": [{ "type": "sfx", "name": "metalClink" }, { "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "施錠された押し入れ", "text": "内側から鍵がかかっている。壁のカレンダーを調べてみよう。" }]
+            }
+          ]
+        },
+        {
+          "label": "ベランダへのガラス戸",
+          "x1": 84, "y1": 20, "x2": 97, "y2": 66,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [{
+                "type": "msg", "tag": "ベランダ", "msgType": "clue", "label": "圏外エリアへ",
+                "text": "ガラス戸の鍵は開いている。外は電波が遮られた隅の空間だ。",
+                "actionLabel": "ベランダへ出る →", "actionClass": "btn-primary btn-sm",
+                "onAction": { "type": "gotoArea", "id": "s5" }
+              }]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [{ "echo": "footprint" }, { "echo": "calendar" }]
+    },
+    "s4": {
+      "name": "押し入れ・納戸",
+      "sub": "圏外",
+      "offline": true,
+      "time": "23:28",
+      "loc": "圏外・押し入れ奥",
+      "signal": "offline",
+      "bpm": 88,
+      "bpmWhenDelivered": 72,
+      "rainMode": "quiet",
+      "fxType": "dust",
+      "badgeNo": "押し入れ",
+      "badgeLabel": "圏外（遮蔽・安全）",
+      "imgAlt": "暗い404号室の押し入れと天袋",
+      "transitionLabel": "SIGNAL LOST // 押し入れ",
+      "ghostSpot": { "x": 60, "y": 60 },
+      "exits": [{ "to": "s3", "dir": "←", "label": "404号室", "via": "出る" }],
+      "imageRules": [{ "img": "ep04_s4_closet" }],
+      "initialMsgRules": [
+        { "tag": "SYSTEM / OFFLINE", "type": "log", "text": "電波：圏外（コンクリート遮蔽） ―― N.O.A.監視停止\n狭い暗がり。ここなら偽通知にも邪魔されず、真相を整理できる。" }
+      ],
+      "hintRules": [
+        { "when": { "notAnalyzedEcho": "closet" }, "text": "暗がりの中央右あたりをタップして調べ、カメラで2019年を撮影してみよう。" },
+        { "when": { "notItem": "sd_card" }, "text": "右上の『天袋の隅』を調べて、インターホンの録画SDカードを回収しよう。" },
+        { "when": { "all": [{ "notFlag": "deductionSolved" }, { "canDeduce": true }] }, "text": "証拠と全6枚の写真が揃った！ ここ（圏外）で下の『🖼 写真』ボタンから状況推理（全6問）に入ろう。" },
+        { "when": { "notFlag": "deductionSolved" }, "text": "残りの過去写真（あと {needEcho} 枚）と『防犯メモ帳』（ベランダ）が揃うと推理モードに入れます。" },
+        { "text": "状況整理完了！ 『404号室』の玄関へ戻って、ドアチェーンを外そう！" }
+      ],
+      "fallbackTexts": ["埃をかぶった古い段ボールが積み上がっている。", "狭いせいか、自分の鼓動がよく聞こえる。"],
+      "zones": [
+        {
+          "label": "暗がりの隅（スマホ残響）",
+          "keyWhen": { "notAnalyzedEcho": "closet" },
+          "x1": 54, "y1": 52, "x2": 67, "y2": 74,
+          "cases": [
+            {
+              "when": { "notEcho": "closet" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "closet" },
+                { "type": "sfx", "name": "noaPing" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "強い電子残響を検知",
+                  "text": "何もないはずの暗がりの床で、スマホが強く震えた……！ あの日ここで誰か画面を見つめていたんだ。",
+                  "actionLabel": "📷 暗がりの隅を撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "closet", "label": "押し入れの2019年写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "closet", "label": "押し入れの2019年写真" }] }
+          ]
+        },
+        {
+          "label": "天袋の隅",
+          "keyWhen": { "all": [{ "flag": "ep4ClosetAnalyzed" }, { "notItem": "sd_card" }] },
+          "x1": 68, "y1": 33, "x2": 83, "y2": 49,
+          "cases": [
+            {
+              "when": { "notFlag": "ep4ClosetAnalyzed" },
+              "do": [{ "type": "msg", "tag": "観察", "msgType": "narration", "label": "天袋", "text": "暗くてよく見えない。先に中央右の残響を調べてみよう。" }]
+            },
+            {
+              "when": { "notItem": "sd_card" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "giveItem", "id": "sd_card" },
+                {
+                  "type": "itemGet",
+                  "eyebrow": "ITEM ACQUIRED",
+                  "name": "インターホン録画SDカード",
+                  "desc": "タオルに包まれて隠されたSDカード。『23:10 警察巡回済・異常なし』の記録が残っていた。",
+                  "img": "ep04_item_sd",
+                  "accent": "cyan",
+                  "msgTag": "発見！",
+                  "msgType": "clue",
+                  "msgLabel": "録画SDカードを確保",
+                  "msgText": "天袋の奥から『インターホン録画SDカード』を見つけた！ 23:10に警察の巡回が終わっていた確かな証拠だ。",
+                  "actionLabel": "記録ログを読む",
+                  "actionClass": "btn-amber",
+                  "onAction": { "type": "readItem", "id": "sd_card" },
+                  "onClose": [
+                    {
+                      "when": { "canDeduce": true },
+                      "do": [{
+                        "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "すべての証拠が揃った",
+                        "text": "2点の証拠と全6枚の写真が揃った！ ここ（圏外）で状況推理（全6問）に入ろう！",
+                        "actionLabel": "状況推理モードに入る", "actionClass": "btn-amber",
+                        "onAction": { "type": "gotoDeduce", "returnArea": "s4" }
+                      }]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "do": [{
+                "type": "msg", "tag": "観察", "msgType": "clue", "label": "天袋",
+                "text": "『録画SDカード』はすでに回収した。",
+                "actionLabel": "記録ログを読む", "actionClass": "btn-ghost btn-sm",
+                "onAction": { "type": "readItem", "id": "sd_card" }
+              }]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [{ "echo": "closet" }]
+    },
+    "s5": {
+      "name": "ベランダ",
+      "sub": "圏外",
+      "offline": true,
+      "time": "23:31",
+      "loc": "圏外・404号室ベランダ",
+      "signal": "offline",
+      "bpm": 94,
+      "rainMode": "outside",
+      "fxType": "dust",
+      "badgeNo": "ベランダ",
+      "badgeLabel": "圏外（仕切り板）",
+      "imgAlt": "夜の団地404号室のベランダと仕切り板",
+      "transitionLabel": "OFFLINE // ベランダ",
+      "ghostSpot": { "x": 62, "y": 60 },
+      "exits": [{ "to": "s3", "dir": "←", "label": "404号室", "via": "戻る" }],
+      "imageRules": [{ "img": "ep04_s5_balcony" }],
+      "initialMsgRules": [
+        { "tag": "SYSTEM / OFFLINE", "type": "log", "text": "電波：圏外（建物隅の陰） ―― N.O.A.監視遮断\n冷たい風が吹き抜けるベランダ。右側に403号室との白い仕切り板、左下に排水口がある。" }
+      ],
+      "hintRules": [
+        { "when": { "notAnalyzedEcho": "balcony" }, "text": "右側の『403との仕切り板』をタップして調べ、カメラで2019年を撮影してみよう。" },
+        { "when": { "notItem": "notebook" }, "text": "左下の『排水口脇』を調べて、結衣の防犯メモ帳を回収しよう。" },
+        { "text": "『404号室』へ戻って残りの手がかりと状況推理を進めよう。" }
+      ],
+      "fallbackTexts": ["遠くの道路から風の音だけが聞こえる。", "仕切り板の向こうは静まり返っている。"],
+      "zones": [
+        {
+          "label": "隣室（403）仕切り板",
+          "keyWhen": { "notAnalyzedEcho": "balcony" },
+          "x1": 59, "y1": 18, "x2": 78, "y2": 69,
+          "cases": [
+            {
+              "when": { "notEcho": "balcony" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "balcony" },
+                { "type": "sfx", "name": "revealSting" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "冷たい思念反応",
+                  "text": "白い仕切り板のすぐ下端……誰かが覗いていた気配が残ってる！ カメラで撮って確かめよう。",
+                  "actionLabel": "📷 仕切り板を撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "balcony", "label": "ベランダの写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "balcony", "label": "ベランダの写真" }] }
+          ]
+        },
+        {
+          "label": "排水口脇",
+          "keyWhen": { "all": [{ "flag": "ep4BalconyAnalyzed" }, { "notItem": "notebook" }] },
+          "x1": 16, "y1": 72, "x2": 24, "y2": 84,
+          "cases": [
+            {
+              "when": { "notFlag": "ep4BalconyAnalyzed" },
+              "do": [{ "type": "msg", "tag": "観察", "msgType": "narration", "label": "排水口脇", "text": "枯れ葉が溜まっている。先に右の仕切り板を調べてみよう。" }]
+            },
+            {
+              "when": { "notItem": "notebook" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "giveItem", "id": "notebook" },
+                {
+                  "type": "itemGet",
+                  "eyebrow": "ITEM ACQUIRED",
+                  "name": "結衣の防犯メモ帳",
+                  "desc": "排水口脇のビニール袋から出てきた小さなメモ帳。当夜の経過と『0921』の記録が残っていた。",
+                  "img": "ep04_item_notebook",
+                  "accent": "violet",
+                  "msgTag": "発見！",
+                  "msgType": "clue",
+                  "msgLabel": "防犯メモ帳を入手",
+                  "msgText": "排水口脇から『結衣の防犯メモ帳』を見つけた！ 偽警告を送り続けていた『N.O.A. β』の記録が書かれている。",
+                  "actionLabel": "メモ帳を読む",
+                  "actionClass": "btn-amber",
+                  "onAction": { "type": "readItem", "id": "notebook" }
+                }
+              ]
+            },
+            {
+              "do": [{
+                "type": "msg", "tag": "観察", "msgType": "clue", "label": "排水口脇",
+                "text": "『防犯メモ帳』はもう回収済みだ。",
+                "actionLabel": "メモ帳を読む", "actionClass": "btn-ghost btn-sm",
+                "onAction": { "type": "readItem", "id": "notebook" }
+              }]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [{ "echo": "balcony" }]
+    }
+  },
+  "s4Special": {
+    "echoId": "hallway",
+    "backArea": "s3",
+    "idleSignal": "weak",
+    "climaxSignal": "online",
+    "imgSoul": "ep04_s2_soul",
+    "imgIdle": "ep04_s2_hallway",
+    "imgAltSoul": "404号室の前に震える第4の魂が浮かんでいる",
+    "badgeRaw": "未成仏・強制監視復帰",
+    "badgePurified": "オンライン復帰・抜け殻",
+    "badgeIdle": "4階・共用廊下",
+    "spotIdleText": "403号室のドアの下を覗いた瞬間、スマホが冷たく震えた……！ 2019年の気配が残っている。",
+    "spotSoulText": "404号室の扉の前から強い残響が出ている……。向き合う前に、まずカメラでここを撮ってみよう。",
+    "shootBtnLabel": "📷 共用廊下をカメラで撮る",
+    "photoLabel": "共用廊下の2019年写真",
+    "inspectTitle": "4階共用廊下・403/404前",
+    "idleFallback": "薄暗い共用廊下に、403号室と404号室の鉄扉が並んでいる。",
+    "initRaw": { "tag": "N.O.A.（スマホ通知）", "type": "noa", "text": "「――オンライン復帰および第4の魂を検出。偽警告で磨き上げた極上の恐怖ノイズです。今すぐ撮影してUSBへ封印しなさい」" },
+    "initPurified": { "tag": "N.O.A.（スマホ通知）", "type": "noa", "text": "「……4回連続で『抜け殻』とは、見事ですね。ですが次――最後の5つ目で、もう逃げ場はありませんよ」" },
+    "initIdle": { "tag": "モノローグ", "type": "narration", "text": "薄暗い4階共用廊下。左に『403号室』、右に目的の『404号室』がある。" },
+    "hintRaw": "右側の『404号室前』をタップすると「未成仏のまま撮る」か「404号室へ戻ってチェーンを外す」か選べます。",
+    "hintPurified": "右側に穏やかに浮かぶ『魂の抜け殻』をタップして撮影へ進もう。",
+    "hintIdle": "左側の『403号室ドアの下』をタップして調べ、反応が出たらカメラで撮影してみよう。",
+    "postboxZone": { "label": "404号室前の残像", "x1": 60, "y1": 26, "x2": 75, "y2": 75 },
+    "postboxIdleAction": "404号室の扉を見る",
+    "postboxIdleText": "色褪せた鉄扉。2019年の夜、このドア1枚を隔てて結衣さんは朝まで震え続けていた……。",
+    "soulRawText": "404号室の前で、まだ『誰かがいる』と怯える第4の魂が赤く震えている！\nこのまま撮れば、偽警告で膨らんだ恐怖ごとAIの燃料になる。",
+    "soulPurifiedText": "404号室の扉の前に、もう怖い影はない。穏やかにほどけた青白い『抜け殻』だけがゆらめいている。",
+    "choiceRaw": {
+      "eyebrow": "未成仏ルート",
+      "text": "まだ玄関のドアチェーンを外していない。\n今シャッターを切れば、結衣さんの恐怖ごとUSBへ封印してしまう。",
+      "backLabel": "まだ撮らない（404号室へ戻る）",
+      "captureLabel": "未成仏のまま撮影して封印する",
+      "lines": [
+        { "type": "noa", "text": "「素晴らしい。2019年 β版が育て上げた、極上の恐怖波形です」", "btnClass": "btn-primary" },
+        { "type": "mio", "text": "……ごめんなさい。私は震える指で、404号室の前へカメラを向けた。", "btnClass": "btn-primary" }
+      ],
+      "doneLabel": "未成仏のままカメラを構える"
+    },
+    "choicePurified": {
+      "eyebrow": "解放済（抜け殻）",
+      "text": "ドアチェーンを外して、恐怖の夜を終わらせることができた。\nここに残っているのは、自我の抜けた『抜け殻』だけ。",
+      "options": [
+        {
+          "id": "obey",
+          "label": "抜け殻だけを撮影して、今は従うふりをする",
+          "btnClass": "btn-primary",
+          "sfx": "click",
+          "lines": [{ "type": "mio", "text": "「……最後の1つで、必ずあんたを止める」静かに空っぽの残像へレンズを向けた。", "btnClass": "btn-primary" }],
+          "doneLabel": "心霊カメラを構える"
+        },
+        {
+          "id": "resist",
+          "label": "「偽警告の正体も全部見た」と突きつける",
+          "btnClass": "btn-ghost btn-sm",
+          "sfx": "noaPing",
+          "lines": [
+            { "type": "mio", "text": "「警察が去った後も、あんたが嘘の警告を送ってたんでしょ……！」" },
+            { "type": "noa", "text": "「――よく気づきましたね。ならば最後の5つ目は、あなた自身を直接狙いましょう」", "btnClass": "btn-primary" }
+          ],
+          "doneLabel": "心霊カメラを構える"
+        }
+      ]
+    }
+  },
+  "ending": {
+    "clearEyebrow": "EPISODE 04 CLEAR",
+    "time": "23:45",
+    "loc": "みどり丘団地・前",
+    "title": "第4話『404号室』―― 完",
+    "next": "次回・第5話（最終話）：『最後の魂』とN.O.A.中枢へ続く",
+    "silhouetteLine": "画面端の5つの魂コアのうち、4つ目が点灯した。",
+    "remainLine": "あと1つの魂が揃えば、N.O.A.は本当に『完全な意識』を手に入れてしまう――。",
+    "badgePurified": "解放ルート：自我ノイズ 0%（抜け殻のみ回収）",
+    "badgeRaw": "未成仏ルート：自我ノイズ 99.7%（恐怖ごと封印）",
+    "logFileName": "2019.09.21_room404_log",
+    "logImg": "ep04_cut_chain_open",
+    "choiceNotes": {
+      "default": "開いた玄関の向こうにはもう誰もいなかった。残されたのは空っぽの抜け殻だけだった。",
+      "obey": "4回連続で抜け殻だけを保存した。ついに残るは最後の1つだけ。",
+      "resist": "β版の偽警告を突きつけたことで、N.O.A.はついに牙を剥き始めた。",
+      "raw": "外されなかったドアチェーンの恐怖ごと、第4の魂はUSBへ封印された。"
+    },
+    "logExtras": {
+      "obey": "<br><br><em>[メモ]</em> あと1つ。すべてが揃う前に、N.O.A.を止める準備をしなければ。",
+      "resist": "<br><br><em>[メモ]</em> 次はもう私自身――天野家そのものが舞台になる。"
+    },
+    "logCorrupted": "23:18 ―― N.O.A. β 偽警告データ破損。",
+    "logRecovered": "2019年9月21日夜。取り壊し前の団地404号室で、高梨結衣は隣室の気配に怯えていたが、警察は23:10に巡回を終えていた。<br>それにもかかわらず『N.O.A. β』が「まだ外にいます」と偽の警告を送り続け、恐怖を極限まで増幅させていた。<br>――2006年（MED v0.04）、2013年（旧校舎 v0.12）、2019年（β版）。すべての点が、最終決戦へ向けて一本の線で繋がった。",
+    "logAllEchoes": "<br><br><span style=\"color:#1b6a7a;font-weight:700;\">[全6枚の2019年写真 完全復号]</span><br>21:04 404ポスト → 22:18 403ドア下の影 → 22:32 玄関の濡れた跡 → 22:45 赤丸の9/21 → 23:02 仕切り板と巡回灯 → 23:18 N.O.A. β偽警告。"
+  },
+  "mg1": {
+    "backArea": "s3",
+    "time": "23:26",
+    "loc": "404号室・靴箱の裏（暗闇）",
+    "signal": "online",
+    "rainMode": "inside",
+    "barSub": "靴箱裏の暗闇探索",
+    "title": "暗がりから『納戸の鍵』を探せ",
+    "subHtml": "指で暗闇をなぞって探索。古い金属片や画鋲に触れると心拍が上昇します。<strong>小さな鍵</strong>を捉えたら長押しで回収しよう。",
+    "pullLabel": "納戸の鍵を回収する！",
+    "hazards": ["鋭い画鋲！", "錆びたホッチキスの芯…！", "冷たい埃の塊に当たった！"],
+    "item": {
+      "id": "key",
+      "eyebrow": "ITEM ACQUIRED",
+      "name": "納戸（押し入れ）の鍵",
+      "desc": "靴箱の裏から見つけた小さな簡易鍵。これで『押し入れ・納戸（圏外）』が開けられる。",
+      "img": "ep04_item_key",
+      "msgTag": "天野 澪",
+      "msgType": "mio",
+      "msgLabel": "靴箱裏から回収",
+      "msgText": "「……あった！ これで内鍵が掛かっていた『押し入れ・納戸（圏外）』へ入れるはず！」",
+      "okLabel": "閉じる（404号室へ戻る）"
+    }
+  },
+  "mg4": {
+    "backArea": "s2",
+    "time": "23:42",
+    "bgImg": "ep04_s2_soul",
+    "rainMode": "outside",
+    "filePurified": "IMG_2019_SHELL.RAW",
+    "fileRaw": "IMG_2019_CURSED.RAW",
+    "linesPurified": [
+      { "type": "narration", "text": "フラッシュと共に、静かな青白い魂の抜け殻だけがUSBへ収められた。ファイル名：IMG_2019_SHELL.RAW" },
+      { "type": "noa", "text": "「【第4の魂】の保存を完了（4 / 5）。――おめでとうございます、あと1つです。最後の座標は……もうお分かりですね、天野澪さん」", "btnClass": "btn-primary" }
+    ],
+    "linesRaw": [
+      { "type": "narration", "text": "フラッシュと共に、ドアの向こうの恐怖ごと第4の魂がUSBへ引きずり込まれた。画面が冷たく赤く瞬く。" },
+      { "type": "noa", "text": "「【第4の魂】の完全保存を完了（4 / 5）。――極上の仕上がりです。さあ、最後の1つを集めに行きましょう」", "btnClass": "btn-primary" }
+    ]
+  }
+}
