@@ -619,9 +619,12 @@
     if (frame) frame.classList.toggle('comparing', efComparing);
     if (btn) {
       btn.classList.toggle('active', efComparing);
-      btn.textContent = efComparing ? `🎞 ${py}の写真へ戻す` : '👁 現代と見比べる';
+      btn.textContent = efComparing ? `🎞 ${py}の情景へ戻す` : '👁 現代と見比べる';
     }
-    if (pill) pill.textContent = efComparing ? pp : `${py}（写真）`;
+    if (pill) {
+      const done = !!(efCurrentId && State.echoAnalyzed[efCurrentId]);
+      pill.textContent = efComparing ? pp : (done ? `🎞 ${py}・当時の情景` : `${py}（写真）`);
+    }
     if (dateEl && def) dateEl.textContent = efComparing ? `PRESENT // ${State.time}` : (def.ts || '');
     if (marker && efCurrentId) marker.classList.toggle('hidden', efComparing || !State.echoAnalyzed[efCurrentId]);
   }
@@ -738,6 +741,20 @@
     if (ptLeft) { const pi = ptLeft.querySelector('img'); if (pi && pi.src !== mioSrc) pi.src = mioSrc; }
     if (discPt) { const di = discPt.querySelector('img'); if (di && di.src !== mioSrc) di.src = mioSrc; }
 
+    const frameEl = document.getElementById('ef-frame');
+    if (frameEl) {
+      frameEl.classList.toggle('unsolved', !isAnalyzed);
+      frameEl.classList.toggle('solved', isAnalyzed);
+      frameEl.classList.remove('just-revealed');
+    }
+    const imgKey = (isAnalyzed && def.memoryImg) ? def.memoryImg : (def.img || 'cut_1997');
+    if (imgEl && imgEl.src !== getImage(imgKey)) imgEl.src = getImage(imgKey);
+    const pillEl = document.getElementById('ef-mode-pill');
+    if (pillEl && !efComparing) {
+      const py = (EP && EP.meta && EP.meta.pastYear) || '1997年';
+      pillEl.textContent = isAnalyzed ? `🎞 ${py}・当時の情景` : `${py}（写真）`;
+    }
+
     if (isAnalyzed && ins) {
       const mx = ins.markerX || 50;
       marker.style.left = mx + '%';
@@ -816,6 +833,17 @@
     // HIT! Residual Memory Unlocked!
     setEfComparing(false);
     State.echoAnalyzed[efCurrentId] = true;
+    frame.classList.remove('unsolved');
+    frame.classList.add('solved', 'just-revealed');
+    if (def.memoryImg) {
+      const efImg = document.getElementById('ef-img');
+      if (efImg) efImg.src = getImage(def.memoryImg);
+    }
+    const pillEl = document.getElementById('ef-mode-pill');
+    if (pillEl) {
+      const py = (EP && EP.meta && EP.meta.pastYear) || '1997年';
+      pillEl.textContent = `🎞 ${py}・当時の情景`;
+    }
     if (ins.setFlags) {
       Object.entries(ins.setFlags).forEach(([k, v]) => { State.flags[k] = v; });
     }
