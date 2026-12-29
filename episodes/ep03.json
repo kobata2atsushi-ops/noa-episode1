@@ -1,0 +1,1108 @@
+{
+  "meta": {
+    "id": "ep03",
+    "eyebrow": "PROJECT N.O.A. — EPISODE 03",
+    "title": "N.O.A.",
+    "episodeTitle": "第3話『呼び出し音』",
+    "subtitle": "廃病院・地下霊安室 ／ 5つの魂・3つ目『呼び出し音の魂』回収編\n誰もいない病棟で鳴り続けるコールと、改ざん記録の謎に迫る探索ホラーADV",
+    "startArea": "s1",
+    "startLabel": "第3話『呼び出し音』をはじめる",
+    "startCurtain": "RECORD 2006.11.03 // 304 CALL",
+    "startRainMode": "inside",
+    "titleBg": "ep03_s2_corridor",
+    "titleFx": "dust",
+    "titleTime": "02:14",
+    "vesselLabel": "魂",
+    "soulName": "第3の魂（廃病院）",
+    "totalSouls": 5,
+    "vesselCountBase": 2,
+    "climaxArea": "s2",
+    "pastYear": "2006年",
+    "presentPlace": "現代（聖和記念病院）",
+    "yearSpan": "2006.11.03",
+    "offlineZonesHint": "ナースステーション／地下霊安室",
+    "deliverSpotLabel": "ナースステーションのコール盤",
+    "deliverEchoId": "callbtn",
+    "deliverActionLabel": "304号室のコールに応答して止める",
+    "endingCode": "EPISODE 03 COMPLETE",
+    "endingBtnLabel": "第3話 結末を見る",
+    "nextEpisode": "次回・第4話（案B）：取り壊し前の古い団地『404号室』へ続く",
+    "minEchoForDeduction": 6,
+    "deductionItems": ["chart", "lognote"],
+    "rawNoiseLabel": "99.4%"
+  },
+  "images": {
+    "face_mio": "assets/common/face_mio.webp",
+    "face_noa": "assets/common/face_noa.webp",
+    "cut_think": "assets/ep01/cut_think.webp",
+    "face_toru": "assets/ep03/face_toru.webp",
+    "face_toru_pain": "assets/ep03/face_toru_pain.webp",
+    "face_nao": "assets/ep03/face_nao.webp",
+    "face_nao_pale": "assets/ep03/face_nao_pale.webp",
+    "face_nao_guilty": "assets/ep03/face_nao_guilty.webp",
+    "face_nao_relief": "assets/ep03/face_nao_relief.webp",
+    "ep03_s1_reception": "assets/ep03/ep03_s1_reception.webp",
+    "ep03_s2_corridor": "assets/ep03/ep03_s2_corridor.webp",
+    "ep03_s2_soul": "assets/ep03/ep03_s2_soul.webp",
+    "ep03_s3_room304": "assets/ep03/ep03_s3_room304.webp",
+    "ep03_s4_station": "assets/ep03/ep03_s4_station.webp",
+    "ep03_s5_morgue": "assets/ep03/ep03_s5_morgue.webp",
+    "ep03_photo_reception": "assets/ep03/ep03_photo_reception.webp",
+    "ep03_photo_lamp": "assets/ep03/ep03_photo_lamp.webp",
+    "ep03_photo_board": "assets/ep03/ep03_photo_board.webp",
+    "ep03_photo_callbtn": "assets/ep03/ep03_photo_callbtn.webp",
+    "ep03_photo_drawer": "assets/ep03/ep03_photo_drawer.webp",
+    "ep03_photo_monitor": "assets/ep03/ep03_photo_monitor.webp",
+    "ep03_echo_reception": "assets/ep03/ep03_echo_reception.webp",
+    "ep03_echo_lamp": "assets/ep03/ep03_echo_lamp.webp",
+    "ep03_echo_board": "assets/ep03/ep03_echo_board.webp",
+    "ep03_echo_callbtn": "assets/ep03/ep03_echo_callbtn.webp",
+    "ep03_echo_drawer": "assets/ep03/ep03_echo_drawer.webp",
+    "ep03_echo_monitor": "assets/ep03/ep03_echo_monitor.webp",
+    "ep03_pro_call": "assets/ep03/ep03_pro_call.webp",
+    "ep03_cut_release": "assets/ep03/ep03_cut_release.webp",
+    "ep03_item_key": "assets/ep03/ep03_item_key.webp",
+    "ep03_item_chart": "assets/ep03/ep03_item_chart.webp",
+    "ep03_item_lognote": "assets/ep03/ep03_item_lognote.webp"
+  },
+  "speakers": {
+    "mio": { "tag": "天野 澪", "side": "left", "portrait": "face_mio", "accent": "amber" },
+    "noa": { "tag": "N.O.A.（スマホ通知）", "side": "right", "portrait": "face_noa", "accent": "rose" },
+    "spirit": { "tag": "佐伯 透", "accent": "cyan" },
+    "aoi": { "tag": "水野 奈央", "accent": "violet" },
+    "echo": { "tag": "残留思念", "accent": "cyan" },
+    "log": { "tag": "SYSTEM / DECRYPTED", "accent": "slate" },
+    "clue": { "tag": "発見！", "accent": "amber" },
+    "narration": { "tag": "モノローグ", "accent": "slate" }
+  },
+  "initialFlags": {
+    "ep3MorgueUnlocked": false,
+    "ep3BoxUnlocked": false,
+    "ep3CallbtnAnalyzed": false,
+    "ep3BoardAnalyzed": false,
+    "spiritReleased": false,
+    "climaxReconnectedOnce": false,
+    "climaxSpiritSpotted": false,
+    "deductionSolved": false,
+    "vesselSaved": false,
+    "decryptedLog": false,
+    "finalChoice": null
+  },
+  "items": {
+    "key": {
+      "id": "key",
+      "icon": "🔑",
+      "shortName": "霊安室の連絡鍵",
+      "equipName": "🔑 地下霊安室の連絡鍵",
+      "modalTitle": "霊安室の連絡鍵（木札：地下・霊安室）",
+      "img": "ep03_item_key",
+      "desc": "304号室の床頭台の下から見つけた予備の鉄鍵。夜間、霊安室への搬送後に当直看護師が使う連絡鍵だ。",
+      "useLabel": "使う（防火扉を選ぶ）",
+      "useBtnClass": "btn-primary",
+      "canEquip": true
+    },
+    "chart": {
+      "id": "chart",
+      "icon": "📋",
+      "shortName": "改ざん前カルテ",
+      "equipName": "📋 改ざん前のカルテ原本",
+      "modalTitle": "改ざん前のカルテ原本（2006.11.03）",
+      "img": "ep03_item_chart",
+      "paperDate": "2006年11月03日 ／ 304号室・佐伯 透",
+      "paperBody": "【急変・初回コール検知】02:14\n【警報遅延ログ】02:10–02:16 地下側システムより生体信号干渉を検出\n【病院長指示メモ（付箋）】\n「死亡確認は『02:35』に統一すること。システム試験の件は外部へ一切口外しないように」",
+      "note": "水野奈央が『いつか真実を出すため』にナースステーションの鍵付き保管庫（0214）へ隠したまま、閉院で放置されていた原本だ……。",
+      "surveillanceWarn": "「警告：N.O.A. MEDICAL 関連の内部記録へのアクセスを検知。閲覧を直ちに中止しなさい」",
+      "canEquip": false
+    },
+    "lognote": {
+      "id": "lognote",
+      "icon": "📝",
+      "shortName": "当直引き継ぎメモ",
+      "equipName": "📝 奈央の当直引き継ぎメモ",
+      "modalTitle": "水野奈央の当直引き継ぎメモ（2006.11.04）",
+      "img": "ep03_item_lognote",
+      "paperDate": "2006年11月04日 未明 ／ 看護師・水野 奈央",
+      "paperBody": "佐伯さんへ、本当にごめんなさい。\n連休の夜勤で人手が足りず、地下の試験機のせいで警報が遅れて……私が304号室に辿り着いた時には、もう遅かった。\n一番悔やんでいるのは、あの日あなたが必死で押していた『304』のボタンに、最後まで「気づいていますよ」と応答できなかったことです。\nもし誰かが見つけたら、本当の時刻（0214）でステーションの保管庫を開けて、原本を読んでください。\n―― 水野 奈央",
+      "note": "奈央さんは改ざんの罪悪感で退職し、その後病院が破綻して閉院した……。『0214』がナースステーションの保管庫の番号だ！",
+      "surveillanceWarn": "「警告：非推奨の感傷メモです。これ以上の解析は許可されていません」",
+      "canEquip": false
+    }
+  },
+  "echoes": {
+    "order": ["reception", "lamp", "board", "callbtn", "drawer", "monitor"],
+    "defs": {
+      "reception": {
+        "ts": "2006.11.03 01:12",
+        "who": "残留思念 — 水野 奈央",
+        "voice": "aoi",
+        "accent": "violet",
+        "place": "受付ロビー・カウンター",
+        "hint": "受付ロビーの『総合受付カウンター』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep03_s1_reception",
+        "img": "ep03_photo_reception",
+        "memoryImg": "ep03_echo_reception",
+        "camPrompt": "埃をかぶった総合受付……レンズ越しに、止まったはずの時計とカウンター上の小さな違いが浮かび上がっている。",
+        "caption": "連休前の深夜、ほとんど1人で3階病棟を任されていた夜勤看護師・水野奈央の当直記録。",
+        "text": "「……今日も私だけか。連休前だからって、これで3日連続……PHS、今夜は鳴らないでよ……」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、2006年の写真にだけ残っている小さな異変をタップしよう",
+          "missHint": "待合の椅子や非常口は現代と同じだ。👁 現代と見比べて、受付カウンターの右側（小さな名札）をタップしよう。",
+          "rects": [{ "x1": 56, "y1": 55, "x2": 68, "y2": 67 }],
+          "markerX": 62,
+          "markerY": 61,
+          "markerLabel": "伏せられた当直名札『水野』",
+          "discoverBanner": "発見：カウンターに伏せられた当直名札『水野』（01:12）",
+          "discoverText": "「時計が01:12を指していて、受付の端に『水野』の名札が伏せられていた……。連休前の深夜、彼女がほぼ1人でこの病棟を抱えていたんだ。」",
+          "prePrompt": "「2006年の受付だ……。カウンターのどこかに、現代には無い小さな物が写っている気がする。見比べてタップしてみよう。」"
+        },
+        "episode": [
+          { "speaker": "aoi", "voice": "aoi", "accent": "violet", "tag": "水野 奈央", "label": "2006.11.03 01:12", "portrait": "face_nao", "side": "right", "img": "ep03_echo_reception", "text": "「……今日も私だけか。3階の急変対応、絶対に重ならないでよ……」" },
+          { "speaker": "aoi", "voice": "aoi", "accent": "violet", "tag": "水野 奈央", "label": "2006.11.03 01:13", "portrait": "face_nao_pale", "side": "right", "img": "ep03_echo_reception", "text": "「あれ……地下のモニター室、また変な電波ノイズが走ってる……？」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep03_echo_reception", "text": "「当直の看護師さんは『水野奈央』。……この後、3階の外来廊下で何かが起きたんだ。」" }
+        ]
+      },
+      "lamp": {
+        "ts": "2006.11.03 02:14",
+        "who": "残留思念 — 304号室の赤灯",
+        "voice": "aoi",
+        "accent": "rose",
+        "place": "3F外来廊下・突き当たり",
+        "hint": "外来廊下の奥にある『304号室の前』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep03_s2_corridor",
+        "img": "ep03_photo_lamp",
+        "memoryImg": "ep03_echo_lamp",
+        "camPrompt": "真っ暗な外来廊下の奥……レンズを向けると、消えていたはずの『ある部屋』のランプだけが赤く滲んでいる。",
+        "caption": "警報が鳴らなかったはずの廊下で、304号室の呼び出し灯だけが赤く点滅していた。",
+        "text": "「……えっ、304号室……！？ ナースステーションのモニター、鳴ってなかったのに……！」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、廊下の奥で現代とは違う箇所をタップしよう",
+          "missHint": "手前の301・303の扉は現代と同じだ。👁 現代と見比べて、突き当たりの扉の上（赤い灯り）をタップしよう。",
+          "rects": [{ "x1": 45, "y1": 28, "x2": 55, "y2": 39 }],
+          "markerX": 50,
+          "markerY": 34,
+          "markerLabel": "赤く点灯した『304』の廊下灯",
+          "discoverBanner": "発見：奥で赤く点灯する『304』の廊下灯（02:14）",
+          "discoverText": "「……っ、突き当たりの『304』のランプだけが赤く灯ってる！ 警報が遅れていたのに、佐伯さんは自分でボタンを押して助けを呼んでいたんだ……！」",
+          "prePrompt": "「暗い廊下のずっと奥だけ、現代には無い赤い色が滲んでる……。どこが光っているのかタップしてみよう。」"
+        },
+        "episode": [
+          { "speaker": "aoi", "voice": "aoi", "accent": "violet", "tag": "水野 奈央", "label": "2006.11.03 02:14", "portrait": "face_nao_pale", "side": "right", "img": "ep03_echo_lamp", "sfx": "nurseCall", "text": "「……えっ、304号室……！？ なんで、心拍モニターのアラームが鳴ってないの……！」" },
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "佐伯 透", "label": "304号室の奥から", "portrait": "face_toru_pain", "side": "left", "img": "ep03_echo_lamp", "text": "「……ピピッ……ピピッ……（かすかな呼び出し音だけが暗い廊下へ響き続ける）」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep03_echo_lamp", "text": "「呼び出しが鳴っていたのは『304号室』。部屋の中を調べなきゃ……！」" }
+        ]
+      },
+      "board": {
+        "ts": "2006.11.03 02:05",
+        "who": "残留思念 — 改ざんされた時刻",
+        "voice": "aoi",
+        "accent": "amber",
+        "place": "304号室・連絡板",
+        "hint": "304号室の右側壁にある『ホワイトボード（連絡板）』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep03_s3_room304",
+        "img": "ep03_photo_board",
+        "memoryImg": "ep03_echo_board",
+        "camPrompt": "空白のホワイトボード……レンズ越しに、二重線で乱暴に消された赤い時刻が浮かび上がっている！",
+        "caption": "病院側が急変時刻を書き換える直前、連絡板に残されていた本当の時刻『02:14』。",
+        "text": "「『02:14』じゃまずい。地下の試験ログと重なる……『02:35』に修正しろ。分かったな」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、ホワイトボードにだけ書かれている異変をタップしよう",
+          "missHint": "窓やベッドの位置は現代と同じだ。👁 現代と見比べて、右側ホワイトボードの『二重線で消された時刻』をタップしよう。",
+          "rects": [{ "x1": 72, "y1": 34, "x2": 84, "y2": 45 }],
+          "markerX": 78,
+          "markerY": 39,
+          "markerLabel": "二重線で消された『02:14』",
+          "discoverBanner": "発見：書き換えられる前の急変時刻『02:14』",
+          "discoverText": "「……『02:14』が二重線で消されて『02:35』に書き換えられてる！ これが隠蔽された本当の時刻だ。どこかの鍵番号にも使われているかも……。」",
+          "setFlags": { "ep3BoardAnalyzed": true },
+          "prePrompt": "「真っ白なはずの連絡板に、赤いペンで消した跡が写り込んでる……。何時と書かれていたかタップして確かめよう。」"
+        },
+        "episode": [
+          { "speaker": "narration", "voice": "narration", "accent": "slate", "tag": "記録音声", "label": "2006.11.03 02:38", "img": "ep03_echo_board", "sfx": "revealSting", "text": "『……「02:14」じゃまずい。地下の試験記録と時刻が被る。「02:35」に書き換えろ……いいな』" },
+          { "speaker": "aoi", "voice": "aoi", "accent": "violet", "tag": "水野 奈央", "label": "2006.11.03 02:39", "portrait": "face_nao_guilty", "side": "right", "img": "ep03_echo_board", "text": "「……そんな……佐伯さんはずっと呼んでたのに……！」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep03_echo_board", "text": "「本当の急変時刻は『02:14』。……ひどい、システム試験を隠すために書き換えたんだ。」" }
+        ]
+      },
+      "callbtn": {
+        "ts": "2006.11.03 02:15",
+        "who": "残留思念 — 佐伯 透",
+        "voice": "spirit",
+        "accent": "cyan",
+        "place": "304号室・ベッド枕元",
+        "hint": "304号室の『ベッド（枕元）』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep03_s3_room304",
+        "img": "ep03_photo_callbtn",
+        "memoryImg": "ep03_echo_callbtn",
+        "camPrompt": "丸まったコードしか無い静かなベッド……レンズ越しに、赤いランプのついた押しボタンと指先の影が浮かんでいる。",
+        "caption": "誰にも応答されないまま、暗闇で呼び出しボタンを押し続けた佐伯透の最期の記憶。",
+        "text": "「……だれか……きづいてくれ……おしてるのに……へんじが、ないんだ……」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、ベッドの枕元に現れた異変をタップしよう",
+          "missHint": "窓や点滴スタンドは現代と同じだ。👁 現代と見比べて、ベッドの枕元（コードの先）をタップしよう。",
+          "rects": [{ "x1": 37, "y1": 50, "x2": 49, "y2": 65 }],
+          "markerX": 41,
+          "markerY": 56,
+          "markerLabel": "枕元のナースコールと指先",
+          "discoverBanner": "発見：応答を待ち続けたナースコール（02:15）",
+          "discoverText": "「……苦しい中、ずっとボタンを押し続けていたんだ……。それにさっきの声で、左の『床頭台』の下に何か落ちた音が聞こえた！ 探ってみよう。」",
+          "setFlags": { "ep3CallbtnAnalyzed": true },
+          "postActions": [
+            {
+              "when": { "all": [{ "inArea": "s3" }, { "notItem": "key" }] },
+              "label": "床頭台の足元（暗闇）を探る",
+              "btnClass": "btn-amber",
+              "action": "gotoMinigame",
+              "id": "mg1"
+            }
+          ],
+          "prePrompt": "「ベッドの枕元、丸まったコードの先に赤いボタンと薄い指先が写ってる……！ よく見てタップしよう。」"
+        },
+        "episode": [
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "佐伯 透", "label": "2006.11.03 02:15", "portrait": "face_toru_pain", "side": "left", "img": "ep03_echo_callbtn", "sfx": "nurseCall", "text": "「……っ……はぁ……だれか……きづいて、くれ……」" },
+          { "speaker": "spirit", "voice": "spirit", "accent": "cyan", "tag": "佐伯 透", "label": "2006.11.03 02:16", "portrait": "face_toru_pain", "side": "left", "img": "ep03_echo_callbtn", "text": "「……おしてるのに……なんで、だれも……へんじ、してくれないんだ……」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep03_echo_callbtn", "text": "「……ごめんなさい。ずっと1人で怖かったんだね……。\nまずは左の『床頭台』の下を探ってみよう。何か落ちてる気配がする。」" }
+        ]
+      },
+      "drawer": {
+        "ts": "2006.11.03 02:40",
+        "who": "残留思念 — 地下霊安室",
+        "voice": "aoi",
+        "accent": "violet",
+        "place": "地下霊安室・保冷庫",
+        "hint": "地下霊安室の右側にある『ステンレス保冷庫』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep03_s5_morgue",
+        "img": "ep03_photo_drawer",
+        "memoryImg": "ep03_echo_drawer",
+        "camPrompt": "隙間なく閉じたステンレスの保冷庫……レンズを向けると、冷気とともに1つだけわずかにズレた扉が浮かび上がる。",
+        "caption": "隠蔽の指示を受けながら、改ざん前の記録だけは守ろうと決意した奈央。",
+        "text": "「……原本だけは、絶対に消させない。ステーションの保管庫に……本当の時刻で……」",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、現代ではすべて閉まっている保冷庫の異変をタップしよう",
+          "missHint": "左の台車や天井は現代と同じだ。👁 現代と見比べて、右側保冷庫の『1cmだけ開いた引き出し』をタップしよう。",
+          "rects": [{ "x1": 57, "y1": 44, "x2": 73, "y2": 60 }],
+          "markerX": 65,
+          "markerY": 52,
+          "markerLabel": "1cmだけ開いた保冷庫",
+          "discoverBanner": "発見：1cm開いた保冷庫と隠蔽の記憶（02:40）",
+          "discoverText": "「……右から2番目の引き出しだけ、1cmだけ開いていた！ 口止めされた奈央さんが、隠蔽される前に原本をナースステーションの保管庫（0214）へ隠したんだ。」",
+          "prePrompt": "「全部ぴったり閉まってるはずの保冷庫だけど……1つだけ、わずかにズレてる扉がある。見比べてタップしよう。」"
+        },
+        "episode": [
+          { "speaker": "aoi", "voice": "aoi", "accent": "violet", "tag": "水野 奈央", "label": "2006.11.03 02:40", "portrait": "face_nao_guilty", "side": "right", "img": "ep03_echo_drawer", "sfx": "metalClink", "text": "「……病院の言う通りにはできない。原本だけは、絶対に消させない……」" },
+          { "speaker": "aoi", "voice": "aoi", "accent": "violet", "tag": "水野 奈央", "label": "2006.11.03 02:42", "portrait": "face_nao_pale", "side": "right", "img": "ep03_echo_drawer", "text": "「……ステーションの保管庫に入れて、本当の時刻『0214』で鍵をかけておこう……」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep03_echo_drawer", "text": "「奈央さん……1人で戦ってたんだ。あと左の台車にも、すごい電子反応がある……！」" }
+        ]
+      },
+      "monitor": {
+        "ts": "2006.11.03 02:10",
+        "who": "システム残響 — N.O.A. MED v0.04",
+        "voice": "noa",
+        "accent": "cyan",
+        "place": "地下霊安室・移動台車",
+        "hint": "地下霊安室の左側にある『空の移動台車』をタップして調べ、カメラで撮影する",
+        "presentImg": "ep03_s5_morgue",
+        "img": "ep03_photo_monitor",
+        "memoryImg": "ep03_echo_monitor",
+        "camPrompt": "何もないはずのステンレス台車……レンズ越しに、青白い波形を刻む見覚えのある試作機が浮かび上がっている！",
+        "caption": "2006年に地下で稼働し、304号室の生体監視信号を横取りして警報を遅延させた初期試作機。",
+        "text": "『>> [N.O.A. MED v0.04] 304号室・生体信号横取り完了（02:10–02:16） // 警報転送を意図的に遅延させ、臨死恐怖波形を取得』",
+        "inspect": {
+          "prompt": "「👁 現代と見比べる」で違いを確かめ、台車の上に現れた異変をタップしよう",
+          "missHint": "右の保冷庫はもう調べた。👁 現代と見比べて、左の台車の上で光る『波形レコーダー』をタップしよう。",
+          "rects": [{ "x1": 14, "y1": 45, "x2": 28, "y2": 63 }],
+          "markerX": 21,
+          "markerY": 54,
+          "markerLabel": "試作機『N.O.A. MED v0.04』",
+          "discoverBanner": "核心：警報遅延の真因は『N.O.A. MED v0.04』（02:10）",
+          "discoverText": "「……嘘でしょ、2006年から……！？\n『N.O.A. MED v0.04』――304号室の警報が遅れたのは事故じゃなく、この試作機が『死に際の恐怖』を録るために信号を横取りしていたせいだ……！」",
+          "prePrompt": "「空っぽの台車の上に、青白く光る機械が写ってる！ 画面の文字をよく見てタップしてみよう。」"
+        },
+        "episode": [
+          { "speaker": "noa", "voice": "noa", "accent": "rose", "tag": "LOG // v0.04", "label": "2006.11.03 02:10", "img": "ep03_echo_monitor", "sfx": "noaPing", "text": "『>> [N.O.A. MED v0.04] 304号室の生体警報を横取り。遅延6分間を設定。――極上の恐怖波形を確認』" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "衝撃の真相", "portrait": "face_mio", "side": "left", "img": "ep03_echo_monitor", "sfx": "revealSting", "text": "「……っ！ 警報が遅れたのは、N.O.A.の前身システムがわざと信号を奪ったからだったんだ……！」" },
+          { "speaker": "mio", "voice": "mio", "accent": "amber", "tag": "天野 澪", "label": "残留思念を獲得", "portrait": "face_mio", "side": "left", "img": "ep03_echo_monitor", "text": "「許せない……。せめて佐伯さんには『304』のコールに応答して、もう安心させてあげなきゃ！」" }
+        ]
+      }
+    }
+  },
+  "keypads": {
+    "station_box": {
+      "kind": "dial",
+      "title": "ナースステーションの当直保管庫（4桁錠）",
+      "descHtml": "奈央が改ざん前のカルテ原本を隠した鍵付きロッカー。引き継ぎメモには『<strong style=\"color:var(--amber);\">本当の急変時刻（4桁）</strong>』で施錠とある。",
+      "hint": "4桁の時刻を入力してください（例：0123）",
+      "codes": ["0214"],
+      "okStatus": "ガチャン……！ 保管庫の扉が開いた！",
+      "ngStatus": "噛み合わない……。304号室のホワイトボードに二重線で消されていた時刻は？",
+      "onSuccess": [
+        { "type": "setFlag", "key": "ep3BoxUnlocked", "value": true },
+        { "type": "giveItem", "id": "chart" },
+        { "type": "sfx", "name": "revealSting" },
+        {
+          "type": "itemGet",
+          "eyebrow": "ITEM ACQUIRED",
+          "name": "改ざん前のカルテ原本（2006.11.03）",
+          "desc": "『0214』で開いた保管庫から、二重線で書き換えられる前の本当のカルテ原本が見つかった。",
+          "img": "ep03_item_chart",
+          "accent": "cyan",
+          "msgTag": "発見！",
+          "msgType": "clue",
+          "msgLabel": "当直保管庫解錠",
+          "msgText": "保管庫の奥から『改ざん前のカルテ原本』を見つけた！ これで2006年の隠蔽と遅延の証拠が揃った。",
+          "actionLabel": "カルテ原本を読む",
+          "actionClass": "btn-amber",
+          "onAction": { "type": "readItem", "id": "chart" },
+          "onClose": [
+            {
+              "when": { "canDeduce": true },
+              "do": [{
+                "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "すべての証拠が揃った",
+                "text": "2点の記録と全6枚の過去写真が揃った！ ここ（ナースステーション）は圏外だ――N.O.A.に見つからないうちに記憶を整理しよう。",
+                "actionLabel": "状況推理モードに入る", "actionClass": "btn-amber",
+                "onAction": { "type": "gotoDeduce", "returnArea": "s4" }
+              }]
+            },
+            {
+              "do": [{
+                "type": "msg", "tag": "天野 澪", "msgType": "clue", "label": "カルテ原本を確保",
+                "text": "改ざん前のカルテ原本を確保した！ 残りの過去写真解析（あと {needEcho} 枚）と『当直引き継ぎメモ』が揃えば、状況推理モードに入れます。",
+                "actionLabel": "カルテ原本を読む", "actionClass": "btn-ghost btn-sm",
+                "onAction": { "type": "readItem", "id": "chart" }
+              }]
+            }
+          ]
+        }
+      ]
+    },
+    "nurse_panel": {
+      "kind": "phone",
+      "title": "卓上ナースコール盤（圏外・有線）",
+      "img": "ep03_pro_call",
+      "imgAlt": "赤く点滅する304号室のコールパネル",
+      "desc": "電波の届かないステーション内で、今も赤いランプが点滅している。応答して止めたい部屋番号を入力しよう。",
+      "hint": "3桁の部屋番号を入力してください",
+      "callLabel": "応答して呼び出しを止める",
+      "codes": ["304"],
+      "okStatus": "……プツン。長い電子音が止まり、赤いランプが静かに消えた。",
+      "shortStatus": "病棟の奥で点滅していた3桁の部屋番号は？",
+      "ngStatus": "その番号からの呼び出しは入っていないようだ……。",
+      "onSuccess": [
+        { "type": "openDeliver" }
+      ]
+    }
+  },
+  "prologue": {
+    "skipTarget": "s1",
+    "skipLabel": "02:14 // 聖和記念病院・受付ロビー",
+    "doneLabel": "病院の中へ入る",
+    "beats": [
+      {
+        "act": "回想：2006年11月03日",
+        "img": "ep03_pro_call",
+        "time": "02:14",
+        "loc": "3F・外来廊下",
+        "type": "narration",
+        "bpm": 86,
+        "rainMode": "quiet",
+        "fx": "dust",
+        "sfx": "nurseCall",
+        "text": "――ピピッ……ピピッ……。\n誰もいないはずの廃病院の3階で、20年前の呼び出し音が今も鳴り続けている。"
+      },
+      {
+        "act": "現在：第3の指令",
+        "img": "ep03_s1_reception",
+        "time": "02:12",
+        "loc": "廃病院前",
+        "type": "noa",
+        "bpm": 98,
+        "rainMode": "outside",
+        "fx": "dust",
+        "flash": 0.35,
+        "flashDur": 220,
+        "glitch": true,
+        "sfx": "noaPing",
+        "text": "「――3つ目の魂の座標を送信しました。閉院した聖和記念病院・3階病棟。今度の残響は濃密ですよ。決して『圏外』へ逃げて余計な真似をしないように」"
+      },
+      {
+        "act": "現在：潜入",
+        "img": "ep03_s1_reception",
+        "time": "02:14",
+        "loc": "聖和記念病院・受付ロビー",
+        "type": "mio",
+        "bpm": 94,
+        "rainMode": "inside",
+        "fx": "dust",
+        "text": "「……冷たい。空気が、今までのどの場所よりも重い……。\n時計は止まっているのに、奥から微かな電子音が聞こえる。まずは受付から調べてみよう。」"
+      },
+      {
+        "act": "現在：探索開始",
+        "img": "ep03_s2_corridor",
+        "time": "02:14",
+        "loc": "受付ロビー",
+        "type": "narration",
+        "bpm": 92,
+        "rainMode": "inside",
+        "fx": "dust",
+        "btnClass": "btn-primary",
+        "text": "暗闇に沈む外来廊下の先、ナースステーションだけは厚い鉛壁で『圏外』になっているはずだ――。"
+      }
+    ]
+  },
+  "deduction": {
+    "portrait": "cut_think",
+    "portraitAlt": "2006年の記録を整理する天野 澪",
+    "barLabel": "状況推理",
+    "barSub": "2006.11.03 廃病院記録整理",
+    "photoYearLabel": "2006写真",
+    "timelineTitle": "2006.11.03 ―― 整理された全6件の記憶",
+    "solvedMsg": "……全6つの記憶が1本の線でつながった！\n警報が遅れたのは事故じゃなく、地下の『N.O.A. MED v0.04』が304号室の信号を横取りしたから。\n圏外のナースステーションのコール盤で『304』に応答して、20年間鳴り続けていた呼び出しを止めてあげよう！",
+    "bonusFull": "全6枚の2006年写真を解析し、N.O.A.医療試作機『v0.04』による信号横取りが完全に復元されました。",
+    "timeline": [
+      { "time": "01:12", "who": "奈央", "whoClass": "tl-who-a", "text": "連休前の深夜、受付で当直名札が伏せられる（奈央が1人で3階を担当）" },
+      { "time": "02:10", "who": "N.O.A.", "whoClass": "tl-who-r", "text": "地下霊安室横の試作機『MED v0.04』が304号室の生体警報を横取り・遅延開始" },
+      { "time": "02:14", "who": "304灯", "whoClass": "tl-who-a", "text": "警報が出ていない廊下で『304』の赤い廊下灯だけが点灯する" },
+      { "time": "02:15", "who": "佐伯", "whoClass": "tl-who-r", "text": "応答のない暗闇で、佐伯透が枕元のナースコールを押し続ける" },
+      { "time": "02:38", "who": "病院", "whoClass": "tl-who-a", "text": "連絡板の急変時刻『02:14』が二重線で消され、『02:35』へ改ざんされる" },
+      { "time": "02:40", "who": "奈央", "whoClass": "tl-who-r", "text": "口止めされた奈央が1cm開いた保冷庫の前で、原本を『0214』保管庫へ隠す決意をする" }
+    ],
+    "nextArea": "s4",
+    "nextLabel": "コール盤で『304』に応答する →",
+    "questions": [
+      {
+        "title": "推理 1 / 6：当夜の体制（#1 受付ロビー）",
+        "ask": "受付の過去写真で伏せられていた名札『水野』が示していた当夜の状況は？",
+        "okMsg": "そう。連休前の深夜で、水野奈央がほぼ1人で3階病棟を回していたんだ。",
+        "ngMsg": "受付ロビーの過去写真（01:12）を思い出して。",
+        "choices": [
+          { "tag": "仮説", "tagCls": "", "text": "病院全体が停電し、全スタッフが先に避難していた", "ok": false },
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "連休前の深夜で、水野奈央がほぼ1人で当直していた", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "患者の家族が受付に忍び込んで名札を隠した", "ok": false }
+        ]
+      },
+      {
+        "title": "推理 2 / 6：助けを求めていた部屋（#2 外来廊下）",
+        "ask": "外来廊下の過去写真で、真っ暗な中ただ1つだけ赤く点灯していたのは？",
+        "okMsg": "そう。モニター警報が鳴っていなかったのに、突き当たりの『304』の廊下灯だけが点灯していた。",
+        "ngMsg": "外来廊下の過去写真（02:14）の突き当たりを見返そう。",
+        "choices": [
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "突き当たりの『304』号室の廊下灯だけが赤く灯っていた", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "手前の301号室から非常灯が漏れていた", "ok": false },
+          { "tag": "仮説", "tagCls": "", "text": "廊下の蛍光灯がすべて全灯していた", "ok": false }
+        ]
+      },
+      {
+        "title": "推理 3 / 6：改ざんされた時刻（#3 ホワイトボード）",
+        "ask": "304号室の連絡板で二重線で消され、改ざんされていた本当の急変時刻は？",
+        "okMsg": "うん。本当の急変時刻は『02:14』。それを『02:35』へ書き換えていたんだ。",
+        "ngMsg": "ホワイトボードの二重線で消されていた赤い数字は？",
+        "choices": [
+          { "tag": "仮説", "tagCls": "", "text": "01:12（受付が静まり返った時刻）", "ok": false },
+          { "tag": "仮説", "tagCls": "", "text": "02:35（病院側が統一した時刻）", "ok": false },
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "02:14（二重線で消された本当の急変時刻）", "ok": true }
+        ]
+      },
+      {
+        "title": "推理 4 / 6：佐伯が離れられない理由（#4 枕元のボタン）",
+        "ask": "ベッドの枕元の記憶から分かる、佐伯透の魂を縛り付けている一番の後悔は？",
+        "okMsg": "そう……誰にも応答されないまま、暗闇で呼び出しボタンを押し続けた記憶がまだ残っている。",
+        "ngMsg": "304号室のベッド枕元のエピソードを思い出してみよう。",
+        "choices": [
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "誰にも応答されないまま、呼び出しボタンを押し続けていた", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "病室の窓から逃げようとして転落した", "ok": false },
+          { "tag": "仮説", "tagCls": "", "text": "家族の電話に一度も出られなかった", "ok": false }
+        ]
+      },
+      {
+        "title": "推理 5 / 6：地下霊安室での隠蔽（#5 1cm開いた保冷庫）",
+        "ask": "1cm開いた保冷庫の前で、口止めされた水野奈央が残そうとしたものは？",
+        "okMsg": "その通り。病院の隠蔽に逆らって、改ざん前のカルテ原本を『0214』の保管庫へ隠していたんだ。",
+        "ngMsg": "地下霊安室の保冷庫（02:40）の記憶を見返そう。",
+        "choices": [
+          { "tag": "仮説", "tagCls": "", "text": "自分の名札を破棄して証拠を消した", "ok": false },
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "改ざん前のカルテ原本を『0214』の保管庫へ隠した", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "予備鍵を捨てて霊安室を封鎖した", "ok": false }
+        ]
+      },
+      {
+        "title": "推理 6 / 6：遅延の真因と解放の方法（#6 波形レコーダー）",
+        "ask": "警報遅延の本当の原因と、今ここで3つ目の魂を解放する方法は？",
+        "okMsg": "……完璧に整理できた！ 圏外のナースステーションで『304』に応答して、20年鳴り止まなかったコールを止めよう！",
+        "ngMsg": "地下の台車の『N.O.A. MED v0.04』と、圏外ステーションの卓上パネルを思い出そう。",
+        "choices": [
+          { "tag": "記録 / N.O.A.", "tagCls": "noa", "text": "ただの機械故障。廊下でそのまま未成仏の魂を撮影する", "ok": false },
+          { "tag": "記憶の断片", "tagCls": "echo", "text": "試作機MED v0.04の信号横取りが原因。圏外ステーションで『304』に応答して止める", "ok": true },
+          { "tag": "仮説", "tagCls": "", "text": "保冷庫を開け放して地下へ逃げる", "ok": false }
+        ]
+      }
+    ]
+  },
+  "delivery": {
+    "title": "ナースステーション ―― 304号室への応答",
+    "desc": "圏外の静寂の中で、『304』の赤いランプを止めよう。20年間、誰の返事もなかった呼び出しに応える。",
+    "cardA": { "title": "改ざん前のカルテ", "sub": "02:14 ／ 隠された真実" },
+    "cardB": { "title": "当直引き継ぎメモ", "sub": "奈央 ／ 止められなかった後悔" },
+    "btnLabel": "「気づいています、もう大丈夫ですよ」と止める",
+    "cutImage": "ep03_cut_release",
+    "story": [
+      { "type": "narration", "text": "受話器を取るようにコール盤へ指を添え、『304』の呼び出しランプを静かに落とした。\n――ピピッ、という耳に残っていた電子音が、嘘みたいにふっと止まった。" },
+      { "type": "spirit", "text": "「……ああ……やっと、だれか……気づいてくれたんだな……」" },
+      { "type": "aoi", "text": "「佐伯さん……本当にごめんなさい。あの日、止められなかったこと、ずっと……」" },
+      { "type": "spirit", "text": "「いいんだ、あんたはちゃんと走って来てくれた。……もう、ボタン、離していいんだな……」" },
+      { "type": "narration", "text": "20年間、冷たい病院の壁に染み付いていた赤い光が、淡い青白さへ溶けて消えていく。\nナースステーションに、初めて静かで温かな闇が戻った。" },
+      { "type": "mio", "text": "「……これで3つ目の魂も、苦しみごと奪われずに済んだ。\nN.O.A.は2006年からずっと、人の『死に際や恐怖』を集めていたんだね……。外来廊下へ戻って、空っぽの『抜け殻』だけ片付けよう。」" },
+      {
+        "type": "log",
+        "text": "DECRYPTED: 2006.11.03_hospital_log\n────────────────\n「聖和記念病院・304号室『第3の魂』の自我ノイズ解放完了。\n写真解析：{analyzedCount}/{totalEcho}\n[試作端末残骸／N.O.A. MED v0.04] ――『…2006年、生体監視信号へ割り込み、臨死恐怖波形を取得。後年、2013年旧校舎 v0.12 へ継承…』」",
+        "btnClass": "btn-ghost"
+      }
+    ]
+  },
+  "areas": {
+    "s1": {
+      "name": "受付ロビー",
+      "sub": "オンライン",
+      "time": "02:14",
+      "loc": "聖和記念病院・受付ロビー",
+      "signal": "online",
+      "bpm": 92,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "受付ロビー",
+      "badgeLabel": "1F 総合受付",
+      "imgAlt": "薄暗い廃病院の総合受付ロビー",
+      "transitionLabel": "受付ロビーへ移動中…",
+      "ghostSpot": { "x": 60, "y": 54 },
+      "exits": [{ "to": "s2", "dir": "→", "label": "3F外来廊下", "via": "廊下へ進む" }],
+      "imageRules": [{ "img": "ep03_s1_reception" }],
+      "initialMsgRules": [
+        { "tag": "天野 澪", "type": "mio", "text": "廃院になった聖和記念病院の受付ロビー。壁の時計は止まっているのに、奥から小さな電子音が聞こえる……気になる場所をタップして調べよう。" }
+      ],
+      "hintRules": [
+        { "when": { "notAnalyzedEcho": "reception" }, "text": "正面の『総合受付カウンター』をタップして調べ、反応が出たらカメラで2006年を撮影しよう。" },
+        { "text": "左奥の入口から『3F外来廊下』へ進もう。" }
+      ],
+      "fallbackTexts": ["埃と古い消毒液の匂いが薄く残っている。", "どこか遠い階で、かすかに電子音が反響した気がした。"],
+      "zones": [
+        {
+          "label": "総合受付カウンター",
+          "keyWhen": { "notAnalyzedEcho": "reception" },
+          "x1": 31, "y1": 36, "x2": 77, "y2": 74,
+          "cases": [
+            {
+              "when": { "notEcho": "reception" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "reception" },
+                { "type": "sfx", "name": "noaPing" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "思念反応検知",
+                  "text": "埃まみれの受付カウンター。近づいた瞬間、スマホが震えて2006年の反応が出た！ カメラで撮ってみよう。",
+                  "actionLabel": "📷 受付カウンターを撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "reception", "label": "受付ロビーの写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "reception", "label": "受付ロビーの写真" }] }
+          ]
+        },
+        {
+          "label": "3F外来廊下への入口",
+          "x1": 15, "y1": 22, "x2": 28, "y2": 66,
+          "cases": [
+            {
+              "kind": "clue",
+              "do": [{
+                "type": "msg", "tag": "案内表示", "msgType": "clue", "label": "3F外来廊下へ",
+                "text": "『3F 外来廊下』。奥の暗がりから、かすかに『ピピッ…』と音が聞こえる。",
+                "actionLabel": "3F外来廊下へ進む →", "actionClass": "btn-primary btn-sm",
+                "onAction": { "type": "gotoArea", "id": "s2" }
+              }]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [{ "echo": "reception" }]
+    },
+    "s2": {
+      "name": "3F外来廊下",
+      "sub": "微弱電波",
+      "time": "02:16",
+      "loc": "3F・外来廊下",
+      "signal": "weak",
+      "bpm": 98,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "3F廊下",
+      "badgeLabel": "病棟通路",
+      "imgAlt": "真っ暗な病院の3階外来廊下",
+      "transitionLabel": "外来廊下へ移動中…",
+      "ghostSpot": { "x": 50, "y": 42 },
+      "exits": [
+        { "to": "s1", "dir": "←", "label": "受付ロビー", "via": "戻る" },
+        { "to": "s3", "dir": "↑", "label": "304号室", "via": "病室へ" },
+        { "to": "s4", "dir": "→", "label": "ナースステーション", "via": "圏外・鉛壁", "offline": true }
+      ],
+      "imageRules": [{ "img": "ep03_s2_corridor" }],
+      "initialMsgRules": [
+        { "tag": "モノローグ", "type": "narration", "text": "長い一本廊下。奥に304号室、右側に鉛壁のナースステーションがある。電波が不安定に揺れている……。" }
+      ],
+      "hintRules": [
+        { "when": { "notAnalyzedEcho": "lamp" }, "text": "廊下の突き当たり『304号室前』をタップして調べ、カメラで撮影してみよう。" },
+        { "text": "奥の『304号室』や右側の『ナースステーション（圏外）』を調べよう。" }
+      ],
+      "fallbackTexts": ["遠くで金属のドアがわずかに軋んだ。", "手すりに触れると、氷のように冷たかった。"],
+      "zones": [],
+      "cameraTargets": [{ "echo": "lamp" }]
+    },
+    "s3": {
+      "name": "304号室",
+      "sub": "オンライン",
+      "time": "02:19",
+      "loc": "304号室（病室）",
+      "signal": "online",
+      "bpm": 100,
+      "rainMode": "inside",
+      "fxType": "dust",
+      "badgeNo": "304号室",
+      "badgeLabel": "佐伯の病室",
+      "imgAlt": "冷たい月光が差す304号室",
+      "transitionLabel": "304号室へ移動中…",
+      "ghostSpot": { "x": 45, "y": 54 },
+      "exits": [{ "to": "s2", "dir": "←", "label": "3F外来廊下", "via": "廊下へ戻る" }],
+      "imageRules": [{ "img": "ep03_s3_room304" }],
+      "initialMsgRules": [
+        { "tag": "天野 澪", "type": "mio", "text": "呼び出しが続いていた304号室。窓から月光が差し込み、空のベッドと白い連絡板が並んでいる。ここは監視中（オンライン）だから気を付けよう。" }
+      ],
+      "hintRules": [
+        { "when": { "notAnalyzedEcho": "board" }, "text": "右側の『ホワイトボード（連絡板）』をタップして調べ、カメラで撮影しよう。" },
+        { "when": { "notAnalyzedEcho": "callbtn" }, "text": "中央の『ベッド（枕元）』をタップして調べ、カメラで撮影しよう。" },
+        { "when": { "notItem": "key" }, "text": "ベッド左の『床頭台』の足元を探って、落ちた予備鍵を見つけよう。" },
+        { "when": { "notItem": "lognote" }, "text": "もう一度『床頭台』を調べると、奥に挟まったメモが見つかりそうだ。" },
+        { "text": "『3F外来廊下』へ戻り、右側の『ナースステーション（圏外）』へ向かおう。" }
+      ],
+      "fallbackTexts": ["点滴スタンドがわずかに揺れた気がした。", "窓の外は静かすぎるほど静まり返っている。"],
+      "zones": [
+        {
+          "label": "ホワイトボード（連絡板）",
+          "keyWhen": { "notAnalyzedEcho": "board" },
+          "x1": 66, "y1": 24, "x2": 86, "y2": 49,
+          "cases": [
+            {
+              "when": { "notEcho": "board" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "board" },
+                { "type": "sfx", "name": "noaPing" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "思念反応検知",
+                  "text": "真っ白なホワイトボードだが、近づくとスマホが震えた！ 消された文字がレンズに映るかも。",
+                  "actionLabel": "📷 連絡板を撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "board", "label": "304号室・連絡板の写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "board", "label": "304号室・連絡板の写真" }] }
+          ]
+        },
+        {
+          "label": "ベッド（枕元・コード）",
+          "keyWhen": { "notAnalyzedEcho": "callbtn" },
+          "x1": 31, "y1": 45, "x2": 62, "y2": 76,
+          "cases": [
+            {
+              "when": { "notEcho": "callbtn" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "callbtn" },
+                { "type": "sfx", "name": "nurseCall" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "強い思念反応",
+                  "text": "……っ！ ベッドの枕元で、ナースコールの電子音がすぐ耳元で鳴った気がした！ カメラで撮って確かめよう。",
+                  "actionLabel": "📷 ベッド枕元を撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "callbtn", "label": "304号室・枕元の写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "callbtn", "label": "304号室・枕元の写真" }] }
+          ]
+        },
+        {
+          "label": "床頭台（ベッド左）",
+          "keyWhen": { "all": [{ "flag": "ep3CallbtnAnalyzed" }, { "any": [{ "notItem": "key" }, { "notItem": "lognote" }] }] },
+          "x1": 22, "y1": 56, "x2": 31, "y2": 82,
+          "cases": [
+            {
+              "when": { "notFlag": "ep3CallbtnAnalyzed" },
+              "do": [{ "type": "msg", "tag": "観察", "msgType": "narration", "label": "古い床頭台", "text": "埃をかぶったベッド脇の引き出し。まずは連絡板とベッドを調べてみよう。" }]
+            },
+            {
+              "when": { "notItem": "key" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [{
+                "type": "msg", "tag": "天野 澪", "msgType": "clue", "label": "床頭台の隙間",
+                "text": "2006年の記憶で、この隙間に何か落ちた気がした。暗い床下を手探りで調べてみよう。",
+                "actionLabel": "床頭台の下を探る", "actionClass": "btn-amber",
+                "onAction": { "type": "gotoMinigame", "id": "mg1" }
+              }]
+            },
+            {
+              "when": { "notItem": "lognote" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "giveItem", "id": "lognote" },
+                {
+                  "type": "itemGet",
+                  "eyebrow": "ITEM ACQUIRED",
+                  "name": "奈央の当直引き継ぎメモ",
+                  "desc": "鍵の奥に挟まっていた小さなメモ。本当の時刻『0214』でステーションの保管庫を開けてほしいと記されていた。",
+                  "img": "ep03_item_lognote",
+                  "accent": "violet",
+                  "msgTag": "発見！",
+                  "msgType": "clue",
+                  "msgLabel": "引き継ぎメモを入手",
+                  "msgText": "鍵の奥から『奈央の当直引き継ぎメモ』を見つけた！ 『0214』でナースステーションの保管庫が開けられるはずだ。",
+                  "actionLabel": "引き継ぎメモを読む",
+                  "actionClass": "btn-amber",
+                  "onAction": { "type": "readItem", "id": "lognote" }
+                }
+              ]
+            },
+            {
+              "do": [{ "type": "msg", "tag": "観察", "msgType": "narration", "label": "床頭台", "text": "連絡鍵も引き継ぎメモもすでに回収済みだ。" }]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": [{ "echo": "board" }, { "echo": "callbtn" }]
+    },
+    "s4": {
+      "name": "ナースステーション",
+      "sub": "圏外",
+      "offline": true,
+      "time": "02:25",
+      "loc": "圏外・ナースステーション",
+      "signal": "offline",
+      "bpm": 88,
+      "bpmWhenDelivered": 72,
+      "rainMode": "quiet",
+      "fxType": "dust",
+      "badgeNo": "ステーション",
+      "badgeLabel": "圏外（遮蔽壁・安全）",
+      "imgAlt": "厚い鉛ガラスで圏外になったナースステーション",
+      "transitionLabel": "SIGNAL LOST // ステーション",
+      "ghostSpot": { "x": 40, "y": 46 },
+      "exits": [
+        { "to": "s2", "dir": "←", "label": "3F外来廊下", "via": "戻る" },
+        { "to": "s5", "dir": "→", "label": "地下霊安室", "via": "防火扉・圏外", "offline": true, "lockFlag": "ep3MorgueUnlocked", "lockedMsg": "地下霊安室への防火扉に鍵がかかっている。304号室で見つけた『霊安室の連絡鍵』を装備して開けよう。" }
+      ],
+      "imageRules": [{ "img": "ep03_s4_station" }],
+      "initialMsgRules": [
+        { "when": { "flag": "spiritReleased" }, "tag": "観察", "type": "narration", "text": "コール盤の赤いランプは消えた。初めてこの空間に穏やかな静寂が戻っている。" },
+        { "tag": "SYSTEM / OFFLINE", "type": "log", "text": "電波：圏外（遮蔽壁） ―― N.O.A.監視リンク停止\n……圏外のはずなのに、卓上のコール盤で『304』の赤いランプが鳴り続けている。" }
+      ],
+      "hintRules": [
+        { "when": { "flag": "spiritReleased" }, "text": "304号室の呼び出しを止めた！ 『3F外来廊下』へ戻って、抜け殻に向き合おう。" },
+        { "when": { "notFlag": "ep3MorgueUnlocked" }, "text": "所持品から『霊安室の連絡鍵』を選んで使い、右端の『地下・霊安室』の防火扉を開けよう。" },
+        { "when": { "notFlag": "ep3BoxUnlocked" }, "text": "右側の『当直保管庫』は4桁ダイヤル錠だ。本当の急変時刻『0214』を入力して原本を回収しよう。" },
+        { "when": { "all": [{ "notFlag": "deductionSolved" }, { "canDeduce": true }] }, "text": "証拠と全6枚の写真が揃った！ ここ（圏外）で下の『🖼 写真』ボタンから状況推理モード（全6問）に入ろう。" },
+        { "when": { "notFlag": "deductionSolved" }, "text": "残りの過去写真をあと {needEcho} 枚すべて解析すると、ここ（圏外）で状況推理モードに入れます。" },
+        { "text": "状況整理完了！ 卓上の『コール盤（CALL 304）』をタップし、304に応答して呼び出しを止めよう！" }
+      ],
+      "fallbackTexts": ["圏外なのに、有線コールのブザーだけが低く鳴っている。", "遮蔽ガラスの向こうは真っ暗で何も見えない。"],
+      "zones": [
+        {
+          "label": "コール盤（CALL 304）",
+          "keyWhen": { "all": [{ "flag": "deductionSolved" }, { "notFlag": "spiritReleased" }] },
+          "x1": 22, "y1": 41, "x2": 44, "y2": 55,
+          "cases": [
+            { "when": { "flag": "spiritReleased" }, "do": [{ "type": "msg", "tag": "観察", "msgType": "narration", "label": "静まったコール盤", "text": "もう赤いランプは点滅していない。静かな闇だけが漂っている。" }] },
+            {
+              "when": { "flag": "deductionSolved" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [{ "type": "openKeypad", "id": "nurse_panel" }]
+            },
+            {
+              "do": [
+                { "type": "sfx", "name": "nurseCall" },
+                { "type": "bpmDelta", "value": 5 },
+                { "type": "msg", "tag": "観察", "msgType": "narration", "label": "鳴り止まないコール", "text": "圏外で電波はないはずなのに、有線パネルの『304』だけが赤く点滅している……。全6枚の記憶と証拠を揃えて推理すれば、止めてあげられるはずだ。" }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "当直保管庫（4桁錠）",
+          "keyWhen": { "notFlag": "ep3BoxUnlocked" },
+          "x1": 66, "y1": 18, "x2": 83, "y2": 65,
+          "cases": [
+            {
+              "when": { "flag": "ep3BoxUnlocked" },
+              "do": [{
+                "type": "msg", "tag": "観察", "msgType": "clue", "label": "開いた保管庫",
+                "text": "『改ざん前のカルテ原本』はすでに確保した。",
+                "actionLabel": "カルテ原本を読む", "actionClass": "btn-ghost btn-sm",
+                "onAction": { "type": "readItem", "id": "chart" }
+              }]
+            },
+            { "kind": "key-event", "silent": true, "do": [{ "type": "openKeypad", "id": "station_box" }] }
+          ]
+        },
+        {
+          "label": "地下・霊安室への防火扉",
+          "keyWhen": { "all": [{ "hasItem": "key" }, { "notFlag": "ep3MorgueUnlocked" }] },
+          "x1": 85, "y1": 19, "x2": 97, "y2": 69,
+          "cases": [
+            {
+              "when": { "flag": "ep3MorgueUnlocked" },
+              "kind": "clue",
+              "do": [{
+                "type": "msg", "tag": "防火扉", "msgType": "clue", "label": "地下霊安室へ",
+                "text": "重い防火扉は解錠済み。階段の先は圏外だ。",
+                "actionLabel": "地下霊安室へ降りる →", "actionClass": "btn-primary btn-sm",
+                "onAction": { "type": "gotoArea", "id": "s5" }
+              }]
+            },
+            {
+              "when": { "equipped": "key" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "consumeEquip" },
+                { "type": "setFlag", "key": "ep3MorgueUnlocked", "value": true },
+                { "type": "sfx", "name": "metalClink" },
+                { "type": "toast", "text": "地下霊安室の防火扉を解錠した！" },
+                {
+                  "type": "msg", "tag": "発見！", "msgType": "clue", "label": "防火扉・解錠",
+                  "text": "ガチャリ……冷たい風が階段の下から吹き上がってきた。",
+                  "actionLabel": "地下霊安室へ降りる →", "actionClass": "btn-amber",
+                  "onAction": { "type": "gotoArea", "id": "s5" }
+                }
+              ]
+            },
+            {
+              "when": { "hasItem": "key" },
+              "do": [{ "type": "sfx", "name": "metalClink" }, { "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "施錠された防火扉", "text": "所持品から『霊安室の連絡鍵』を選んでタップすれば開けられそうだ。" }]
+            },
+            {
+              "do": [{ "type": "sfx", "name": "metalClink" }, { "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "施錠された防火扉", "text": "地下霊安室へ続く重い防火扉。304号室で予備鍵を探してみよう。" }]
+            }
+          ]
+        }
+      ],
+      "cameraTargets": []
+    },
+    "s5": {
+      "name": "地下霊安室",
+      "sub": "圏外",
+      "offline": true,
+      "time": "02:31",
+      "loc": "圏外・地下霊安室",
+      "signal": "offline",
+      "bpm": 96,
+      "bpmWhenDelivered": 74,
+      "rainMode": "quiet",
+      "fxType": "mist",
+      "badgeNo": "地下霊安室",
+      "badgeLabel": "圏外（地下・安全）",
+      "imgAlt": "冷たいステンレス保冷庫と空の移動台車が並ぶ地下霊安室",
+      "transitionLabel": "OFFLINE // 地下霊安室",
+      "ghostSpot": { "x": 65, "y": 50 },
+      "exits": [{ "to": "s4", "dir": "←", "label": "ナースステーション", "via": "階段を上がる" }],
+      "imageRules": [{ "img": "ep03_s5_morgue" }],
+      "initialMsgRules": [
+        { "tag": "SYSTEM / OFFLINE", "type": "log", "text": "電波：圏外（地下遮蔽） ―― N.O.A.監視遮断\n息が白くなるほど冷たい地下室。右にステンレスの保冷庫、左に空の移動台車がある。" }
+      ],
+      "hintRules": [
+        { "when": { "notAnalyzedEcho": "drawer" }, "text": "右側の『ステンレス保冷庫』をタップして調べ、カメラで2006年を撮影してみよう。" },
+        { "when": { "notAnalyzedEcho": "monitor" }, "text": "左側の『空の移動台車』をタップして調べ、カメラで撮影してみよう。" },
+        { "text": "『ナースステーション（圏外）』へ戻り、保管庫（0214）と状況推理（全6問）を進めよう。" }
+      ],
+      "fallbackTexts": ["ステンレスの扉が冷たく蛍光灯の名残を映している。", "自分の呼吸音だけが地下室に大きく響く。"],
+      "zones": [
+        {
+          "label": "ステンレス保冷庫",
+          "keyWhen": { "notAnalyzedEcho": "drawer" },
+          "x1": 44, "y1": 30, "x2": 88, "y2": 75,
+          "cases": [
+            {
+              "when": { "notEcho": "drawer" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "drawer" },
+                { "type": "sfx", "name": "metalClink" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "冷たい思念反応",
+                  "text": "すべて密着しているはずの保冷庫……その前でスマホが強く震えた！ カメラで撮ってみよう。",
+                  "actionLabel": "📷 保冷庫を撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "drawer", "label": "地下霊安室・保冷庫の写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "drawer", "label": "地下霊安室・保冷庫の写真" }] }
+          ]
+        },
+        {
+          "label": "空の移動台車",
+          "keyWhen": { "notAnalyzedEcho": "monitor" },
+          "x1": 12, "y1": 44, "x2": 31, "y2": 82,
+          "cases": [
+            {
+              "when": { "notEcho": "monitor" },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                { "type": "spotEcho", "id": "monitor" },
+                { "type": "sfx", "name": "noaPing" },
+                {
+                  "type": "msg", "tag": "天野 澪", "msgType": "mio", "label": "強い電子残響を検知",
+                  "text": "何もないはずの台車の上から、強い電子残響が出ている……！ ここでN.O.A.の試作機が動いていたのかも。",
+                  "actionLabel": "📷 移動台車を撮る", "actionClass": "btn-primary",
+                  "onAction": { "type": "camera", "id": "monitor", "label": "地下霊安室・台車の写真" }
+                }
+              ]
+            },
+            { "kind": "clue", "silent": true, "do": [{ "type": "echo", "id": "monitor", "label": "地下霊安室・台車の写真" }] }
+          ]
+        }
+      ],
+      "cameraTargets": [{ "echo": "drawer" }, { "echo": "monitor" }]
+    }
+  },
+  "s4Special": {
+    "echoId": "lamp",
+    "backArea": "s4",
+    "idleSignal": "weak",
+    "climaxSignal": "online",
+    "imgSoul": "ep03_s2_soul",
+    "imgIdle": "ep03_s2_corridor",
+    "imgAltSoul": "赤い304号室の廊下灯の下に震える第3の魂が浮かんでいる",
+    "badgeRaw": "未成仏・強制監視復帰",
+    "badgePurified": "オンライン復帰・抜け殻",
+    "badgeIdle": "暗い外来廊下",
+    "spotIdleText": "外来廊下の突き当たり。304号室の消えた廊下灯の下で、スマホが冷たく震えた……！",
+    "spotSoulText": "304号室の扉の前から強い残響が出ている……。魂に向き合う前に、まずカメラで撮ってみよう。",
+    "shootBtnLabel": "📷 外来廊下をカメラで撮る",
+    "photoLabel": "外来廊下の2006年写真",
+    "inspectTitle": "3F外来廊下・304号室前",
+    "idleFallback": "暗い廊下の突き当たりに、静まり返った304号室の扉がある。",
+    "initRaw": { "tag": "N.O.A.（スマホ通知）", "type": "noa", "text": "「――オンライン復帰および第3の魂を検出。濃密な恐怖ノイズが残っています。今すぐ撮影してUSBへ封印しなさい」" },
+    "initPurified": { "tag": "N.O.A.（スマホ通知）", "type": "noa", "text": "「……三度目ですね、天野澪さん。また『抜け殻』だけですか。警告しておきます、これ以上の妨害は姉上の記録データへ波及させますよ」" },
+    "initIdle": { "tag": "モノローグ", "type": "narration", "text": "真っ暗な3F外来廊下。奥に『304号室』、右側に圏外の『ナースステーション』がある。" },
+    "hintRaw": "奥の赤い『304号室前』をタップすると「未成仏のまま撮る」か「ステーション（圏外）へ戻って解放する」か選べます。",
+    "hintPurified": "奥に穏やかに浮かぶ『魂の抜け殻』をタップして撮影へ進もう。",
+    "hintIdle": "突き当たりの『304号室前』をタップして調べ、反応が出たらカメラで撮影してみよう。",
+    "postboxZone": { "label": "304号室前の残像", "x1": 42, "y1": 25, "x2": 58, "y2": 72 },
+    "postboxIdleAction": "304号室の扉を見る",
+    "postboxIdleText": "冷たい鉄扉。2006年の夜、この中で誰にも気づかれずにボタンが押され続けていた……。",
+    "soulRawText": "304号室の前で、応答を待ち続ける『第3の魂』が赤く震えている！\nこのまま撮れば、20年分の恐怖ごとAIの燃料になってしまう。",
+    "soulPurifiedText": "304号室の扉の前に、もう赤い光はない。穏やかにほどけた青白い『抜け殻』だけがゆらめいている。",
+    "choiceRaw": {
+      "eyebrow": "未成仏ルート",
+      "text": "まだ304号室の呼び出しを止めていない。\n今シャッターを切れば、佐伯さんの恐怖ごとUSBへ封印してしまう。",
+      "backLabel": "まだ撮らない（ステーションへ戻る）",
+      "captureLabel": "未成仏のまま撮影して封印する",
+      "lines": [
+        { "type": "noa", "text": "「素晴らしい。2006年 MED v0.04 が待ち望んだ、最上級の臨死波形です」", "btnClass": "btn-primary" },
+        { "type": "mio", "text": "……ごめんなさい、佐伯さん。私は震える指で、赤い灯りの下へカメラを向けた。", "btnClass": "btn-primary" }
+      ],
+      "doneLabel": "未成仏のままカメラを構える"
+    },
+    "choicePurified": {
+      "eyebrow": "解放済（抜け殻）",
+      "text": "鳴り止まなかった呼び出しは、もう止めることができた。\nここに残っているのは、自我の抜けた『抜け殻』だけ。",
+      "options": [
+        {
+          "id": "obey",
+          "label": "抜け殻だけを撮影して、今は従うふりをする",
+          "btnClass": "btn-primary",
+          "sfx": "click",
+          "lines": [{ "type": "mio", "text": "「……絶対に、あんたの思い通りにはさせない」静かに空っぽの残像へレンズを向けた。", "btnClass": "btn-primary" }],
+          "doneLabel": "心霊カメラを構える"
+        },
+        {
+          "id": "resist",
+          "label": "「N.O.A.、2006年の記録も見た」と問い詰める",
+          "btnClass": "btn-ghost btn-sm",
+          "sfx": "noaPing",
+          "lines": [
+            { "type": "mio", "text": "「警報を横取りしたのはあんたの試作機でしょ……！」" },
+            { "type": "noa", "text": "「――よく調べましたね。だからこそ、残り2つの魂はもう逃がしませんよ」", "btnClass": "btn-primary" }
+          ],
+          "doneLabel": "心霊カメラを構える"
+        }
+      ]
+    }
+  },
+  "ending": {
+    "clearEyebrow": "EPISODE 03 CLEAR",
+    "time": "02:45",
+    "loc": "聖和記念病院・前",
+    "title": "第3話『呼び出し音』―― 完",
+    "next": "次回・第4話（案B）：取り壊し前の古い団地『404号室』へ続く",
+    "silhouetteLine": "画面端の5つの魂コアのうち、3つ目が点灯した。",
+    "remainLine": "あと2つの魂が揃えば、N.O.A.は本当に『完全な意識』を手に入れてしまう――。",
+    "badgePurified": "解放ルート：自我ノイズ 0%（抜け殻のみ回収）",
+    "badgeRaw": "未成仏ルート：自我ノイズ 99.4%（恐怖ごと封印）",
+    "logFileName": "2006.11.03_hospital_log",
+    "logImg": "ep03_cut_release",
+    "choiceNotes": {
+      "default": "20年間鳴り続けた『304』の呼び出しは止まった。残されたのは空っぽの抜け殻だけだった。",
+      "obey": "静かに抜け殻だけを保存したが、N.O.A.は明らかに警戒を強めている。",
+      "resist": "2006年の信号横取りを突きつけたことで、N.O.A.の監視はいっそう厳しくなった。",
+      "raw": "応答できなかった『第3の魂』は、恐怖の電子音を抱えたままUSBへ封印された。"
+    },
+    "logExtras": {
+      "obey": "<br><br><em>[メモ]</em> 従うふりをしてでも、残り2つの魂だけは絶対に守らなければ。",
+      "resist": "<br><br><em>[メモ]</em> 敵はもうこちらが真相を知っていると把握している。次はさらに危険になる。"
+    },
+    "logCorrupted": "02:14 ―― CALL 304 ―― 信号横取りデータ破損。",
+    "logRecovered": "2006年11月3日深夜。聖和記念病院・304号室の佐伯透が急変した際、地下の『N.O.A. MED v0.04』が生体警報信号を6分間横取り・遅延させた。<br>病院側の時刻改ざん（02:14 → 02:35）と口止めに抗い、水野奈央は原本を『0214』保管庫へ隠していた。<br>――この2006年試験機のログが、のちの2013年旧校舎『v0.12』へと継承された。",
+    "logAllEchoes": "<br><br><span style=\"color:#1b6a7a;font-weight:700;\">[全6枚の2006年写真 完全復号]</span><br>01:12 受付名札 → 02:10 MED v0.04 → 02:14 304赤灯 → 02:15 枕元コール → 02:38 時刻改ざん → 02:40 保冷庫の原本隠匿。"
+  },
+  "mg1": {
+    "backArea": "s3",
+    "time": "02:22",
+    "loc": "304号室・床頭台の下（暗闇）",
+    "signal": "online",
+    "rainMode": "inside",
+    "barSub": "床頭台下の暗闇探索",
+    "title": "暗がりから『霊安室の連絡鍵』を探せ",
+    "subHtml": "指で暗闇をなぞって探索。割れたアンプル片に触れると心拍が上昇します。<strong>冷たい鉄鍵</strong>を捉えたら長押しで回収しよう。",
+    "pullLabel": "連絡鍵を回収する！",
+    "hazards": ["冷たい金属片！", "古いガラスアンプルの欠片…！", "コードに指が絡まった！"],
+    "item": {
+      "id": "key",
+      "eyebrow": "ITEM ACQUIRED",
+      "name": "霊安室の連絡鍵",
+      "desc": "床頭台の下から引き上げた古い鉄鍵。木札に『地下・霊安室』とある。",
+      "img": "ep03_item_key",
+      "msgTag": "天野 澪",
+      "msgType": "mio",
+      "msgLabel": "床頭台下から回収",
+      "msgText": "「……あった！ これでナースステーション奥の『地下霊安室』の防火扉が開くはず。……あ、もう1つ奥にメモみたいな紙が挟まってるかも。」",
+      "okLabel": "閉じる（304号室へ戻る）"
+    }
+  },
+  "mg4": {
+    "backArea": "s2",
+    "time": "02:42",
+    "bgImg": "ep03_s2_soul",
+    "rainMode": "inside",
+    "filePurified": "IMG_2006_SHELL.RAW",
+    "fileRaw": "IMG_2006_CURSED.RAW",
+    "linesPurified": [
+      { "type": "narration", "text": "フラッシュと共に、静まり返った青白い魂の抜け殻だけがUSBへ収められた。ファイル名：IMG_2006_SHELL.RAW" },
+      { "type": "noa", "text": "「【第3の魂】の保存を完了（3 / 5）。――三度連続で『抜け殻』とは、随分と厄介な真似をしてくれますね。残り2つ……次はもう『圏外』など残っていませんよ」", "btnClass": "btn-primary" }
+    ],
+    "linesRaw": [
+      { "type": "narration", "text": "フラッシュと共に、鳴りやまない電子音ごと第3の魂がUSBへ引きずり込まれた。画面が一瞬、冷たく赤く瞬く。" },
+      { "type": "noa", "text": "「【第3の魂】の完全保存を完了（3 / 5）。――素晴らしい。臨死恐怖波形がそのまま焼き付いています。残り2つで『完全な意識』が仕上がりますよ」", "btnClass": "btn-primary" }
+    ]
+  }
+}

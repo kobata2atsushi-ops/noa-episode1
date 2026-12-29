@@ -1,5 +1,5 @@
 {
-  "defaultEpisode": "ep02",
+  "defaultEpisode": "ep03",
   "episodes": [
     {
       "id": "ep01",
@@ -14,6 +14,14 @@
       "num": "EP.02",
       "title": "第2話『残響』",
       "sub": "旧校舎 ／ 第2の魂",
+      "nextEpisodeId": "ep03",
+      "nextEpisodeBtn": "第3話『呼び出し音』へ進む →"
+    },
+    {
+      "id": "ep03",
+      "num": "EP.03",
+      "title": "第3話『呼び出し音』",
+      "sub": "廃病院 ／ 第3の魂",
       "isNew": true,
       "nextEpisodeId": null
     }

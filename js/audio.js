@@ -498,6 +498,23 @@
       });
     },
 
+    nurseCall() {
+      this._play('sfx', () => {
+        // Two eerie, dry inpatient nurse-call double beeps
+        [0.0, 0.22, 0.72, 0.94].forEach((delay, idx) => {
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(idx % 2 === 0 ? 1174.66 : 987.77, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.11, t + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+          osc.connect(g); g.connect(this.master);
+          osc.start(t); osc.stop(t + 0.18);
+        });
+      });
+    },
+
     revealSting() {
       this._play('drop', () => {
         this._subSwell(73.42, 0, 1.6, 0.28);
