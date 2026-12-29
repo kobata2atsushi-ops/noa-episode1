@@ -61,14 +61,15 @@
       <i class="surv-dot"></i>
       <span id="surv-text">N.O.A. 監視中</span>
     </div>
-    <div class="vessel-chip" id="vessel-chip">
-      <svg width="14" height="16" viewBox="0 0 24 28" aria-hidden="true">
-        <circle cx="12" cy="4" r="3" fill="#4f606e"/>
-        <path d="M9 8h6l1 10h-2v8h-2v-7h-0.5v7H9.5v-8H8L9 8z" fill="#4f606e"/>
-        <path id="hud-arm-l" d="M15 9l4 7-1.7 1.1L14.5 11.5z" fill="#4f606e"/>
-        <path id="hud-arm-r" d="M9 9l-4 7 1.7 1.1 2.8-5.6z" fill="#4f606e"/>
-      </svg>
-      <span id="vessel-count">右腕 0/5</span>
+    <div class="vessel-chip" id="vessel-chip" aria-label="回収した魂の進行状況">
+      <div class="soul-orbs" id="hud-soul-orbs" aria-hidden="true">
+        <span class="soul-orb"></span>
+        <span class="soul-orb"></span>
+        <span class="soul-orb"></span>
+        <span class="soul-orb"></span>
+        <span class="soul-orb"></span>
+      </div>
+      <span id="vessel-count">魂 0/5</span>
     </div>
   </div>
 

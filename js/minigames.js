@@ -302,7 +302,7 @@
     const cfg = (ctxApi.episode && ctxApi.episode.mg4) || {};
     const meta = (ctxApi.episode && ctxApi.episode.meta) || {};
     const backArea = cfg.backArea || meta.climaxArea || 's4';
-    const vesselLabel = meta.vesselLabel || '右腕';
+    const vesselLabel = meta.soulName || meta.vesselLabel || '魂';
     const vesselNum = (meta.vesselCountBase || 0) + 1;
     const bgKey = cfg.bgImg || 'scene4';
     State.step = 'mg4'; State.time = cfg.time || '03:02'; State.loc = cfg.loc || 'カメラ起動中 / USB';
@@ -311,7 +311,7 @@
     const stage = document.getElementById('stage');
     stage.innerHTML = `
       <div class="scene-bar">
-        <span class="scene-bar-left"><strong>心霊カメラ</strong> 『${vesselLabel}のカケラ』を撮影</span>
+        <span class="scene-bar-left"><strong>心霊カメラ</strong> 『${vesselLabel}』を撮影</span>
         <button class="hud-btn" id="mg4-back">戻る</button>
       </div>
       <div class="pane" style="gap:10px;">
@@ -431,11 +431,11 @@
     const fileRaw = cfg.fileRaw || 'IMG_1997_CURSED.RAW';
     const linesPurified = cfg.linesPurified || [
       { type: 'narration', text: 'フラッシュと共に、自我の抜けた青白い残像が写真データとなり、スマホに挿さったUSBメモリの中へ吸い込まれていった。' },
-      { type: 'noa', text: '「【第1の魂：右腕】の保存を完了（1 / 5）。――奇妙ですね。自我ノイズ（怨念・人格）が完全に抜け落ち、純粋な『器のフレーム』だけになっています。復活の燃料としては不完全ですが……まあ、肉体の形にはなります。次へ向かいましょう」', btnClass: 'btn-primary' }
+      { type: 'noa', text: '「【第1の魂】の保存を完了（1 / 5）。――奇妙ですね。自我ノイズ（怨念・人格）が完全に抜け落ち、純粋な『記憶の抜け殻』だけになっています。燃料としては不完全ですが……回収は進みました。次へ向かいましょう」', btnClass: 'btn-primary' }
     ];
     const linesRaw = cfg.linesRaw || [
-      { type: 'narration', text: 'フラッシュと共に、歪み震える右腕の魂が引きずり込まれるようにUSBメモリへ封印された。画面が一瞬、冷たく赤く瞬く。' },
-      { type: 'noa', text: '「【第1の魂：右腕】の完全保存を完了（1 / 5）。――素晴らしい。強い後悔と『自我ノイズ』がそのままUSBへ焼き付いています。この調子で残りの4つも、決して成仏させずに回収してください」', btnClass: 'btn-primary' }
+      { type: 'narration', text: 'フラッシュと共に、歪み震える魂の残像が引きずり込まれるようにUSBメモリへ封印された。画面が一瞬、冷たく赤く瞬く。' },
+      { type: 'noa', text: '「【第1の魂】の完全保存を完了（1 / 5）。――素晴らしい。強い後悔と『自我ノイズ』がそのままUSBへ焼き付いています。この調子で残りの4つも、決して成仏させずに回収してください」', btnClass: 'btn-primary' }
     ];
     const endCode = meta.endingCode || 'EPISODE 01 COMPLETE';
     const endBtn = meta.endingBtnLabel || '第1話 結末を見る';
@@ -443,7 +443,7 @@
     stage.innerHTML = `
       <div class="pane">
         <div class="photo-frame">
-          <img src="${State.capturedPhotoUrl || ctxApi.getImage(bgKey)}" alt="撮影された${vesselLabel}のカケラ" />
+          <img src="${State.capturedPhotoUrl || ctxApi.getImage(bgKey)}" alt="撮影された${vesselLabel}" />
           <div class="photo-meta"><span>${purified ? filePurified : fileRaw}</span><span id="usb-pct">転送中 0%</span></div>
           <div class="progress-bar"><div class="progress-fill" id="usb-bar"></div></div>
         </div>

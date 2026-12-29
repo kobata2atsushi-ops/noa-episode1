@@ -248,15 +248,23 @@
     bpmVal.style.color = bpmInt >= 115 ? '#ffb5b5' : bpmInt >= 98 ? '#f2cf9e' : '#e8eef2';
     document.getElementById('panic-vignette').style.opacity = String(clamp((State.bpm - 102) / 36, 0, 1) * 0.9);
 
-    const vesselLabel = (EP && EP.meta && EP.meta.vesselLabel) || '右腕';
-    const armR = document.getElementById('hud-arm-r');
-    const armL = document.getElementById('hud-arm-l');
+    const totalSouls = (EP && EP.meta && EP.meta.totalSouls) || 5;
+    const orbsWrap = document.getElementById('hud-soul-orbs');
     const vChip = document.getElementById('vessel-chip');
     const vCount = document.getElementById('vessel-count');
-    if (armR) armR.setAttribute('fill', vesselNow >= 1 ? '#e04f4f' : '#4f606e');
-    if (armL) armL.setAttribute('fill', vesselNow >= 2 ? '#e04f4f' : '#4f606e');
-    vChip.classList.toggle('lit', State.flags.vesselSaved || vesselNow >= 1);
-    vCount.textContent = `${vesselLabel} ${vesselNow}/5`;
+    const curSaved = !!State.flags.vesselSaved;
+    const curPurified = !!State.flags.spiritReleased;
+    if (orbsWrap) {
+      const orbs = orbsWrap.querySelectorAll('.soul-orb');
+      orbs.forEach((orb, idx) => {
+        orb.className = 'soul-orb';
+        if (idx < vesselBase) orb.classList.add('past');
+        else if (idx === vesselBase && curSaved) orb.classList.add(curPurified ? 'purified' : 'raw');
+      });
+    }
+    vChip.classList.toggle('lit', curSaved && !curPurified);
+    vChip.classList.toggle('lit-purified', curSaved && curPurified);
+    vCount.textContent = `魂 ${vesselNow}/${totalSouls}`;
     AudioFX.updateStatusUI();
     const st = document.getElementById('dbg-state');
     if (st) st.textContent = `ep:${currentEpId} | state:${State.step} | bpm:${bpmInt} | sig:${State.signal}`;
@@ -570,7 +578,7 @@
         if (State.signal === 'offline') {
           showNoaPushBanner('offline', 'OFFLINE // ローカル退避完了', '端末内のみに保存しました（N.O.A.には未送信）。', 2800);
         } else if (State.signal === 'online') {
-          showNoaPushBanner('online', '● N.O.A. // 撮影ログ受信', '「過去の残像は不要データです。速やかに『右腕の器』を回収しなさい」', 3400);
+          showNoaPushBanner('online', '● N.O.A. // 撮影ログ受信', '「過去の残像は不要データです。速やかに目標の『魂』を回収しなさい」', 3400);
         }
       }
       if (opts.showMessage && !State.echoAnalyzed[id]) {
@@ -2195,7 +2203,7 @@
     const prevSig = State.lastSignal;
     const echoId = sp.echoId || 'postbox';
     const backArea = sp.backArea || 's2';
-    const vesselLbl = (EP.meta && EP.meta.vesselLabel) || '右腕';
+    const vesselLbl = (EP.meta && EP.meta.soulName) || (EP.meta && EP.meta.vesselLabel) || '魂';
     State.step = areaId; State.area = areaId; State.time = cfg.time; State.loc = cfg.loc;
     const s4HasSoul = (State.flags.spiritReleased || hasAnyDeductionItem()) && !State.flags.vesselSaved;
     const isRawSoul = s4HasSoul && !State.flags.spiritReleased;
@@ -2593,19 +2601,31 @@
     const choiceNote = end.choiceNotes[chKey] || end.choiceNotes.default;
     const logExtra = purified ? (end.logExtras[State.flags.finalChoice] || '') : '';
     const totalEcho = EP.echoes.order.length;
+    const totalSouls = meta.totalSouls || 5;
     const vesselBase = meta.vesselCountBase || 0;
     const vesselNum = vesselBase + 1;
-    const remainCount = Math.max(0, 5 - vesselNum);
-    const vesselLbl = meta.vesselLabel || '右腕';
-    const clearEyebrow = end.clearEyebrow || (vesselNum === 1 ? 'EPISODE 01 CLEAR' : `EPISODE 0${vesselNum} CLEAR`);
-    const armFill = purified ? '#c96f6f' : '#e03535';
-    const armStroke = purified ? '#f2b8b8' : '#ff9a9a';
-    const rightArmLit = vesselNum >= 1;
-    const leftArmLit = vesselNum >= 2;
-    const silLine = end.silhouetteLine || (vesselNum === 1
-      ? '画面端には人型のシルエットアイコンが浮かび上がり、「右腕」の部分だけが点灯している。'
-      : `画面端の人型シルエットに、右腕に続いて「${vesselLbl}」までもが赤く点灯した。`);
-    const remainLine = end.remainLine || `あと${remainCount}つ揃えば、このAIは本当に『五体満足』の肉体を手に入れてしまう――。`;
+    const remainCount = Math.max(0, totalSouls - vesselNum);
+    const vesselLbl = meta.soulName || meta.vesselLabel || `第${vesselNum}の魂`;
+    const clearEyebrow = end.clearEyebrow || `EPISODE ${String(vesselNum).padStart(2, '0')} CLEAR`;
+    const coreFill = purified ? '#6fd3d8' : '#e03535';
+    const coreStroke = purified ? '#c9f8fb' : '#ff9a9a';
+    const silLine = end.silhouetteLine || `画面端の${totalSouls}つの魂コアのうち、${vesselNum}つ目が${purified ? '静かに青白く（抜け殻として）' : '冷たく赤く'}点灯した。`;
+    const remainLine = end.remainLine || `あと${remainCount}つの魂が揃えば、このAIは本当に『完全な意識』を手に入れてしまう――。`;
+    const soulSvgNodes = Array.from({ length: totalSouls }, (_, i) => {
+      const cx = 24 + i * 43;
+      const isPast = i < vesselBase;
+      const isCur = i === vesselBase;
+      const fill = isCur ? coreFill : isPast ? '#d49b5a' : '#1b2630';
+      const stroke = isCur ? coreStroke : isPast ? '#f3cfa0' : '#465a6b';
+      const r = isCur ? 11.5 : isPast ? 9.5 : 8.5;
+      const halo = isCur
+        ? `<circle cx="${cx}" cy="34" r="19" fill="${coreFill}" opacity="0.18"><animate attributeName="r" values="16;22;16" dur="${purified ? '2.4s' : '0.95s'}" repeatCount="indefinite"/><animate attributeName="opacity" values="0.10;0.28;0.10" dur="${purified ? '2.4s' : '0.95s'}" repeatCount="indefinite"/></circle>`
+        : '';
+      const anim = isCur
+        ? `<animate attributeName="opacity" values="${purified ? '0.72;1;0.72' : '0.78;1;0.78'}" dur="${purified ? '2.2s' : '0.85s'}" repeatCount="indefinite"/>`
+        : '';
+      return `${halo}<circle cx="${cx}" cy="34" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.8">${anim}</circle><text x="${cx}" y="60" text-anchor="middle" fill="${isCur || isPast ? '#d7e6f0' : '#5e7385'}" font-size="9.5" font-family="monospace">${i + 1}</text>`;
+    }).join('');
     const catEntry = getCatalogEntry(currentEpId);
     const nextEpId = meta.nextEpisodeId !== undefined ? meta.nextEpisodeId : (catEntry ? catEntry.nextEpisodeId : null);
     const nextCat = nextEpId ? getCatalogEntry(nextEpId) : null;
@@ -2623,15 +2643,9 @@
             <span class="echo-chip ${analyzedCount() >= totalEcho ? 'full' : ''}">写真解析 ${analyzedCount()}/${totalEcho}</span>
           </div>
           <div class="silhouette-stage">
-            <svg width="86" height="122" viewBox="0 0 86 122" aria-label="点灯した人型シルエット">
-              <circle cx="43" cy="18" r="11" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
-              <path d="M29 33h28l3 42H51v38h-6V79h-4v34h-6V75H26l3-42z" fill="#2c3a47" stroke="#53687a" stroke-width="1.5"/>
-              <path d="M28 36L11 66l6 4 13-22z" fill="${rightArmLit ? armFill : '#2c3a47'}" stroke="${rightArmLit ? armStroke : '#53687a'}" stroke-width="1.6">
-                ${rightArmLit ? `<animate attributeName="opacity" values="${purified ? '0.62;0.92;0.62' : '0.8;1;0.8'}" dur="${purified ? '2.2s' : '0.9s'}" repeatCount="indefinite"/>` : ''}
-              </path>
-              <path d="M58 36l17 30-6 4-13-22z" fill="${leftArmLit ? armFill : '#2c3a47'}" stroke="${leftArmLit ? armStroke : '#53687a'}" stroke-width="1.6">
-                ${leftArmLit ? `<animate attributeName="opacity" values="${purified ? '0.62;0.92;0.62' : '0.8;1;0.8'}" dur="${purified ? '2.2s' : '0.9s'}" repeatCount="indefinite"/>` : ''}
-              </path>
+            <svg width="220" height="72" viewBox="0 0 220 72" aria-label="5つの魂コア">
+              <line x1="24" y1="34" x2="196" y2="34" stroke="rgba(140,175,196,0.28)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              ${soulSvgNodes}
             </svg>
           </div>
           <p style="margin:0;font-family:var(--font-serif);font-size:13.5px;line-height:1.85;color:var(--text);">
@@ -2665,7 +2679,7 @@
     });
     document.getElementById('end-photo').addEventListener('click', () => {
       AudioFX.click();
-      openModal(`USB保存写真（${vesselNum} / 5）`, `<div class="photo-frame"><img src="${State.capturedPhotoUrl || getImage(photoBgKey)}" alt="保存済み写真" /><div class="photo-meta"><span>第${vesselNum}の器：${escapeHtml(vesselLbl)}</span><span>${purified ? '自我ノイズ：0%（抜け殻）' : `自我ノイズ：${escapeHtml(meta.rawNoiseLabel || '98%')}（未成仏）`}</span></div></div>`);
+      openModal(`USB保存写真（${vesselNum} / 5）`, `<div class="photo-frame"><img src="${State.capturedPhotoUrl || getImage(photoBgKey)}" alt="保存済み写真" /><div class="photo-meta"><span>第${vesselNum}の魂：${escapeHtml(vesselLbl)}</span><span>${purified ? '自我ノイズ：0%（抜け殻）' : `自我ノイズ：${escapeHtml(meta.rawNoiseLabel || '98%')}（未成仏）`}</span></div></div>`);
     });
     if (nextEpId) {
       document.getElementById('end-next-ep').addEventListener('click', () => {
@@ -2852,7 +2866,7 @@
       if (cat.defaultEpisode) DEFAULT_EP_ID = cat.defaultEpisode;
     } catch (_) {
       if (!EPISODE_CATALOG.length) {
-        EPISODE_CATALOG = [{ id: 'ep01', num: 'EP.01', title: '第1話『起動』', sub: '旧・廃駅舎 ／ 右腕', nextEpisodeId: 'ep02' }];
+        EPISODE_CATALOG = [{ id: 'ep01', num: 'EP.01', title: '第1話『起動』', sub: '旧・廃駅舎 ／ 第1の魂', nextEpisodeId: 'ep02' }];
       }
     }
   }
