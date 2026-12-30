@@ -1,23 +1,27 @@
 /* ============================================================
-   N.O.A. — Live In-Game Text Editor (DBG / ?edit=1)
-   Lets the author inspect, edit, revert, copy diffs, and export
-   episode JSON directly while playing, with zero impact on normal play.
+   N.O.A. — Live In-Game Text & Image Review Editor (DBG / ?edit=1)
+   Lets the author inspect, edit texts, comment on displayed images,
+   revert changes, copy diffs, and export episode JSON while playing,
+   with zero impact on normal play.
    ============================================================ */
 (function () {
   'use strict';
 
   const ENABLE_KEY = 'noa_text_edit_enabled_v1';
   const STORE_PREFIX = 'noa_text_edits_v1:';
+  const IMG_TAGS = ['画風/色味', '文字崩れ', '人物/表情', '構図/差分', '当たり判定', '要差し替え'];
 
   let enabled = false;
   let currentEpId = null;
   let epRef = null;
   let origEp = null;
-  let edits = {}; // path -> { path, before, after, ts }
-  let memos = []; // { id, screen, snippet, note, ts }
-  let activeTab = 'pick'; // 'pick' | 'edit' | 'list'
-  let activeTarget = null; // { label, domEl, path, value, rawText, candidates }
+  let edits = {};       // path -> { path, before, after, ts }
+  let imgComments = []; // { id, screen, label, imgKey, src, tags, comment, ts }
+  let memos = [];       // { id, screen, snippet, note, ts }
+  let activeTab = 'pick'; // 'pick' | 'images' | 'edit' | 'list'
+  let activeTarget = null;
   let lastPickedList = [];
+  let lastImageList = [];
   const liveDomByPath = new Map();
 
   // DOM refs
@@ -41,6 +45,7 @@
 
   function loadStored(epId) {
     edits = {};
+    imgComments = [];
     memos = [];
     if (!epId) return;
     try {
@@ -49,6 +54,7 @@
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         edits = (parsed.edits && typeof parsed.edits === 'object') ? parsed.edits : {};
+        imgComments = Array.isArray(parsed.imgComments) ? parsed.imgComments : [];
         memos = Array.isArray(parsed.memos) ? parsed.memos : [];
       }
     } catch (_) {}
@@ -57,7 +63,7 @@
   function saveStored() {
     if (!currentEpId) return;
     try {
-      localStorage.setItem(storageKey(currentEpId), JSON.stringify({ edits, memos }));
+      localStorage.setItem(storageKey(currentEpId), JSON.stringify({ edits, imgComments, memos }));
     } catch (_) {}
     updateFabBadge();
   }
@@ -66,7 +72,6 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
-  // Parse path like "echoes.defs.lamp.inspect.missHint" or "areas.s1.zones[0].actions[1].text"
   function parsePath(pathStr) {
     const tokens = [];
     const re = /([^.[\]]+)|\[(\d+)\]/g;
@@ -106,9 +111,7 @@
     Object.values(edits).forEach(entry => {
       if (entry && entry.path && typeof entry.after === 'string') {
         const cur = getByPath(epRef, entry.path);
-        if (typeof cur === 'string') {
-          setByPath(epRef, entry.path, entry.after);
-        }
+        if (typeof cur === 'string') setByPath(epRef, entry.path, entry.after);
       }
     });
   }
@@ -125,6 +128,29 @@
     return norm(s).replace(/^[「『"']+/, '').replace(/[」』"']+$/, '').trim();
   }
 
+  function toRelSrc(imgEl) {
+    const raw = imgEl.getAttribute('src') || imgEl.currentSrc || '';
+    if (!raw || raw.startsWith('data:')) return raw;
+    try {
+      const u = new URL(imgEl.src || raw, location.href);
+      const base = new URL('./', location.href).pathname;
+      let p = u.pathname;
+      if (p.startsWith(base)) p = p.slice(base.length);
+      return p.replace(/^\/+/, '');
+    } catch (_) {
+      return raw.split('?')[0];
+    }
+  }
+
+  function findImageKey(relSrc) {
+    if (!epRef || !epRef.images || !relSrc) return null;
+    const target = relSrc.split('?')[0].replace(/^\.\//, '');
+    for (const [k, v] of Object.entries(epRef.images)) {
+      if (typeof v === 'string' && v.replace(/^\.\//, '') === target) return k;
+    }
+    return null;
+  }
+
   const SKIP_TOP_KEYS = new Set(['images', 'initialFlags']);
   const SKIP_PROP_KEYS = new Set([
     'id', 'type', 'sfx', 'img', 'presentImg', 'memoryImg', 'portrait', 'voice',
@@ -134,7 +160,6 @@
     'inArea', 'src', 'icon'
   ]);
 
-  // Search EP JSON for strings matching query text
   function findPathsInEp(queryRaw) {
     if (!epRef) return [];
     const qNorm = norm(queryRaw);
@@ -158,15 +183,13 @@
           if (!seen.has(path)) { seen.add(path); exact.push({ path, value: node, match: '完全一致' }); }
         } else if (qNorm.length >= 4 && (vNorm.startsWith(qNorm) || (qCore.length >= 4 && vCore.startsWith(qCore)))) {
           if (!seen.has(path)) { seen.add(path); prefix.push({ path, value: node, match: '前方一致（表示途中）' }); }
-        } else if (qNorm.length >= 6 && (vNorm.includes(qNorm) || qNorm.includes(vNorm) && vNorm.length >= 8)) {
+        } else if (qNorm.length >= 6 && (vNorm.includes(qNorm) || (qNorm.includes(vNorm) && vNorm.length >= 8))) {
           if (!seen.has(path)) { seen.add(path); sub.push({ path, value: node, match: '部分一致' }); }
         }
         return;
       }
       if (Array.isArray(node)) {
-        for (let i = 0; i < node.length; i++) {
-          walk(node[i], `${path}[${i}]`, depth + 1, lastKey);
-        }
+        for (let i = 0; i < node.length; i++) walk(node[i], `${path}[${i}]`, depth + 1, lastKey);
         return;
       }
       if (typeof node === 'object') {
@@ -192,7 +215,16 @@
     return r.width > 0 && r.height > 0;
   }
 
-  // Collect currently visible editable text fields prioritized by topmost active overlay
+  function isActiveImg(el) {
+    if (!el || !isVisible(el)) return false;
+    if (el.classList && el.classList.contains('fade-out')) return false;
+    const raw = el.getAttribute('src') || el.currentSrc || '';
+    if (!raw) return false;
+    // Skip hidden wrapper portraits
+    if (el.closest('.dlg-portrait.hidden')) return false;
+    return true;
+  }
+
   function collectVisibleTargets() {
     const candidates = [];
     const seenEl = new Set();
@@ -202,17 +234,15 @@
       const text = (el.textContent || '').trim();
       if (!text) return;
       seenEl.add(el);
-      const matches = findPathsInEp(text);
       candidates.push({
         label,
         screenName,
         domEl: el,
         rawText: text,
-        matches
+        matches: findPathsInEp(text)
       });
     }
 
-    // 1. Echo Illustrated Episode Overlay
     const eep = document.getElementById('echo-ep-overlay');
     if (isVisible(eep)) {
       push('エピソード本文', document.getElementById('eep-text'), 'エピソード再生');
@@ -222,7 +252,6 @@
       return candidates;
     }
 
-    // 2. Photo Inspector Overlay
     const ef = document.getElementById('echo-flash-overlay');
     if (isVisible(ef)) {
       push('気づき本文', document.getElementById('ef-discover-text'), '写真解析');
@@ -234,7 +263,6 @@
       return candidates;
     }
 
-    // 3. Camera Viewfinder Overlay
     const cvf = document.getElementById('camera-vf-overlay');
     if (isVisible(cvf)) {
       push('撮影プロンプト', document.getElementById('cvf-prompt'), 'カメラ');
@@ -243,7 +271,6 @@
       return candidates;
     }
 
-    // 4. Item Acquired Overlay
     const ig = document.getElementById('item-get-overlay');
     if (isVisible(ig)) {
       push('アイテム取得メッセージ', document.getElementById('ig-msg-text'), 'アイテム取得');
@@ -254,7 +281,6 @@
       return candidates;
     }
 
-    // 5. Generic Modal
     const modal = document.getElementById('modal');
     if (isVisible(modal)) {
       push('モーダル見出し', document.getElementById('modal-title'), 'モーダル');
@@ -266,7 +292,6 @@
       return candidates;
     }
 
-    // 6. Stage screens (Deduction / Prologue / Exploration / Ending)
     const stage = document.getElementById('stage');
     if (!stage) return candidates;
 
@@ -292,33 +317,139 @@
       return candidates;
     }
 
-    // Main exploration dialogue box
     const exText = document.getElementById('ex-msg-text');
     if (isVisible(exText)) {
       push('会話・説明テキスト', exText, '探索');
       const exLabel = document.getElementById('ex-msg-label') || stage.querySelector('#ex-msg-box .speaker-label');
       push('会話ラベル', exLabel, '探索');
-      const actBtn = document.getElementById('msg-act-btn');
-      push('CTAボタン文言', actBtn, '探索');
+      push('CTAボタン文言', document.getElementById('msg-act-btn'), '探索');
     }
 
-    // Any other story-box text (s4Special, delivery, ending, etc.)
     stage.querySelectorAll('.story-box .story-text').forEach((el, i) => {
       push(`本文テキスト #${i + 1}`, el, 'シーン');
     });
 
-    // Ending / title summaries
     stage.querySelectorAll('.ending-card h2, .ending-card h3, .ending-card p, .title-sub, .title-lead').forEach((el, i) => {
       push(`見出し・説明 #${i + 1}`, el, 'タイトル/終了');
     });
 
-    // Push banner / toast if currently visible
     const npb = document.getElementById('noa-push-banner');
     if (isVisible(npb)) {
       push('N.O.A.通知本文', document.getElementById('npb-body'), '通知');
     }
 
     return candidates;
+  }
+
+  function collectVisibleImages() {
+    const out = [];
+    const seenSrc = new Set();
+
+    function push(label, el, screenName, allowHiddenOpacity) {
+      if (!el) return;
+      if (allowHiddenOpacity) {
+        if (el.classList && el.classList.contains('hidden')) return;
+        const r = el.getBoundingClientRect();
+        if (!(r.width > 0 && r.height > 0)) return;
+      } else if (!isActiveImg(el)) {
+        return;
+      }
+      const raw = el.getAttribute('src') || el.currentSrc || '';
+      if (!raw) return;
+      const rel = toRelSrc(el);
+      if (seenSrc.has(rel)) return;
+      seenSrc.add(rel);
+      const isData = rel.startsWith('data:');
+      const imgKey = isData ? null : findImageKey(rel);
+      out.push({
+        label,
+        screenName,
+        src: rel,
+        previewSrc: el.currentSrc || el.src || raw,
+        imgKey,
+        isData
+      });
+    }
+
+    const eep = document.getElementById('echo-ep-overlay');
+    if (isVisible(eep)) {
+      push('エピソードCG', document.getElementById('eep-img'), 'エピソード再生');
+      push('顔絵（左）', document.querySelector('#eep-pt-left img'), 'エピソード再生');
+      push('顔絵（右）', document.querySelector('#eep-pt-right img'), 'エピソード再生');
+      return out;
+    }
+
+    const ef = document.getElementById('echo-flash-overlay');
+    if (isVisible(ef)) {
+      push('過去写真（比較元）', document.getElementById('ef-img'), '写真解析', true);
+      push('現代写真（比較先）', document.getElementById('ef-present-img'), '写真解析', true);
+      push('顔絵（思念側）', document.querySelector('#ef-pt-left img'), '写真解析');
+      push('顔絵（気づき側）', document.querySelector('#ef-disc-pt img'), '写真解析');
+      return out;
+    }
+
+    const cvf = document.getElementById('camera-vf-overlay');
+    if (isVisible(cvf)) {
+      push('ファインダー背景（現代）', document.getElementById('cvf-present-img'), 'カメラ', true);
+      push('ファインダー残像（過去）', document.getElementById('cvf-ghost-img'), 'カメラ', true);
+      return out;
+    }
+
+    const ig = document.getElementById('item-get-overlay');
+    if (isVisible(ig)) {
+      push('アイテム画像', document.querySelector('#ig-visual img'), 'アイテム取得');
+      push('顔絵（左）', document.querySelector('#ig-pt-left img'), 'アイテム取得');
+      push('顔絵（右）', document.querySelector('#ig-pt-right img'), 'アイテム取得');
+      return out;
+    }
+
+    const modal = document.getElementById('modal');
+    if (isVisible(modal)) {
+      modal.querySelectorAll('#modal-body img').forEach((el, i) => {
+        push(`モーダル画像 #${i + 1}`, el, 'モーダル');
+      });
+      return out;
+    }
+
+    const stage = document.getElementById('stage');
+    if (!stage) return out;
+
+    const proFrame = document.getElementById('pro-frame');
+    if (isVisible(proFrame)) {
+      push('序章カット', document.getElementById('pro-img-a'), 'プロローグ');
+      push('序章カット', document.getElementById('pro-img-b'), 'プロローグ');
+      stage.querySelectorAll('.dlg-portrait img').forEach((el) => {
+        const side = el.closest('.dlg-portrait.right') ? '右' : '左';
+        push(`顔絵（${side}）`, el, 'プロローグ');
+      });
+      return out;
+    }
+
+    const dedHero = document.getElementById('ded-hero');
+    if (isVisible(dedHero)) {
+      push('推理モード背景・顔', dedHero.querySelector('img'), '状況推理');
+      return out;
+    }
+
+    const locText = (document.getElementById('hud-loc')?.textContent || '').trim() || '探索';
+    push('背景シーン', document.getElementById('ex-img-a'), locText);
+    push('背景シーン', document.getElementById('ex-img-b'), locText);
+    push('顔絵（左）', document.querySelector('#ex-pt-left img'), locText);
+    push('顔絵（右）', document.querySelector('#ex-pt-right img'), locText);
+
+    const titleBg = stage.querySelector('.title-bg');
+    if (titleBg) push('タイトル背景', titleBg, 'タイトル');
+
+    stage.querySelectorAll('img').forEach((el, i) => {
+      if (el.closest('.dlg-portrait')) {
+        const side = el.closest('.dlg-portrait.right') ? '右' : '左';
+        push(`顔絵（${side}）`, el, locText);
+      } else {
+        push(`画面内画像 #${i + 1}`, el, locText);
+      }
+    });
+
+    return out;
   }
 
   function escapeHtml(s) {
@@ -330,7 +461,7 @@
   }
 
   function countChanges() {
-    return Object.keys(edits).length + memos.length;
+    return Object.keys(edits).length + imgComments.length + memos.length;
   }
 
   function updateFabBadge() {
@@ -339,7 +470,7 @@
     fab.textContent = n > 0 ? `✏️ 編集 (${n})` : '✏️ 編集';
     const dbgBtn = document.getElementById('dbg-text-edit');
     if (dbgBtn) {
-      dbgBtn.textContent = `✏️ テキスト編集: ${enabled ? 'ON' : 'OFF'}${n > 0 ? ` (${n}件)` : ''}`;
+      dbgBtn.textContent = `✏️ テキスト・絵編集: ${enabled ? 'ON' : 'OFF'}${n > 0 ? ` (${n}件)` : ''}`;
       dbgBtn.classList.toggle('active', enabled);
     }
   }
@@ -351,7 +482,7 @@
     fab.id = 'te-fab';
     fab.className = 'te-fab hidden';
     fab.type = 'button';
-    fab.setAttribute('aria-label', '表示中テキストを編集');
+    fab.setAttribute('aria-label', '表示中のテキスト・絵に編集やコメントをする');
     fab.addEventListener('click', (e) => {
       e.stopPropagation();
       openEditor();
@@ -362,18 +493,19 @@
     backdrop.id = 'te-backdrop';
     backdrop.className = 'te-backdrop hidden';
     backdrop.innerHTML = `
-      <div class="te-sheet" id="te-sheet" role="dialog" aria-label="テキスト編集">
+      <div class="te-sheet" id="te-sheet" role="dialog" aria-label="テキスト・絵の編集">
         <div class="te-head">
           <div class="te-head-title">
-            <strong>テキスト編集</strong>
+            <strong>テキスト・絵 編集</strong>
             <span class="te-ep-badge" id="te-ep-badge">ep01</span>
           </div>
           <button class="te-icon-btn" id="te-close" type="button">閉じる</button>
         </div>
-        <div class="te-tabs">
-          <button class="te-tab active" data-tab="pick" type="button">画面から選ぶ</button>
+        <div class="te-tabs four">
+          <button class="te-tab active" data-tab="pick" type="button">テキスト</button>
+          <button class="te-tab" data-tab="images" type="button">絵コメント</button>
           <button class="te-tab" data-tab="edit" type="button">編集中</button>
-          <button class="te-tab" data-tab="list" type="button">変更一覧 (<span id="te-list-count">0</span>)</button>
+          <button class="te-tab" data-tab="list" type="button">一覧 (<span id="te-list-count">0</span>)</button>
         </div>
         <div class="te-body" id="te-body"></div>
       </div>
@@ -388,6 +520,8 @@
       tabBtns[btn.dataset.tab] = btn;
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.tab;
+        if (activeTab === 'pick') lastPickedList = collectVisibleTargets();
+        if (activeTab === 'images') lastImageList = collectVisibleImages();
         renderSheet();
       });
     });
@@ -396,12 +530,15 @@
     bodyEl = backdrop.querySelector('#te-body');
   }
 
-  function openEditor() {
+  function openEditor(defaultTab) {
     buildUI();
     lastPickedList = collectVisibleTargets();
-    // Auto-jump directly to edit tab if there is exactly 1 primary text item
-    if (lastPickedList.length === 1) {
-      selectCandidate(lastPickedList[0]);
+    lastImageList = collectVisibleImages();
+    if (defaultTab) {
+      activeTab = defaultTab;
+      renderSheet();
+    } else if (lastPickedList.length === 1 && lastImageList.length === 0) {
+      selectTextCandidate(lastPickedList[0]);
     } else {
       activeTab = 'pick';
       renderSheet();
@@ -413,11 +550,12 @@
     if (backdrop) backdrop.classList.add('hidden');
   }
 
-  function selectCandidate(cand, chosenPath) {
+  function selectTextCandidate(cand, chosenPath) {
     const matchObj = chosenPath
       ? cand.matches.find(m => m.path === chosenPath)
       : (cand.matches[0] || null);
     activeTarget = {
+      kind: 'text',
       label: cand.label,
       screenName: cand.screenName,
       domEl: cand.domEl,
@@ -430,20 +568,46 @@
     renderSheet();
   }
 
+  function selectImageCandidate(imgInfo) {
+    activeTarget = {
+      kind: 'image',
+      label: imgInfo.label,
+      screenName: imgInfo.screenName,
+      src: imgInfo.src,
+      previewSrc: imgInfo.previewSrc,
+      imgKey: imgInfo.imgKey,
+      isData: imgInfo.isData,
+      tags: [],
+      comment: ''
+    };
+    activeTab = 'edit';
+    renderSheet();
+  }
+
   function formatDiffText() {
     const lines = [];
-    lines.push(`【N.O.A. テキスト修正リスト: ${currentEpId || 'unknown'}】`);
+    lines.push(`【N.O.A. 修正リスト: ${currentEpId || 'unknown'}】`);
     const editArr = Object.values(edits);
     if (editArr.length > 0) {
-      lines.push(`\n## JSON直接修正 (${editArr.length}件)`);
+      lines.push(`\n## テキスト修正 (${editArr.length}件)`);
       editArr.forEach((e, i) => {
         lines.push(`${i + 1}. \`${e.path}\``);
         lines.push(`   - 前: ${JSON.stringify(e.before)}`);
         lines.push(`   - 後: ${JSON.stringify(e.after)}`);
       });
     }
+    if (imgComments.length > 0) {
+      lines.push(`\n## 絵・アセットへのコメント (${imgComments.length}件)`);
+      imgComments.forEach((c, i) => {
+        const keyPart = c.imgKey ? ` (key: \`${c.imgKey}\`)` : '';
+        const srcLabel = c.isData ? '撮影キャプチャ画像' : `\`${c.src}\``;
+        lines.push(`${i + 1}. ${srcLabel}${keyPart} [${c.screen} / ${c.label}]`);
+        if (c.tags && c.tags.length > 0) lines.push(`   - タグ: ${c.tags.join('・')}`);
+        lines.push(`   - コメント: ${c.comment}`);
+      });
+    }
     if (memos.length > 0) {
-      lines.push(`\n## 自由メモ・確認依頼 (${memos.length}件)`);
+      lines.push(`\n## 自由メモ (${memos.length}件)`);
       memos.forEach((m, i) => {
         lines.push(`${i + 1}. [${m.screen}] ${m.snippet}`);
         lines.push(`   - メモ: ${m.note}`);
@@ -456,7 +620,7 @@
     const txt = formatDiffText();
     try {
       await navigator.clipboard.writeText(txt);
-      showToast('変更差分をコピーしました！');
+      showToast('変更＆絵コメントをコピーしました！');
     } catch (_) {
       const ta = document.createElement('textarea');
       ta.value = txt;
@@ -466,7 +630,7 @@
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      showToast('変更差分をコピーしました！');
+      showToast('変更＆絵コメントをコピーしました！');
     }
   }
 
@@ -491,8 +655,7 @@
   }
 
   function revertOne(path) {
-    const entry = edits[path];
-    if (!entry) return;
+    if (!edits[path]) return;
     if (epRef && origEp) {
       const origVal = getByPath(origEp, path);
       if (typeof origVal === 'string') {
@@ -507,7 +670,7 @@
   }
 
   function resetAll() {
-    if (!confirm(`${currentEpId} のローカル編集・メモをすべて破棄して元に戻しますか？`)) return;
+    if (!confirm(`${currentEpId} のテキスト編集・絵コメント・メモをすべて破棄しますか？`)) return;
     Object.keys(edits).forEach(path => {
       if (epRef && origEp) {
         const origVal = getByPath(origEp, path);
@@ -518,6 +681,7 @@
       }
     });
     edits = {};
+    imgComments = [];
     memos = [];
     saveStored();
     renderSheet();
@@ -537,14 +701,20 @@
         bodyEl.innerHTML = `
           <div class="te-empty">
             この画面に編集できるテキストが見つかりませんでした。<br/>
-            会話や写真解析、推理モードが開いている状態で ✏️ を押してください。
+            絵へのコメントは「絵コメント」タブから残せます。
           </div>
           <div class="te-row-actions">
-            <button class="te-btn te-btn-ghost" id="te-add-memo-free" type="button">自由メモだけ残す</button>
+            <button class="te-btn te-btn-primary" id="te-jump-images" type="button">絵コメントへ</button>
+            <button class="te-btn te-btn-ghost" id="te-add-memo-free" type="button">自由メモ</button>
           </div>
         `;
+        bodyEl.querySelector('#te-jump-images').addEventListener('click', () => {
+          lastImageList = collectVisibleImages();
+          activeTab = 'images';
+          renderSheet();
+        });
         bodyEl.querySelector('#te-add-memo-free').addEventListener('click', () => {
-          activeTarget = { label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '' };
+          activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '' };
           activeTab = 'edit';
           renderSheet();
         });
@@ -573,15 +743,67 @@
         </div>
       `;
       bodyEl.querySelectorAll('.te-pick-item').forEach(btn => {
-        btn.addEventListener('click', () => selectCandidate(lastPickedList[Number(btn.dataset.idx)]));
+        btn.addEventListener('click', () => selectTextCandidate(lastPickedList[Number(btn.dataset.idx)]));
       });
       bodyEl.querySelector('#te-refresh-pick').addEventListener('click', () => {
         lastPickedList = collectVisibleTargets();
         renderSheet();
       });
       bodyEl.querySelector('#te-add-memo-free').addEventListener('click', () => {
-        activeTarget = { label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '' };
+        activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '' };
         activeTab = 'edit';
+        renderSheet();
+      });
+      return;
+    }
+
+    if (activeTab === 'images') {
+      if (!lastImageList.length) {
+        bodyEl.innerHTML = `
+          <div class="te-empty">
+            この画面で検出できる画像がありませんでした。<br/>
+            背景シーン・過去写真・エピソードCG・アイテム・顔絵の表示中にお試しください。
+          </div>
+          <div class="te-row-actions">
+            <button class="te-btn te-btn-ghost" id="te-refresh-img" type="button">再スキャン</button>
+          </div>
+        `;
+        bodyEl.querySelector('#te-refresh-img').addEventListener('click', () => {
+          lastImageList = collectVisibleImages();
+          renderSheet();
+        });
+        return;
+      }
+      bodyEl.innerHTML = `
+        <p class="te-hint">コメントしたい絵をタップしてください：</p>
+        <div class="te-img-list">
+          ${lastImageList.map((im, idx) => {
+            const cCount = imgComments.filter(c => c.src === im.src).length;
+            const fileName = im.isData ? '撮影キャプチャ画像' : im.src.split('/').pop();
+            return `
+              <button class="te-img-item" data-idx="${idx}" type="button">
+                <img class="te-img-thumb" src="${escapeHtml(im.previewSrc)}" alt="" />
+                <div class="te-img-meta">
+                  <div class="te-pick-meta">
+                    <span class="te-pick-label">${escapeHtml(im.label)}</span>
+                    ${cCount > 0 ? `<span class="te-pill img">${cCount}件</span>` : ''}
+                  </div>
+                  <div class="te-img-file">${escapeHtml(fileName)}</div>
+                  ${im.imgKey ? `<div class="te-img-key">key: ${escapeHtml(im.imgKey)}</div>` : ''}
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="te-row-actions" style="margin-top:8px;">
+          <button class="te-btn te-btn-ghost" id="te-refresh-img" type="button">再スキャン</button>
+        </div>
+      `;
+      bodyEl.querySelectorAll('.te-img-item').forEach(btn => {
+        btn.addEventListener('click', () => selectImageCandidate(lastImageList[Number(btn.dataset.idx)]));
+      });
+      bodyEl.querySelector('#te-refresh-img').addEventListener('click', () => {
+        lastImageList = collectVisibleImages();
         renderSheet();
       });
       return;
@@ -589,9 +811,72 @@
 
     if (activeTab === 'edit') {
       if (!activeTarget) {
-        bodyEl.innerHTML = `<div class="te-empty">まず「画面から選ぶ」で対象テキストを選んでください。</div>`;
+        bodyEl.innerHTML = `<div class="te-empty">「テキスト」または「絵コメント」タブから対象を選んでください。</div>`;
         return;
       }
+
+      if (activeTarget.kind === 'image') {
+        const displayPath = activeTarget.isData ? '撮影キャプチャ画像' : activeTarget.src;
+        bodyEl.innerHTML = `
+          <div class="te-edit-meta">
+            <span class="te-pick-label">${escapeHtml(activeTarget.screenName)} / ${escapeHtml(activeTarget.label)}</span>
+          </div>
+          <div class="te-img-preview-wrap">
+            <img class="te-img-preview" src="${escapeHtml(activeTarget.previewSrc)}" alt="" />
+          </div>
+          <div class="te-path-chip img">
+            <code>${escapeHtml(displayPath)}</code>
+            ${activeTarget.imgKey ? ` (key: <code>${escapeHtml(activeTarget.imgKey)}</code>)` : ''}
+          </div>
+          <label class="te-field-label">分類タグ（任意・複数可）</label>
+          <div class="te-tag-row" id="te-tag-row">
+            ${IMG_TAGS.map(t => `<button class="te-tag-btn ${activeTarget.tags.includes(t) ? 'on' : ''}" data-tag="${escapeHtml(t)}" type="button">${escapeHtml(t)}</button>`).join('')}
+          </div>
+          <label class="te-field-label">この絵に対するコメント</label>
+          <textarea class="te-textarea" id="te-textarea" rows="4" placeholder="例：左上の文字が読めない／現代絵と位置が少しズレている／もう少し暗くしたい">${escapeHtml(activeTarget.comment || '')}</textarea>
+          <div class="te-row-actions">
+            <button class="te-btn te-btn-primary" id="te-save-img" type="button">コメントを保存</button>
+          </div>
+        `;
+        bodyEl.querySelectorAll('.te-tag-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tag = btn.dataset.tag;
+            if (activeTarget.tags.includes(tag)) {
+              activeTarget.tags = activeTarget.tags.filter(t => t !== tag);
+              btn.classList.remove('on');
+            } else {
+              activeTarget.tags.push(tag);
+              btn.classList.add('on');
+            }
+          });
+        });
+        bodyEl.querySelector('#te-save-img').addEventListener('click', () => {
+          const comment = bodyEl.querySelector('#te-textarea').value.trim();
+          if (!comment) {
+            showToast('コメントを入力してください');
+            return;
+          }
+          imgComments.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            screen: activeTarget.screenName,
+            label: activeTarget.label,
+            imgKey: activeTarget.imgKey,
+            src: activeTarget.src,
+            isData: activeTarget.isData,
+            tags: [...activeTarget.tags],
+            comment,
+            ts: Date.now()
+          });
+          saveStored();
+          showToast('絵コメントを保存しました！');
+          activeTarget = null;
+          activeTab = 'list';
+          renderSheet();
+        });
+        return;
+      }
+
+      // Text / Memo edit
       const hasMatch = Boolean(activeTarget.path);
       const multiMatchHtml = activeTarget.matches.length > 1
         ? `
@@ -637,11 +922,7 @@
       const revBtn = bodyEl.querySelector('#te-revert-cur');
       if (revBtn) {
         revBtn.addEventListener('click', () => {
-          const origVal = origEp ? getByPath(origEp, activeTarget.path) : null;
           revertOne(activeTarget.path);
-          if (activeTarget.domEl && typeof origVal === 'string') {
-            activeTarget.domEl.textContent = origVal;
-          }
         });
       }
 
@@ -702,6 +983,19 @@
           <div class="te-diff-after">+ ${escapeHtml(e.after)}</div>
         </div>
       `),
+      ...imgComments.map(c => {
+        const fname = c.isData ? '撮影キャプチャ画像' : c.src.split('/').pop();
+        return `
+          <div class="te-diff-card img">
+            <div class="te-diff-head">
+              <span>[絵] ${escapeHtml(fname)}${c.imgKey ? ` (${escapeHtml(c.imgKey)})` : ''}</span>
+              <button class="te-mini-btn" data-del-img="${escapeHtml(c.id)}" type="button">削除</button>
+            </div>
+            ${c.tags && c.tags.length > 0 ? `<div class="te-diff-tags">${c.tags.map(t => `<span class="te-pill img">${escapeHtml(t)}</span>`).join(' ')}</div>` : ''}
+            <div class="te-diff-after">${escapeHtml(c.comment)}</div>
+          </div>
+        `;
+      }),
       ...memos.map(m => `
         <div class="te-diff-card memo">
           <div class="te-diff-head">
@@ -719,7 +1013,7 @@
         <button class="te-btn te-btn-primary" id="te-copy-diff" type="button" ${countChanges() === 0 ? 'disabled' : ''}>変更だけコピー</button>
         <button class="te-btn te-btn-ghost" id="te-export-json" type="button">${escapeHtml(currentEpId)}.json 保存</button>
       </div>
-      ${countChanges() > 0 ? itemsHtml : `<div class="te-empty">まだこの話の変更はありません。</div>`}
+      ${countChanges() > 0 ? itemsHtml : `<div class="te-empty">まだこの話の変更・コメントはありません。</div>`}
       ${countChanges() > 0 ? `<button class="te-btn te-btn-danger" id="te-reset-all" type="button" style="width:100%;margin-top:8px;">この話の編集を全リセット</button>` : ''}
     `;
 
@@ -729,6 +1023,13 @@
     if (resetBtn) resetBtn.addEventListener('click', resetAll);
     bodyEl.querySelectorAll('[data-revert]').forEach(btn => {
       btn.addEventListener('click', () => revertOne(btn.dataset.revert));
+    });
+    bodyEl.querySelectorAll('[data-del-img]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        imgComments = imgComments.filter(c => c.id !== btn.dataset.delImg);
+        saveStored();
+        renderSheet();
+      });
     });
     bodyEl.querySelectorAll('[data-del-memo]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -746,7 +1047,7 @@
     fab.classList.toggle('hidden', !enabled);
     updateFabBadge();
     if (!enabled) closeEditor();
-    showToast(enabled ? '✏️ テキスト編集モード ON' : 'テキスト編集モード OFF');
+    showToast(enabled ? '✏️ テキスト・絵編集モード ON' : '編集モード OFF');
   }
 
   function onEpisodeLoad(epId, ep) {
@@ -777,7 +1078,6 @@
       });
     }
 
-    // Desktop shortcut: press E to edit visible text when edit mode is ON
     document.addEventListener('keydown', (e) => {
       if (!enabled) return;
       if (e.key !== 'e' && e.key !== 'E') return;
