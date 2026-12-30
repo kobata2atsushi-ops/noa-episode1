@@ -2838,6 +2838,10 @@
       IMAGES = EP.images || {};
       document.title = `${EP.meta.title || 'N.O.A.'} ${EP.meta.episodeTitle || ''}`;
       resetProgress();
+      if (AudioFX.setAmbienceProfile) {
+        AudioFX.setAmbienceProfile(EP.meta.ambience || 'rain_station');
+        AudioFX.setRainMode(EP.meta.titleRainMode || EP.meta.startRainMode || 'inside');
+      }
       syncDebugDrawer();
       try {
         const u = new URL(location.href);

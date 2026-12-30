@@ -32,7 +32,9 @@
     ],
     "rawNoiseLabel": "99%",
     "soulName": "第2の魂（旧校舎）",
-    "totalSouls": 5
+    "totalSouls": 5,
+    "ambience": "school_night",
+    "titleRainMode": "quiet"
   },
   "images": {
     "face_mio": "assets/common/face_mio.webp",

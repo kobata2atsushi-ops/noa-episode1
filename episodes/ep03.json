@@ -32,7 +32,9 @@
       "chart",
       "lognote"
     ],
-    "rawNoiseLabel": "99.4%"
+    "rawNoiseLabel": "99.4%",
+    "ambience": "hospital_hum",
+    "titleRainMode": "quiet"
   },
   "images": {
     "face_mio": "assets/common/face_mio.webp",
@@ -150,11 +152,11 @@
       "icon": "📝",
       "shortName": "当直引き継ぎメモ",
       "equipName": "📝 奈央の当直引き継ぎメモ",
-      "modalTitle": "水野奈央の当直引き継ぎメモ（2006.11.04）",
+      "modalTitle": "水野奈央の当直引き継ぎメモ（2006.11.03）",
       "img": "ep03_item_lognote",
-      "paperDate": "2006年11月04日 未明 ／ 看護師・水野 奈央",
-      "paperBody": "佐伯さんへ、本当にごめんなさい。\n連休の夜勤で人手が足りず、地下の試験機のせいで警報が遅れて……私が304号室に辿り着いた時には、もう遅かった。\n一番悔やんでいるのは、あの日あなたが必死で押していた『304』のボタンに、最後まで「気づいていますよ」と応答できなかったことです。\nもし誰かが見つけたら、本当の時刻（0214）でステーションの保管庫を開けて、原本を読んでください。\n―― 水野 奈央",
-      "note": "奈央さんは改ざんの罪悪感で退職し、その後病院が破綻して閉院した……。『0214』がナースステーションの保管庫の番号だ！",
+      "paperDate": "2006年11月03日 深夜 ／ 看護師・水野 奈央",
+      "paperBody": "連休の夜勤で人手が足りず、地下の試験機のせいで警報が遅れて……私が304号室に辿り着いた時には、もう遅かった。\n304号室の佐伯さんが必死で押していた呼び出しボタンに、最後まで「気づいていますよ」と応答できなかったことが、今も一番悔やまれます。\nもし次にこの日誌ファイルを開いた人がいたら、本当の時刻（0214）で横の保管庫を開けて、改ざん前の原本を読んでください。\n―― 水野 奈央",
+      "note": "ナースステーションの日誌ファイルに挟まっていた引き継ぎメモ。『0214』で横の保管庫が開く！",
       "surveillanceWarn": "「警告：非推奨の感傷メモです。これ以上の解析は許可されていません」",
       "canEquip": false
     }
@@ -316,7 +318,7 @@
         "memoryImg": "ep03_echo_board",
         "camPrompt": "空白のホワイトボード……レンズ越しに、二重線で乱暴に消された赤い時刻が浮かび上がっている！",
         "caption": "病院側が急変時刻を書き換える直前、連絡板に残されていた本当の時刻『02:14』。",
-        "text": "「『02:14』じゃまずい。地下の試験ログと重なる……『02:35』に修正しろ。分かったな」",
+        "text": "「『02:14』じゃまずいわね。地下の試験ログと重なる……『02:35』に修正してください。」",
         "inspect": {
           "prompt": "「👁 現代と見比べる」で違いを確かめ、ホワイトボードにだけ書かれている異変をタップしよう",
           "missHint": "窓やベッドの位置は現代と同じだ。👁 現代と見比べて、右側ホワイトボードの『二重線で消された時刻』をタップしよう。",
@@ -1110,13 +1112,29 @@
               ]
             },
             {
+              "when": {
+                "notAnalyzedEcho": "reception"
+              },
               "kind": "clue",
-              "silent": true,
               "do": [
                 {
-                  "type": "echo",
-                  "id": "reception",
-                  "label": "受付ロビーの写真"
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "写真に記録済み",
+                  "text": "さっき撮った写真が下の『🖼 写真』に入っている。開いて現代と見比べながら異変を調べてみよう！"
+                }
+              ]
+            },
+            {
+              "kind": null,
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "記録済み",
+                  "text": "もう受付カウンターの2006年の写真は撮ってある。振り返りたい時は下の『🖼 写真』から開けるよ。"
                 }
               ]
             }
@@ -1341,13 +1359,29 @@
               ]
             },
             {
+              "when": {
+                "notAnalyzedEcho": "board"
+              },
               "kind": "clue",
-              "silent": true,
               "do": [
                 {
-                  "type": "echo",
-                  "id": "board",
-                  "label": "304号室・連絡板の写真"
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "写真に記録済み",
+                  "text": "さっき撮った写真が下の『🖼 写真』に入っている。開いて現代と見比べながら異変を調べてみよう！"
+                }
+              ]
+            },
+            {
+              "kind": null,
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "記録済み",
+                  "text": "真っ白な連絡板……さっき撮った写真に『02:14→02:35』の消し跡が写っている。下の『🖼 写真』から見返せる。"
                 }
               ]
             }
@@ -1395,13 +1429,29 @@
               ]
             },
             {
+              "when": {
+                "notAnalyzedEcho": "callbtn"
+              },
               "kind": "clue",
-              "silent": true,
               "do": [
                 {
-                  "type": "echo",
-                  "id": "callbtn",
-                  "label": "304号室・枕元の写真"
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "写真に記録済み",
+                  "text": "さっき撮った写真が下の『🖼 写真』に入っている。開いて現代と見比べながら異変を調べてみよう！"
+                }
+              ]
+            },
+            {
+              "kind": null,
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "記録済み",
+                  "text": "丸まったコードが静かに垂れているだけだ。さっき撮ったナースコールの記憶は、下の『🖼 写真』から確認できる。"
                 }
               ]
             }
@@ -1468,44 +1518,13 @@
               ]
             },
             {
-              "when": {
-                "notItem": "lognote"
-              },
-              "kind": "key-event",
-              "silent": true,
-              "do": [
-                {
-                  "type": "giveItem",
-                  "id": "lognote"
-                },
-                {
-                  "type": "itemGet",
-                  "eyebrow": "ITEM ACQUIRED",
-                  "name": "奈央の当直引き継ぎメモ",
-                  "desc": "鍵の奥に挟まっていた小さなメモ。本当の時刻『0214』でステーションの保管庫を開けてほしいと記されていた。",
-                  "img": "ep03_item_lognote",
-                  "accent": "violet",
-                  "msgTag": "発見！",
-                  "msgType": "clue",
-                  "msgLabel": "引き継ぎメモを入手",
-                  "msgText": "鍵の奥から『奈央の当直引き継ぎメモ』を見つけた！ 『0214』でナースステーションの保管庫が開けられるはずだ。",
-                  "actionLabel": "引き継ぎメモを読む",
-                  "actionClass": "btn-amber",
-                  "onAction": {
-                    "type": "readItem",
-                    "id": "lognote"
-                  }
-                }
-              ]
-            },
-            {
               "do": [
                 {
                   "type": "msg",
                   "tag": "観察",
                   "msgType": "narration",
                   "label": "床頭台",
-                  "text": "連絡鍵も引き継ぎメモもすでに回収済みだ。"
+                  "text": "『霊安室の連絡鍵』はすでに回収済みだ。奥の引き出しは空っぽになっている。"
                 }
               ]
             }
@@ -1578,6 +1597,12 @@
         }
       ],
       "hintRules": [
+        {
+          "when": {
+            "notItem": "lognote"
+          },
+          "text": "コール盤の横にある『当直デスク（日誌ファイル）』を調べてみよう。"
+        },
         {
           "when": {
             "flag": "spiritReleased"
@@ -1684,6 +1709,83 @@
                   "msgType": "narration",
                   "label": "鳴り止まないコール",
                   "text": "有線パネルの『304』が赤く点滅している……。全6枚の記憶と証拠を揃えて推理すれば、止めてあげられるはずだ。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "当直デスク（日誌ファイル）",
+          "keyWhen": {
+            "notItem": "lognote"
+          },
+          "x1": 40,
+          "y1": 54,
+          "x2": 59,
+          "y2": 75,
+          "cases": [
+            {
+              "when": {
+                "notItem": "lognote"
+              },
+              "kind": "key-event",
+              "silent": true,
+              "do": [
+                {
+                  "type": "giveItem",
+                  "id": "lognote"
+                },
+                {
+                  "type": "itemGet",
+                  "eyebrow": "MEMO FOUND",
+                  "name": "水野奈央の当直引き継ぎメモ",
+                  "desc": "当直デスクの日誌ファイルに挟まったまま残っていた、2006年11月03日の手書きメモ。",
+                  "img": "ep03_item_lognote",
+                  "accent": "amber",
+                  "msgTag": "天野 澪",
+                  "msgType": "mio",
+                  "msgLabel": "日誌ファイルの間から発見",
+                  "msgText": "「……当直日誌の間に、水野さんの手書きメモが挟まってた！ ここに本当の時刻と、保管庫を開けるヒントが書かれてるかも。」",
+                  "actionLabel": "引き継ぎメモを読む",
+                  "actionClass": "btn-primary",
+                  "onAction": {
+                    "type": "readItem",
+                    "id": "lognote"
+                  },
+                  "okLabel": "閉じる",
+                  "onClose": [
+                    {
+                      "when": {
+                        "canDeduce": true
+                      },
+                      "do": [
+                        {
+                          "type": "msg",
+                          "tag": "天野 澪",
+                          "msgType": "mio",
+                          "label": "すべての証拠が揃った",
+                          "text": "2点の証拠と全6枚の写真が揃った！ ここ（圏外）で状況推理（全6問）に入ろう！",
+                          "actionLabel": "状況推理（全6問）に入る",
+                          "actionClass": "btn-amber",
+                          "onAction": {
+                            "type": "openDeduction"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "kind": null,
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "確認済み",
+                  "text": "当直日誌には2006年11月03日の夜勤シフトだけが残っている。引き継ぎメモは回収済みだ。"
                 }
               ]
             }
@@ -1948,13 +2050,29 @@
               ]
             },
             {
+              "when": {
+                "notAnalyzedEcho": "drawer"
+              },
               "kind": "clue",
-              "silent": true,
               "do": [
                 {
-                  "type": "echo",
-                  "id": "drawer",
-                  "label": "地下霊安室・保冷庫の写真"
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "写真に記録済み",
+                  "text": "さっき撮った写真が下の『🖼 写真』に入っている。開いて現代と見比べながら異変を調べてみよう！"
+                }
+              ]
+            },
+            {
+              "kind": null,
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "記録済み",
+                  "text": "保冷庫の扉はすべて固く閉じられている。わずかに開いていた2006年の写真は、下の『🖼 写真』に保存してある。"
                 }
               ]
             }
@@ -2002,13 +2120,29 @@
               ]
             },
             {
+              "when": {
+                "notAnalyzedEcho": "monitor"
+              },
               "kind": "clue",
-              "silent": true,
               "do": [
                 {
-                  "type": "echo",
-                  "id": "monitor",
-                  "label": "地下霊安室・台車の写真"
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "写真に記録済み",
+                  "text": "さっき撮った写真が下の『🖼 写真』に入っている。開いて現代と見比べながら異変を調べてみよう！"
+                }
+              ]
+            },
+            {
+              "kind": null,
+              "do": [
+                {
+                  "type": "msg",
+                  "tag": "天野 澪",
+                  "msgType": "mio",
+                  "label": "記録済み",
+                  "text": "今は空っぽのステンレス台車だ。試作機『N.O.A. MED v0.04』が写った記録は、下の『🖼 写真』からいつでも見返せる。"
                 }
               ]
             }
@@ -2179,7 +2313,7 @@
       "msgTag": "天野 澪",
       "msgType": "mio",
       "msgLabel": "床頭台下から回収",
-      "msgText": "「……あった！ これでナースステーション奥の『地下霊安室』の防火扉が開くはず。……あ、もう1つ奥にメモみたいな紙が挟まってるかも。」",
+      "msgText": "「……あった！ これでナースステーション奥の『地下霊安室』の防火扉が開くはず。」",
       "okLabel": "閉じる（304号室へ戻る）"
     }
   },

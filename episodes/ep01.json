@@ -18,7 +18,9 @@
     ],
     "rawNoiseLabel": "98%",
     "soulName": "第1の魂（廃駅）",
-    "totalSouls": 5
+    "totalSouls": 5,
+    "ambience": "rain_station",
+    "titleRainMode": "outside"
   },
   "images": {
     "face_mio": "assets/common/face_mio.webp",

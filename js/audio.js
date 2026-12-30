@@ -103,6 +103,11 @@
     rainGain: null,
     rainLowFilter: null,
     rainHighFilter: null,
+    humGain: null,
+    humOsc1: null,
+    humOsc2: null,
+    ambienceProfile: 'rain_station',
+    ambientDetailTimer: null,
     initialized: false,
     heartbeatTimer: null,
     currentRainMode: 'outside',
@@ -221,30 +226,150 @@
       }
       const src = this.ctx.createBufferSource();
       src.buffer = buf; src.loop = true;
-      this.rainLowFilter = this.ctx.createBiquadFilter(); this.rainLowFilter.type = 'lowpass'; this.rainLowFilter.frequency.value = 2000;
-      this.rainHighFilter = this.ctx.createBiquadFilter(); this.rainHighFilter.type = 'highpass'; this.rainHighFilter.frequency.value = 260;
-      this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0.032;
+      this.rainLowFilter = this.ctx.createBiquadFilter(); this.rainLowFilter.type = 'lowpass'; this.rainLowFilter.frequency.value = 900;
+      this.rainHighFilter = this.ctx.createBiquadFilter(); this.rainHighFilter.type = 'highpass'; this.rainHighFilter.frequency.value = 200;
+      this.rainGain = this.ctx.createGain(); this.rainGain.gain.value = 0.0001;
       src.connect(this.rainLowFilter); this.rainLowFilter.connect(this.rainHighFilter);
       this.rainHighFilter.connect(this.rainGain); this.rainGain.connect(this.master);
       src.start();
+      this._setupHum();
+      this._startAmbientDetailLoop();
+    },
+
+    _setupHum() {
+      const humFilter = this.ctx.createBiquadFilter();
+      humFilter.type = 'lowpass';
+      humFilter.frequency.value = 240;
+      this.humGain = this.ctx.createGain();
+      this.humGain.gain.value = 0.0001;
+
+      const osc1 = this.ctx.createOscillator();
+      osc1.type = 'triangle';
+      osc1.frequency.value = 60;
+      const osc2 = this.ctx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.value = 120.5;
+      const g1 = this.ctx.createGain(); g1.gain.value = 0.65;
+      const g2 = this.ctx.createGain(); g2.gain.value = 0.35;
+
+      osc1.connect(g1); g1.connect(humFilter);
+      osc2.connect(g2); g2.connect(humFilter);
+      humFilter.connect(this.humGain);
+      this.humGain.connect(this.master);
+      osc1.start();
+      osc2.start();
+      this.humOsc1 = osc1;
+      this.humOsc2 = osc2;
+    },
+
+    _startAmbientDetailLoop() {
+      if (this.ambientDetailTimer) return;
+      const tick = () => {
+        const st = _state();
+        const active = this.enabled && this.ctx && this.ctx.state === 'running' && this.mode !== 'wav';
+        const isDeduce = st.step === 'deduce';
+        const isTitle = st.step === 'title';
+        const prof = this.ambienceProfile || 'rain_station';
+        if (active && !isDeduce && !isTitle) {
+          if (prof === 'hospital_hum') {
+            // Subtle distant water-pipe drip or faint fluorescent buzz spike
+            const t = this.ctx.currentTime;
+            if (Math.random() < 0.72) {
+              const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+              osc.type = 'sine';
+              const f = 1480 + Math.random() * 520;
+              osc.frequency.setValueAtTime(f, t);
+              osc.frequency.exponentialRampToValueAtTime(f * 0.56, t + 0.08);
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.exponentialRampToValueAtTime(0.018, t + 0.008);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+              osc.connect(g); g.connect(this.master);
+              osc.start(t); osc.stop(t + 0.16);
+            } else if (this.humGain) {
+              this.humGain.gain.setValueAtTime(0.016, t);
+              this.humGain.gain.exponentialRampToValueAtTime(0.007, t + 0.25);
+            }
+          } else if (prof === 'apartment_wind') {
+            // Subtle muffled concrete wind gust swell
+            if (this.rainGain && this.rainLowFilter) {
+              const t = this.ctx.currentTime;
+              this.rainLowFilter.frequency.setTargetAtTime(420 + Math.random() * 240, t, 0.8);
+              this.rainLowFilter.frequency.setTargetAtTime(250, t + 1.8, 1.4);
+            }
+          } else if (prof === 'school_night') {
+            // Faint distant night wind shimmer / gentle wooden building hush
+            if (Math.random() < 0.45 && this.rainLowFilter) {
+              const t = this.ctx.currentTime;
+              this.rainLowFilter.frequency.setTargetAtTime(520 + Math.random() * 200, t, 1.2);
+              this.rainLowFilter.frequency.setTargetAtTime(280, t + 2.4, 1.6);
+            }
+          }
+        }
+        const nextMs = prof === 'hospital_hum' ? (4200 + Math.random() * 4800) : (5200 + Math.random() * 5000);
+        this.ambientDetailTimer = setTimeout(tick, nextMs);
+      };
+      this.ambientDetailTimer = setTimeout(tick, 3200);
+    },
+
+    setAmbienceProfile(profile) {
+      this.ambienceProfile = profile || 'rain_station';
+      this.setRainMode(this.currentRainMode || 'inside');
     },
 
     setRainMode(mode) {
       this.currentRainMode = mode;
       if (!this.ctx || !this.rainGain) return;
       const t = this.ctx.currentTime;
-      const cfg = {
-        outside:  { lvl: 0.036, lp: 2200, hp: 300 },
-        inside:   { lvl: 0.014, lp: 640,  hp: 180 },
-        platform: { lvl: 0.026, lp: 1500, hp: 250 },
-        quiet:    { lvl: 0.008, lp: 500,  hp: 160 },
-        deduce:   { lvl: 0.003, lp: 380,  hp: 160 },
-      }[mode] || { lvl: 0.016, lp: 900, hp: 200 };
+      const prof = this.ambienceProfile || 'rain_station';
+      const isTitle = _state().step === 'title';
+
+      const table = {
+        rain_station: {
+          outside:  { lvl: 0.036, lp: 2200, hp: 300, hum: 0.0 },
+          inside:   { lvl: 0.014, lp: 640,  hp: 180, hum: 0.0 },
+          platform: { lvl: 0.026, lp: 1500, hp: 250, hum: 0.0 },
+          quiet:    { lvl: 0.008, lp: 500,  hp: 160, hum: 0.0 },
+          deduce:   { lvl: 0.003, lp: 380,  hp: 160, hum: 0.0 },
+        },
+        school_night: {
+          outside:  { lvl: 0.011, lp: 520,  hp: 140, hum: 0.0015 },
+          inside:   { lvl: 0.006, lp: 340,  hp: 110, hum: 0.0020 },
+          platform: { lvl: 0.009, lp: 460,  hp: 130, hum: 0.0010 },
+          quiet:    { lvl: 0.003, lp: 260,  hp: 100, hum: 0.0025 },
+          deduce:   { lvl: 0.0015,lp: 220,  hp: 100, hum: 0.0 },
+        },
+        hospital_hum: {
+          outside:  { lvl: 0.005, lp: 280,  hp: 90,  hum: 0.009 },
+          inside:   { lvl: 0.004, lp: 240,  hp: 80,  hum: 0.011 },
+          platform: { lvl: 0.004, lp: 260,  hp: 85,  hum: 0.008 },
+          quiet:    { lvl: 0.0025,lp: 190,  hp: 75,  hum: 0.007 },
+          deduce:   { lvl: 0.001, lp: 160,  hp: 70,  hum: 0.002 },
+        },
+        apartment_wind: {
+          outside:  { lvl: 0.018, lp: 560,  hp: 110, hum: 0.005 },
+          inside:   { lvl: 0.007, lp: 300,  hp: 90,  hum: 0.006 },
+          platform: { lvl: 0.012, lp: 420,  hp: 100, hum: 0.004 },
+          quiet:    { lvl: 0.003, lp: 210,  hp: 80,  hum: 0.005 },
+          deduce:   { lvl: 0.0015,lp: 180,  hp: 80,  hum: 0.0015 },
+        },
+      };
+      const set = table[prof] || table.rain_station;
+      const cfg = set[mode] || set.inside;
+      const titleScale = isTitle ? 0.65 : 1.0;
+
       this.rainLowFilter.frequency.setTargetAtTime(cfg.lp, t, 0.35);
       this.rainHighFilter.frequency.setTargetAtTime(cfg.hp, t, 0.35);
-      this.rainGain.gain.setTargetAtTime(this.enabled ? cfg.lvl : 0, t, 0.35);
+      this.rainGain.gain.setTargetAtTime(this.enabled ? (cfg.lvl * titleScale) : 0, t, 0.35);
+      if (this.humGain) {
+        if (this.humOsc1 && this.humOsc2) {
+          const baseF = prof === 'hospital_hum' ? 60 : (prof === 'apartment_wind' ? 50 : 55);
+          this.humOsc1.frequency.setTargetAtTime(baseF, t, 0.3);
+          this.humOsc2.frequency.setTargetAtTime(baseF * 2 + 0.5, t, 0.3);
+        }
+        this.humGain.gain.setTargetAtTime(this.enabled ? (cfg.hum * titleScale) : 0, t, 0.45);
+      }
       if (this.setBgmMood) {
-        const mood = _state().step === 'deduce' ? 'deduce' : (_state().step === 's3' ? 'offline' : mode);
+        const mood = _state().step === 'deduce' ? 'deduce' : mode;
         this.setBgmMood(mood);
       }
     },
@@ -613,13 +738,37 @@
         if (mood === 'deduce') this._deduceStep = 0;
       }
       if (this._bgmTimer) return;
-      const pools = {
-        outside: [293.66, 349.23, 329.63, 220.0, 415.30], // D minor / tritone rain mood
-        inside:  [261.63, 311.13, 293.66, 196.0, 392.0],  // tense concourse
-        offline: [440.0, 415.30, 311.13, 220.0],          // hollow locker silence
-        platform:[293.66, 329.63, 440.0, 523.25],         // quiet bittersweet
-        quiet:   [293.66, 440.0],
+      const profilePools = {
+        rain_station: {
+          outside: [293.66, 349.23, 329.63, 220.0, 415.30],
+          inside:  [261.63, 311.13, 293.66, 196.0, 392.0],
+          offline: [440.0, 415.30, 311.13, 220.0],
+          platform:[293.66, 329.63, 440.0, 523.25],
+          quiet:   [293.66, 440.0],
+        },
+        school_night: {
+          outside: [329.63, 392.00, 440.00, 329.63, 261.63], // nostalgic A minor / C music box
+          inside:  [329.63, 293.66, 261.63, 392.00, 440.00],
+          offline: [261.63, 329.63, 392.00, 246.94],
+          platform:[261.63, 329.63, 392.00, 523.25],
+          quiet:   [329.63, 261.63, 392.00],
+        },
+        hospital_hum: {
+          outside: [277.18, 293.66, 207.65, 220.00],         // cold eerie half-step suspense
+          inside:  [246.94, 233.08, 185.00, 220.00],
+          offline: [233.08, 220.00, 155.56],
+          platform:[293.66, 329.63, 440.00],
+          quiet:   [233.08, 220.00],
+        },
+        apartment_wind: {
+          outside: [220.00, 233.08, 196.00, 174.61],         // claustrophobic minor-second drone
+          inside:  [207.65, 196.00, 155.56, 220.00],
+          offline: [196.00, 185.00, 146.83],
+          platform:[261.63, 293.66, 392.00],
+          quiet:   [207.65, 196.00],
+        },
       };
+      const pools = profilePools[this.ambienceProfile] || profilePools.rain_station;
       // Deduction mode: rhythmic intellectual mystery progression (Dm9 -> Bbmaj7 -> Gm9 -> A7sus4)
       const deduceChords = [
         { bass: 73.42,  arp: [293.66, 349.23, 440.00, 659.25, 523.25, 440.00, 349.23, 329.63] },
