@@ -1,0 +1,44 @@
+# 画像修正・生成 TODO リスト
+
+> 画像生成（Nano Banana 3）のクォータ制限解除後（目安：**2027年1月1日 08:48 JST ごろ**）に実施する画像修正・本番差し替えタスクのまとめです。  
+> プレイ中の **`?edit=1` → `絵コメント` タブ** で追加メモが出たら、ここに随時追記していきます。
+
+---
+
+## 1. 第3話『呼び出し音』（`assets/ep03/`）— 修正対象（4枚）
+
+> **方針**: `ep03_echo_*`（エピソード再生CG）は **「2006年当時・稼働中だった清潔な病院」** として描く。  
+> 前回は現代の廃墟絵を参照したため、壁の剥がれ・ひび・錆・割れ窓・カビまで引き継いでしまったので、**廃墟の背景参照は外す（またはレイアウトのみ参考にし、質感は完全に現役病院へ刷新する）**。
+
+| 状態 | ファイルパス（`images` キー） | 修正内容 | 参照・生成メモ |
+| :--- | :--- | :--- | :--- |
+| `[ ]` | `assets/ep03/ep03_echo_board.webp` (`ep03_echo_board`) | **304号室・改ざんシーン**：現代と同じ廃墟感を無くし、2006年稼働中の清潔な病室（剥がれ・ひび・錆なし、綺麗なシーツと点滴台、割れていない雨の窓、明るい蛍光灯）にする | キャラ参照は `face_nao.webp` のみ。看護師長が `02:14` に二重線を引き `02:35` と書く構図は維持 |
+| `[ ]` | `assets/ep03/ep03_echo_callbtn.webp` (`ep03_echo_callbtn`) | **304号室・佐伯の最期**：壁の剥がれ・汚れ・割れ窓・錆びたベッド柵を無くし、清潔な現役病室で静かにコールボタンを押すシーンへ修正 | キャラ参照は `face_toru.webp` のみ。夜間消灯後の青白い窓明かり＋赤いLED glow は維持 |
+| `[ ]` | `assets/ep03/ep03_echo_drawer.webp` (`ep03_echo_drawer`) | **地下霊安室・奈央の涙**：カビ・タイルの欠け・水汚れ・サビを無くし、稼働中で冷たく清潔なステンレス保冷庫と白いタイル壁へ修正 | キャラ参照は `face_nao.webp` のみ。予備鍵とカルテ原本を抱える構図は維持 |
+| `[ ]` | `assets/ep03/ep03_echo_monitor.webp` (`ep03_echo_monitor`) | **地下霊安室・`N.O.A. MED v0.04`**：荒れた廃墟タイル・埃・サビを無くし、2006年当時に裏で稼働していた清潔な霊安室＆綺麗なステンレス台車上の試作機として再生成 | `N.O.A. MED v0.04` の画面表記と心電波形・黒いケーブルの演出は維持 |
+
+### 確認・任意候補（第3話）
+- `[ ]` `assets/ep03/ep03_echo_reception.webp` (`ep03_echo_reception`)：おおむね綺麗だが、奥の壁・ガラスの汚れが気になる場合は併せて清潔感寄りに微調整。
+- `[ ]` `assets/ep03/ep03_echo_lamp.webp` (`ep03_echo_lamp`)：おおむね綺麗だが、壁の剥がれ・ヒビを減らすか確認。
+- **据え置き方針**：`assets/ep03/ep03_photo_*.webp`（6枚・間違い探し用過去写真）は、現代絵と1:1比較する仕様のため「現代の廃墟に過去の1点だけ写り込む心霊写真」のまま維持。
+
+---
+
+## 2. 第4話『404号室』（`assets/ep04/`）— 本番生成待ち（29枚）
+
+> 現在は SVG 仮 WebP 29枚が配置済み（ファイル名・構成確定済み）。  
+> **第3話の教訓を反映**：`ep04_echo_*.webp`（6枚）は最初から廃墟絵を参照せず、**「2019年当時・入居者が普通に暮らしていた清潔でリアルな団地」** として生成する。
+
+- `[ ]` 背景（現代・6枚）：`ep04_s1_posts`, `ep04_s2_hallway`, `ep04_s2_soul`, `ep04_s3_room404`, `ep04_s4_closet`, `ep04_s5_balcony`
+- `[ ]` 過去写真（1:1 間違い探し・6枚）：`ep04_photo_mailbox`, `ep04_photo_hallway`, `ep04_photo_footprint`, `ep04_photo_calendar`, `ep04_photo_balcony`, `ep04_photo_closet`
+- `[ ]` エピソードCG（6枚・**2019年現役の団地質感**）：`ep04_echo_mailbox`, `ep04_echo_hallway`, `ep04_echo_footprint`, `ep04_echo_calendar`, `ep04_echo_balcony`, `ep04_echo_closet`
+- `[ ]` プロローグ／成仏カット（2枚）：`ep04_pro_doorscope`, `ep04_cut_chain_open`
+- `[ ]` アイテム（3枚）：`ep04_item_key`, `ep04_item_notebook`, `ep04_item_sd`
+- `[ ]` 顔絵（6枚・`256×256`）：`face_yui`, `face_yui_tense`, `face_yui_panic`, `face_yui_cry`, `face_yui_relief`, `face_neighbor_shadow`
+- `[ ]` 生成後：`episodes/ep04.json` の当たり判定座標（`zones`・`inspect.rects`・`markerX/Y`・`ghostSpot`）を実画像に合わせて同期し、オーバーレイ画像で目視確認。
+
+---
+
+## 3. 追加コメント用メモ欄
+
+- （プレイ中に気づいた絵の修正をここに追記）
