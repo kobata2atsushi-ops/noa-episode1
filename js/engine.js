@@ -2834,6 +2834,7 @@
       const res = await fetch(`episodes/${currentEpId}.json`, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       EP = await res.json();
+      if (window.NoaTextEditor) window.NoaTextEditor.onEpisodeLoad(currentEpId, EP);
       IMAGES = EP.images || {};
       document.title = `${EP.meta.title || 'N.O.A.'} ${EP.meta.episodeTitle || ''}`;
       resetProgress();
