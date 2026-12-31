@@ -590,6 +590,89 @@
     renderSheet();
   }
 
+  function captureContext() {
+    const dbgText = (document.getElementById('dbg-state')?.textContent || '').trim();
+    const stateMatch = dbgText.match(/state:([^\s|]+)/);
+    const stateId = stateMatch ? stateMatch[1] : '';
+    const hudTime = (document.getElementById('hud-time')?.textContent || '').trim();
+    const hudLoc = (document.getElementById('hud-loc')?.textContent || '').trim();
+
+    const texts = collectVisibleTargets();
+    const imgs = collectVisibleImages();
+    const firstMatched = texts.find(t => t.matches && t.matches.length > 0);
+    const firstText = firstMatched || texts[0] || null;
+    const primaryImg = imgs.find(im => !im.isData && im.imgKey && !im.label.startsWith('顔絵')) || imgs.find(im => !im.isData && im.imgKey) || null;
+
+    const parts = [];
+    if (firstMatched && firstMatched.matches[0]) {
+      parts.push(firstMatched.matches[0].path);
+    } else if (stateId) {
+      parts.push(stateId);
+    }
+
+    const eep = document.getElementById('echo-ep-overlay');
+    const ef = document.getElementById('echo-flash-overlay');
+    const cvf = document.getElementById('camera-vf-overlay');
+    const ig = document.getElementById('item-get-overlay');
+    const proPane = document.getElementById('pro-pane');
+
+    let screenName = currentEpId || 'scene';
+    if (isVisible(eep)) {
+      screenName = 'エピソード再生';
+      const step = (document.getElementById('eep-step')?.textContent || '').trim();
+      const dt = (document.getElementById('eep-date')?.textContent || '').trim();
+      if (!firstMatched && step) parts.push(`echo-ep ${step}`);
+      if (dt) parts.push(dt);
+    } else if (isVisible(ef)) {
+      screenName = '写真解析';
+      const dt = (document.getElementById('ef-date')?.textContent || '').trim();
+      if (!firstMatched) parts.push('photo');
+      if (dt) parts.push(dt);
+    } else if (isVisible(cvf)) {
+      screenName = 'カメラ';
+      const pl = (document.getElementById('cvf-place')?.textContent || '').trim();
+      if (pl) parts.push(pl);
+    } else if (isVisible(ig)) {
+      screenName = 'アイテム取得';
+      const title = (document.getElementById('ig-title')?.textContent || '').trim();
+      if (title) parts.push(title);
+    } else if (isVisible(proPane)) {
+      screenName = 'プロローグ';
+      if (hudTime) parts.push(hudTime);
+      if (hudLoc) parts.push(hudLoc);
+    } else {
+      screenName = stateId ? `探索 (${stateId})` : (currentEpId || '探索');
+      if (hudTime) parts.push(hudTime);
+      if (hudLoc) parts.push(hudLoc);
+    }
+
+    if (primaryImg && primaryImg.imgKey) {
+      parts.push(primaryImg.imgKey);
+    }
+
+    const ctxId = parts.filter(Boolean).join(' | ');
+    const snippet = firstText ? firstText.rawText.replace(/\n/g, ' ').slice(0, 60) : '';
+    return { screenName, ctxId, snippet };
+  }
+
+  function openFreeMemo() {
+    const ctx = captureContext();
+    activeTarget = {
+      kind: 'text',
+      label: '自由メモ',
+      screenName: ctx.screenName,
+      ctxId: ctx.ctxId,
+      domEl: null,
+      rawText: ctx.snippet,
+      matches: [],
+      path: null,
+      value: '',
+      commentDraft: ''
+    };
+    activeTab = 'edit';
+    renderSheet();
+  }
+
   function formatDiffText() {
     const lines = [];
     lines.push(`【N.O.A. 修正リスト: ${currentEpId || 'unknown'}】`);
@@ -623,7 +706,8 @@
     if (memos.length > 0) {
       lines.push(`\n## 自由メモ (${memos.length}件)`);
       memos.forEach((m, i) => {
-        lines.push(`${i + 1}. [${m.screen}] ${m.snippet}`);
+        const locPart = m.ctxId ? `${currentEpId || ''} / ${m.ctxId}` : m.screen;
+        lines.push(`${i + 1}. [${locPart}] ${m.snippet ? `「${m.snippet}」` : ''}`);
         lines.push(`   - メモ: ${m.note.replace(/\n/g, '\n     ')}`);
       });
     }
@@ -773,11 +857,7 @@
           activeTab = 'images';
           renderSheet();
         });
-        bodyEl.querySelector('#te-add-memo-free').addEventListener('click', () => {
-          activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '', commentDraft: '' };
-          activeTab = 'edit';
-          renderSheet();
-        });
+        bodyEl.querySelector('#te-add-memo-free').addEventListener('click', openFreeMemo);
         return;
       }
       bodyEl.innerHTML = `
@@ -815,11 +895,7 @@
         lastPickedList = collectVisibleTargets();
         renderSheet();
       });
-      bodyEl.querySelector('#te-add-memo-free').addEventListener('click', () => {
-        activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '', commentDraft: '' };
-        activeTab = 'edit';
-        renderSheet();
-      });
+      bodyEl.querySelector('#te-add-memo-free').addEventListener('click', openFreeMemo);
       return;
     }
 
@@ -968,7 +1044,11 @@
         `
         : hasMatch
           ? `<div class="te-path-chip">JSON: <code>${escapeHtml(activeTarget.path)}</code></div>`
-          : `<div class="te-path-chip warn">JSON箇所を自動特定できませんでした（修正メモとして保存できます）</div>`;
+          : `
+            <label class="te-field-label">シーン／カットID（自動取得・編集可）</label>
+            <input class="te-input" id="te-ctx-input" type="text" value="${escapeHtml(activeTarget.ctxId || '')}" placeholder="例：prologue.beats[2] | 22:32" />
+            ${activeTarget.rawText ? `<div class="te-diff-quote">${escapeHtml(activeTarget.rawText.slice(0, 72))}${activeTarget.rawText.length > 72 ? '…' : ''}</div>` : ''}
+          `;
 
       const commentSectionHtml = hasMatch ? `
         <div class="te-divider"></div>
@@ -1110,9 +1190,11 @@
             showToast('メモを入力してください');
             return;
           }
+          const ctxVal = (bodyEl.querySelector('#te-ctx-input')?.value || activeTarget.ctxId || '').trim();
           memos.push({
             id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             screen: `${activeTarget.screenName} / ${activeTarget.label}`,
+            ctxId: ctxVal,
             snippet: (activeTarget.rawText || '').slice(0, 60),
             note,
             ts: Date.now()
@@ -1172,13 +1254,13 @@
       ...memos.map(m => `
         <div class="te-diff-card memo">
           <div class="te-diff-head">
-            <span>[メモ] ${escapeHtml(m.screen)}</span>
+            <span>[メモ] ${escapeHtml(m.ctxId || m.screen)}</span>
             <span class="te-mini-group">
               <button class="te-mini-btn" data-append-kind="memo" data-append-id="${escapeHtml(m.id)}" type="button">追記</button>
               <button class="te-mini-btn" data-del-memo="${escapeHtml(m.id)}" type="button">削除</button>
             </span>
           </div>
-          ${m.snippet ? `<div class="te-diff-before">${escapeHtml(m.snippet)}</div>` : ''}
+          ${m.snippet ? `<div class="te-diff-quote">${escapeHtml(m.snippet)}</div>` : ''}
           <div class="te-diff-after">${escapeHtml(m.note)}</div>
           ${renderAppendBox('memo', m.id)}
         </div>
@@ -1197,11 +1279,7 @@
 
     bodyEl.querySelector('#te-copy-diff').addEventListener('click', copyDiff);
     bodyEl.querySelector('#te-export-json').addEventListener('click', downloadJson);
-    bodyEl.querySelector('#te-list-add-memo').addEventListener('click', () => {
-      activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '', commentDraft: '' };
-      activeTab = 'edit';
-      renderSheet();
-    });
+    bodyEl.querySelector('#te-list-add-memo').addEventListener('click', openFreeMemo);
     const resetBtn = bodyEl.querySelector('#te-reset-all');
     if (resetBtn) resetBtn.addEventListener('click', resetAll);
     bodyEl.querySelectorAll('[data-revert]').forEach(btn => {

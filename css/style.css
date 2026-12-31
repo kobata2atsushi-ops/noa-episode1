@@ -2601,4 +2601,17 @@
   gap: 6px;
 }
 .te-append-ta { min-height: 56px; font-size: 12px; }
+.te-input {
+  width: 100%;
+  background: #080f15;
+  border: 1px solid rgba(242, 193, 102, 0.38);
+  border-radius: 8px;
+  color: #f6e2b3;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 7px 9px;
+  box-sizing: border-box;
+}
+.te-input:focus { outline: none; border-color: #f2c166; }
+
 
