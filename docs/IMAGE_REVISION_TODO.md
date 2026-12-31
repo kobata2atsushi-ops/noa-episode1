@@ -57,11 +57,11 @@
 - **A4（玄関ドアポスト形状統一）**：`ep04_s3_room404`・`ep04_photo_footprint`・`ep04_echo_footprint` すべて **「横長フラップ式（外から押し開けるとスリットになる一般的なドアポスト）」** に統一。
 - **A1（集合ポスト統一）**：`ep04_s1_posts`・`ep04_photo_mailbox`・`ep04_echo_mailbox` の段数・列数（401〜408）・ロビー構造を1種類に統一。
 - **A2（保留）**：`ep04_echo_hallway`（および `ep04_photo_hallway`）の **ドア下の隙間演出** は方向性を検討中のため **保留（未変更）**。
-- 再生成候補（A2以外）：
-  - `[ ]` `ep04_s1_posts` → `ep04_photo_mailbox` → `ep04_echo_mailbox`（築20年マンションの集合ポストで3枚統一）
-  - `[ ]` `ep04_s3_room404` → `ep04_photo_footprint` / `ep04_photo_calendar`（フローリング1K＋横長フラップ式ドアポストで `ep04_echo_footprint` / `ep04_echo_calendar` と完全整合）
-  - `[ ]` `ep04_s4_closet` → `ep04_photo_closet`（築20年マンションのクローゼット／押し入れ質感で `ep04_echo_closet` と整合）
-  - `[ ]` `ep04_s5_balcony` → `ep04_photo_balcony`（築20年マンションのベランダ・隔て板質感で `ep04_echo_balcony` と整合）
-  - `[ ]` ※保留：`ep04_s2_hallway` / `ep04_s2_soul` / `ep04_photo_hallway` / `ep04_echo_hallway`（A2の演出方針が確定次第まとめて統一）
+- 再生成状況（A2以外・10枚完了、当たり判定オーバーレイ確認済み）：
+  - `[x]` `ep04_s1_posts` → `ep04_photo_mailbox` → `ep04_echo_mailbox`（築20年マンションの集合ポスト `401〜408` 2段×4列で3枚完全統一）
+  - `[x]` `ep04_s3_room404` → `ep04_photo_footprint` / `ep04_photo_calendar`（フローリング1K＋横長フラップ式ドアポストで `ep04_echo_footprint` / `ep04_echo_calendar` と整合）
+  - `[x]` `ep04_s4_closet` → `ep04_photo_closet`（築20年マンションの木製収納質感で `ep04_echo_closet` と整合）
+  - `[x]` `ep04_s5_balcony` → `ep04_photo_balcony`（築20年マンションの奥行きベランダ・隔て板・階下の通りで `ep04_echo_balcony` と整合）
+  - `[ ]` ※保留：`ep04_s2_hallway` / `ep04_s2_soul` / `ep04_photo_hallway` / `ep04_echo_hallway`（A2のドア下隙間演出が決まり次第まとめて統一）
 
 
