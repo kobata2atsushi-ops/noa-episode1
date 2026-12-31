@@ -2298,12 +2298,13 @@
                   onAction: () => showMessage({ tag: '観察', type: 'narration', label: inspectTitle, text: sp.postboxIdleText })
                 })
               });
-            } else {
-              openEchoFlashback(echoId, {
-                showMessage, isNew: false,
-                actionLabel: sp.postboxIdleAction, actionClass: 'btn-ghost btn-sm',
-                onAction: () => showMessage({ tag: '観察', type: 'narration', label: inspectTitle, text: sp.postboxIdleText })
+            } else if (!State.echoAnalyzed[echoId]) {
+              showMessage({
+                tag: '観察', type: 'narration', label: inspectTitle,
+                text: `${sp.postboxIdleText}\n（撮影した過去写真は、下部の「🖼 写真」から見比べて解析できます。）`
               });
+            } else {
+              showMessage({ tag: '観察', type: 'narration', label: inspectTitle, text: sp.postboxIdleText });
             }
             return { kind: 'key-event', silent: true };
           }

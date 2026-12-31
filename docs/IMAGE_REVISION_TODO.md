@@ -43,7 +43,25 @@
 
 - 第4話・プロローグ増カット用の追加イラスト候補（現状は既存絵を仮割り当て・後日作成予定）
   - `[ ]` `ep04_pro_return`（仮）：`prologue.beats[2]` 帰宅して鍵とチェーンを掛けた直後の清潔な2019年404号室玄関カット（現在は `ep04_s3_room404` を流用）
-  - `[ ]` `ep04_pro_mailslot`（仮）：`prologue.beats[4]` 玄関ドアの郵便受けの隙間から外側の目・暗闇が覗き込む恐怖クローズアップ（現在は `ep04_echo_footprint` を流用）
+  - `[ ]` `ep04_pro_mailslot`（仮）：`prologue.beats[4]` 玄関ドアの横長フラップ式ドアポストの隙間から外側の目・暗闇が覗き込む恐怖クローズアップ（現在は `ep04_echo_footprint` を流用）
   - `[ ]` `ep04_pro_balcony_storm`（仮）：`prologue.beats[5]` 台風前夜の2019年ベランダで強風に吹き戻されるカット（現在は `ep04_s5_balcony` を流用）
   - `[ ]` `ep04_pro_noa_lock`（仮）：`prologue.beats[6]`〜`[7]` 110番画面を塞ぐ `N.O.A. β` 偽警告のスマホ手元カット（現在は `ep04_echo_closet` / `ep04_photo_closet` を流用）
+
+---
+
+## 4. 第4話『404号室』— 世界観・アセット統一やり直し（方針確定）
+
+- **A1 / B1（建物テイスト統一）**：**築20年くらいの単身者向けマンション（`みどり丘マンション`）** へ統一する。
+  - 2019年当時：24歳女性が普通に住んでいる清潔な1Kマンション（フローリング・木製収納・オートロック風ロビー・モダンなインターホン）。
+  - 現代：閉鎖・無人で照明が落ちた薄暗いマンション（昭和ボロボロ廃墟にはしない）。
+- **A4（玄関ドアポスト形状統一）**：`ep04_s3_room404`・`ep04_photo_footprint`・`ep04_echo_footprint` すべて **「横長フラップ式（外から押し開けるとスリットになる一般的なドアポスト）」** に統一。
+- **A1（集合ポスト統一）**：`ep04_s1_posts`・`ep04_photo_mailbox`・`ep04_echo_mailbox` の段数・列数（401〜408）・ロビー構造を1種類に統一。
+- **A2（保留）**：`ep04_echo_hallway`（および `ep04_photo_hallway`）の **ドア下の隙間演出** は方向性を検討中のため **保留（未変更）**。
+- 再生成候補（A2以外）：
+  - `[ ]` `ep04_s1_posts` → `ep04_photo_mailbox` → `ep04_echo_mailbox`（築20年マンションの集合ポストで3枚統一）
+  - `[ ]` `ep04_s3_room404` → `ep04_photo_footprint` / `ep04_photo_calendar`（フローリング1K＋横長フラップ式ドアポストで `ep04_echo_footprint` / `ep04_echo_calendar` と完全整合）
+  - `[ ]` `ep04_s4_closet` → `ep04_photo_closet`（築20年マンションのクローゼット／押し入れ質感で `ep04_echo_closet` と整合）
+  - `[ ]` `ep04_s5_balcony` → `ep04_photo_balcony`（築20年マンションのベランダ・隔て板質感で `ep04_echo_balcony` と整合）
+  - `[ ]` ※保留：`ep04_s2_hallway` / `ep04_s2_soul` / `ep04_photo_hallway` / `ep04_echo_hallway`（A2の演出方針が確定次第まとめて統一）
+
 
