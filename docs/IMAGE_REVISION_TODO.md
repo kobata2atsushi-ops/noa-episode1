@@ -24,18 +24,18 @@
 
 ---
 
-## 2. 第4話『404号室』（`assets/ep04/`）— 本番生成待ち（29枚）
+## 2. 第4話『404号室』（`assets/ep04/`）— 本番生成完了（29枚）
 
-> 現在は SVG 仮 WebP 29枚が配置済み（ファイル名・構成確定済み）。  
-> **第3話の教訓を反映**：`ep04_echo_*.webp`（6枚）は最初から廃墟絵を参照せず、**「2019年当時・入居者が普通に暮らしていた清潔でリアルな団地」** として生成する。
+> 全29枚を AI Studio API（`gemini-nano-banana-3`）で本番生成し、目視確認・当たり判定同期まで完了済み。  
+> **第3話の教訓を反映**：`ep04_echo_*.webp`（6枚）は廃墟絵を参照せず、**「2019年当時・入居者が普通に暮らしていた清潔でリアルな団地」** として生成。
 
-- `[ ]` 背景（現代・6枚）：`ep04_s1_posts`, `ep04_s2_hallway`, `ep04_s2_soul`, `ep04_s3_room404`, `ep04_s4_closet`, `ep04_s5_balcony`
-- `[ ]` 過去写真（1:1 間違い探し・6枚）：`ep04_photo_mailbox`, `ep04_photo_hallway`, `ep04_photo_footprint`, `ep04_photo_calendar`, `ep04_photo_balcony`, `ep04_photo_closet`
-- `[ ]` エピソードCG（6枚・**2019年現役の団地質感**）：`ep04_echo_mailbox`, `ep04_echo_hallway`, `ep04_echo_footprint`, `ep04_echo_calendar`, `ep04_echo_balcony`, `ep04_echo_closet`
-- `[ ]` プロローグ／成仏カット（2枚）：`ep04_pro_doorscope`, `ep04_cut_chain_open`
-- `[ ]` アイテム（3枚）：`ep04_item_key`, `ep04_item_notebook`, `ep04_item_sd`
-- `[ ]` 顔絵（6枚・`256×256`）：`face_yui`, `face_yui_tense`, `face_yui_panic`, `face_yui_cry`, `face_yui_relief`, `face_neighbor_shadow`
-- `[ ]` 生成後：`episodes/ep04.json` の当たり判定座標（`zones`・`inspect.rects`・`markerX/Y`・`ghostSpot`）を実画像に合わせて同期し、オーバーレイ画像で目視確認。
+- `[x]` 背景（現代・6枚）：`ep04_s1_posts`, `ep04_s2_hallway`, `ep04_s2_soul`, `ep04_s3_room404`, `ep04_s4_closet`, `ep04_s5_balcony`（`ep04_s5_balcony` の仕切り板表記を「非常時・蹴破り戸」に修正、`ep04_s2_soul` は `face_yui.webp` 参照で結衣本人として再生成済み）
+- `[x]` 過去写真（1:1 間違い探し・6枚）：`ep04_photo_mailbox`, `ep04_photo_hallway`, `ep04_photo_footprint`, `ep04_photo_calendar`, `ep04_photo_balcony`, `ep04_photo_closet`
+- `[x]` エピソードCG（6枚・**2019年現役の団地質感**）：`ep04_echo_mailbox`, `ep04_echo_hallway`, `ep04_echo_footprint`, `ep04_echo_calendar`, `ep04_echo_balcony`, `ep04_echo_closet`（`ep04_echo_mailbox` の重複 `403` 表記を `400` に修正済み）
+- `[x]` プロローグ／成仏カット（2枚）：`ep04_pro_doorscope`, `ep04_cut_chain_open`（人物なし・夜明けの開放廊下）
+- `[x]` アイテム（3枚）：`ep04_item_key`, `ep04_item_notebook`, `ep04_item_sd`
+- `[x]` 顔絵（6枚・`256×256`）：`face_yui`, `face_yui_tense`, `face_yui_panic`, `face_yui_cry`, `face_yui_relief`, `face_neighbor_shadow`
+- `[x]` 生成後：`episodes/ep04.json` の当たり判定座標（`zones`・`inspect.rects`・`markerX/Y`・`ghostSpot`）を実画像に合わせて同期し、オーバーレイ画像で目視確認。
 
 ---
 
