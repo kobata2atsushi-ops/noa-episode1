@@ -15,13 +15,15 @@
   let currentEpId = null;
   let epRef = null;
   let origEp = null;
-  let edits = {};       // path -> { path, before, after, ts }
-  let imgComments = []; // { id, screen, label, imgKey, src, tags, comment, ts }
-  let memos = [];       // { id, screen, snippet, note, ts }
+  let edits = {};        // path -> { path, before, after, ts }
+  let textComments = []; // { id, path, screen, label, text, comment, ts }
+  let imgComments = [];  // { id, screen, label, imgKey, src, tags, comment, ts }
+  let memos = [];        // { id, screen, snippet, note, ts }
   let activeTab = 'pick'; // 'pick' | 'images' | 'edit' | 'list'
   let activeTarget = null;
   let lastPickedList = [];
   let lastImageList = [];
+  let appendingTarget = null; // { kind: 'textComment'|'imgComment'|'memo', id }
   const liveDomByPath = new Map();
 
   // DOM refs
@@ -45,6 +47,7 @@
 
   function loadStored(epId) {
     edits = {};
+    textComments = [];
     imgComments = [];
     memos = [];
     if (!epId) return;
@@ -54,6 +57,7 @@
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === 'object') {
         edits = (parsed.edits && typeof parsed.edits === 'object') ? parsed.edits : {};
+        textComments = Array.isArray(parsed.textComments) ? parsed.textComments : [];
         imgComments = Array.isArray(parsed.imgComments) ? parsed.imgComments : [];
         memos = Array.isArray(parsed.memos) ? parsed.memos : [];
       }
@@ -63,7 +67,7 @@
   function saveStored() {
     if (!currentEpId) return;
     try {
-      localStorage.setItem(storageKey(currentEpId), JSON.stringify({ edits, imgComments, memos }));
+      localStorage.setItem(storageKey(currentEpId), JSON.stringify({ edits, textComments, imgComments, memos }));
     } catch (_) {}
     updateFabBadge();
   }
@@ -461,7 +465,7 @@
   }
 
   function countChanges() {
-    return Object.keys(edits).length + imgComments.length + memos.length;
+    return Object.keys(edits).length + textComments.length + imgComments.length + memos.length;
   }
 
   function updateFabBadge() {
@@ -547,6 +551,7 @@
   }
 
   function closeEditor() {
+    appendingTarget = null;
     if (backdrop) backdrop.classList.add('hidden');
   }
 
@@ -562,7 +567,8 @@
       rawText: cand.rawText,
       matches: cand.matches,
       path: matchObj ? matchObj.path : null,
-      value: matchObj ? matchObj.value : cand.rawText
+      value: matchObj ? matchObj.value : cand.rawText,
+      commentDraft: ''
     };
     activeTab = 'edit';
     renderSheet();
@@ -596,6 +602,14 @@
         lines.push(`   - 後: ${JSON.stringify(e.after)}`);
       });
     }
+    if (textComments.length > 0) {
+      lines.push(`\n## テキストへのコメント (${textComments.length}件)`);
+      textComments.forEach((c, i) => {
+        lines.push(`${i + 1}. \`${c.path}\` [${c.screen} / ${c.label}]`);
+        if (c.text) lines.push(`   - 対象: ${JSON.stringify(c.text.slice(0, 80))}`);
+        lines.push(`   - コメント: ${c.comment.replace(/\n/g, '\n     ')}`);
+      });
+    }
     if (imgComments.length > 0) {
       lines.push(`\n## 絵・アセットへのコメント (${imgComments.length}件)`);
       imgComments.forEach((c, i) => {
@@ -603,14 +617,14 @@
         const srcLabel = c.isData ? '撮影キャプチャ画像' : `\`${c.src}\``;
         lines.push(`${i + 1}. ${srcLabel}${keyPart} [${c.screen} / ${c.label}]`);
         if (c.tags && c.tags.length > 0) lines.push(`   - タグ: ${c.tags.join('・')}`);
-        lines.push(`   - コメント: ${c.comment}`);
+        lines.push(`   - コメント: ${c.comment.replace(/\n/g, '\n     ')}`);
       });
     }
     if (memos.length > 0) {
       lines.push(`\n## 自由メモ (${memos.length}件)`);
       memos.forEach((m, i) => {
         lines.push(`${i + 1}. [${m.screen}] ${m.snippet}`);
-        lines.push(`   - メモ: ${m.note}`);
+        lines.push(`   - メモ: ${m.note.replace(/\n/g, '\n     ')}`);
       });
     }
     return lines.join('\n');
@@ -620,7 +634,7 @@
     const txt = formatDiffText();
     try {
       await navigator.clipboard.writeText(txt);
-      showToast('変更＆絵コメントをコピーしました！');
+      showToast('修正＆コメント一覧をコピーしました！');
     } catch (_) {
       const ta = document.createElement('textarea');
       ta.value = txt;
@@ -630,7 +644,7 @@
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      showToast('変更＆絵コメントをコピーしました！');
+      showToast('修正＆コメント一覧をコピーしました！');
     }
   }
 
@@ -670,7 +684,7 @@
   }
 
   function resetAll() {
-    if (!confirm(`${currentEpId} のテキスト編集・絵コメント・メモをすべて破棄しますか？`)) return;
+    if (!confirm(`${currentEpId} のテキスト編集・コメント・メモをすべて破棄しますか？`)) return;
     Object.keys(edits).forEach(path => {
       if (epRef && origEp) {
         const origVal = getByPath(origEp, path);
@@ -681,11 +695,57 @@
       }
     });
     edits = {};
+    textComments = [];
     imgComments = [];
     memos = [];
+    appendingTarget = null;
     saveStored();
     renderSheet();
     showToast('この話の編集をリセットしました');
+  }
+
+  function renderAppendBox(kind, id) {
+    if (!appendingTarget || appendingTarget.kind !== kind || appendingTarget.id !== id) return '';
+    return `
+      <div class="te-append-box">
+        <textarea class="te-textarea te-append-ta" id="te-append-ta" rows="2" placeholder="追記する内容を入力…"></textarea>
+        <div class="te-row-actions">
+          <button class="te-btn te-btn-primary te-btn-sm" id="te-append-save" type="button">追記を保存</button>
+          <button class="te-btn te-btn-ghost te-btn-sm" id="te-append-cancel" type="button">キャンセル</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderExistingTextComments(path) {
+    const list = textComments.filter(c => c.path === path);
+    if (!list.length) return '';
+    return `
+      <div class="te-existing-list">
+        ${list.map(c => `
+          <div class="te-existing-item">
+            <div class="te-existing-text">${escapeHtml(c.comment)}</div>
+            <button class="te-mini-btn" data-del-tcmt="${escapeHtml(c.id)}" type="button">削除</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderExistingImgComments(src) {
+    const list = imgComments.filter(c => c.src === src);
+    if (!list.length) return '';
+    return `
+      <label class="te-field-label">登録済みコメント（${list.length}件）</label>
+      <div class="te-existing-list">
+        ${list.map(c => `
+          <div class="te-existing-item img">
+            <div class="te-existing-text">${c.tags && c.tags.length ? `[${escapeHtml(c.tags.join('・'))}] ` : ''}${escapeHtml(c.comment)}</div>
+            <button class="te-mini-btn" data-del-icmt="${escapeHtml(c.id)}" type="button">削除</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
   }
 
   function renderSheet() {
@@ -714,23 +774,29 @@
           renderSheet();
         });
         bodyEl.querySelector('#te-add-memo-free').addEventListener('click', () => {
-          activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '' };
+          activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '', commentDraft: '' };
           activeTab = 'edit';
           renderSheet();
         });
         return;
       }
       bodyEl.innerHTML = `
-        <p class="te-hint">直したいテキストをタップしてください：</p>
+        <p class="te-hint">編集・コメントしたいテキストをタップしてください：</p>
         <div class="te-pick-list">
           ${lastPickedList.map((c, idx) => {
             const matched = c.matches.length > 0;
+            const cCount = matched
+              ? textComments.filter(tc => c.matches.some(m => m.path === tc.path)).length
+              : 0;
             const preview = c.rawText.replace(/\n/g, ' ').slice(0, 72);
             return `
               <button class="te-pick-item" data-idx="${idx}" type="button">
                 <div class="te-pick-meta">
                   <span class="te-pick-label">${escapeHtml(c.label)}</span>
-                  <span class="te-pill ${matched ? 'ok' : 'memo'}">${matched ? `JSON一致 (${c.matches.length})` : 'メモ対応'}</span>
+                  <span class="te-pill-group">
+                    ${cCount > 0 ? `<span class="te-pill cmt">💬 ${cCount}</span>` : ''}
+                    <span class="te-pill ${matched ? 'ok' : 'memo'}">${matched ? `JSON一致 (${c.matches.length})` : 'メモ対応'}</span>
+                  </span>
                 </div>
                 <div class="te-pick-preview">${escapeHtml(preview)}${c.rawText.length > 72 ? '…' : ''}</div>
               </button>
@@ -750,7 +816,7 @@
         renderSheet();
       });
       bodyEl.querySelector('#te-add-memo-free').addEventListener('click', () => {
-        activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '' };
+        activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '', commentDraft: '' };
         activeTab = 'edit';
         renderSheet();
       });
@@ -828,16 +894,24 @@
             <code>${escapeHtml(displayPath)}</code>
             ${activeTarget.imgKey ? ` (key: <code>${escapeHtml(activeTarget.imgKey)}</code>)` : ''}
           </div>
+          ${renderExistingImgComments(activeTarget.src)}
           <label class="te-field-label">分類タグ（任意・複数可）</label>
           <div class="te-tag-row" id="te-tag-row">
             ${IMG_TAGS.map(t => `<button class="te-tag-btn ${activeTarget.tags.includes(t) ? 'on' : ''}" data-tag="${escapeHtml(t)}" type="button">${escapeHtml(t)}</button>`).join('')}
           </div>
-          <label class="te-field-label">この絵に対するコメント</label>
+          <label class="te-field-label">この絵に対するコメント（追記）</label>
           <textarea class="te-textarea" id="te-textarea" rows="4" placeholder="例：左上の文字が読めない／現代絵と位置が少しズレている／もう少し暗くしたい">${escapeHtml(activeTarget.comment || '')}</textarea>
           <div class="te-row-actions">
             <button class="te-btn te-btn-primary" id="te-save-img" type="button">コメントを保存</button>
           </div>
         `;
+        bodyEl.querySelectorAll('[data-del-icmt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            imgComments = imgComments.filter(c => c.id !== btn.dataset.delIcmt);
+            saveStored();
+            renderSheet();
+          });
+        });
         bodyEl.querySelectorAll('.te-tag-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const tag = btn.dataset.tag;
@@ -849,6 +923,9 @@
               btn.classList.add('on');
             }
           });
+        });
+        bodyEl.querySelector('#te-textarea').addEventListener('input', (e) => {
+          activeTarget.comment = e.target.value;
         });
         bodyEl.querySelector('#te-save-img').addEventListener('click', () => {
           const comment = bodyEl.querySelector('#te-textarea').value.trim();
@@ -893,21 +970,57 @@
           ? `<div class="te-path-chip">JSON: <code>${escapeHtml(activeTarget.path)}</code></div>`
           : `<div class="te-path-chip warn">JSON箇所を自動特定できませんでした（修正メモとして保存できます）</div>`;
 
+      const commentSectionHtml = hasMatch ? `
+        <div class="te-divider"></div>
+        <div class="te-cmt-section">
+          <label class="te-field-label">このテキストへのコメント（任意・追記可）</label>
+          <div id="te-existing-comments">${renderExistingTextComments(activeTarget.path)}</div>
+          <textarea class="te-textarea te-cmt-ta" id="te-comment-ta" rows="2" placeholder="例：言い回しをもう少し怖くしたい／前後の展開と整合性を確認したい">${escapeHtml(activeTarget.commentDraft || '')}</textarea>
+          <div class="te-row-actions">
+            <button class="te-btn te-btn-cmt" id="te-add-comment" type="button">💬 コメントを追記</button>
+          </div>
+        </div>
+      ` : '';
+
       bodyEl.innerHTML = `
         <div class="te-edit-meta">
           <span class="te-pick-label">${escapeHtml(activeTarget.screenName)} / ${escapeHtml(activeTarget.label)}</span>
         </div>
         ${multiMatchHtml}
         <label class="te-field-label">${hasMatch ? '修正後のテキスト（改行もそのまま反映）' : '修正案・気になる点のメモ'}</label>
-        <textarea class="te-textarea" id="te-textarea" rows="5">${escapeHtml(activeTarget.value)}</textarea>
+        <textarea class="te-textarea" id="te-textarea" rows="${hasMatch ? 4 : 5}">${escapeHtml(activeTarget.value)}</textarea>
         <div class="te-row-actions">
           <button class="te-btn te-btn-primary" id="te-save" type="button">${hasMatch ? '保存して画面に反映' : 'メモを保存'}</button>
           ${hasMatch && edits[activeTarget.path] ? `<button class="te-btn te-btn-danger" id="te-revert-cur" type="button">元に戻す</button>` : ''}
         </div>
+        ${commentSectionHtml}
       `;
 
       const sel = bodyEl.querySelector('#te-path-select');
       const ta = bodyEl.querySelector('#te-textarea');
+      const cmtTa = bodyEl.querySelector('#te-comment-ta');
+      const existingWrap = bodyEl.querySelector('#te-existing-comments');
+
+      function bindDelTextComments() {
+        if (!existingWrap) return;
+        existingWrap.querySelectorAll('[data-del-tcmt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            textComments = textComments.filter(c => c.id !== btn.dataset.delTcmt);
+            saveStored();
+            existingWrap.innerHTML = renderExistingTextComments(activeTarget.path);
+            backdrop.querySelector('#te-list-count').textContent = String(countChanges());
+            bindDelTextComments();
+          });
+        });
+      }
+      bindDelTextComments();
+
+      if (cmtTa) {
+        cmtTa.addEventListener('input', () => {
+          activeTarget.commentDraft = cmtTa.value;
+        });
+      }
+
       if (sel) {
         sel.addEventListener('change', () => {
           const found = activeTarget.matches.find(m => m.path === sel.value);
@@ -915,6 +1028,10 @@
             activeTarget.path = found.path;
             activeTarget.value = found.value;
             ta.value = found.value;
+            if (existingWrap) {
+              existingWrap.innerHTML = renderExistingTextComments(activeTarget.path);
+              bindDelTextComments();
+            }
           }
         });
       }
@@ -923,6 +1040,39 @@
       if (revBtn) {
         revBtn.addEventListener('click', () => {
           revertOne(activeTarget.path);
+        });
+      }
+
+      function pushTextComment(note) {
+        textComments.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          path: activeTarget.path,
+          screen: activeTarget.screenName,
+          label: activeTarget.label,
+          text: (ta.value || activeTarget.rawText || '').trim(),
+          comment: note,
+          ts: Date.now()
+        });
+      }
+
+      const addCmtBtn = bodyEl.querySelector('#te-add-comment');
+      if (addCmtBtn && cmtTa) {
+        addCmtBtn.addEventListener('click', () => {
+          const note = cmtTa.value.trim();
+          if (!note) {
+            showToast('コメントを入力してください');
+            return;
+          }
+          pushTextComment(note);
+          cmtTa.value = '';
+          activeTarget.commentDraft = '';
+          saveStored();
+          backdrop.querySelector('#te-list-count').textContent = String(countChanges());
+          if (existingWrap) {
+            existingWrap.innerHTML = renderExistingTextComments(activeTarget.path);
+            bindDelTextComments();
+          }
+          showToast('コメントを追記しました！');
         });
       }
 
@@ -946,8 +1096,13 @@
             liveDomByPath.set(activeTarget.path, activeTarget.domEl);
           }
           activeTarget.value = nextVal;
+          const pendingComment = cmtTa ? cmtTa.value.trim() : '';
+          if (pendingComment) {
+            pushTextComment(pendingComment);
+            activeTarget.commentDraft = '';
+          }
           saveStored();
-          showToast('反映＆保存しました！');
+          showToast(pendingComment ? '反映＆コメント保存しました！' : '反映＆保存しました！');
           closeEditor();
         } else {
           const note = nextVal.trim();
@@ -983,16 +1138,34 @@
           <div class="te-diff-after">+ ${escapeHtml(e.after)}</div>
         </div>
       `),
+      ...textComments.map(c => `
+        <div class="te-diff-card cmt">
+          <div class="te-diff-head">
+            <span>[コメント] <code>${escapeHtml(c.path)}</code></span>
+            <span class="te-mini-group">
+              <button class="te-mini-btn" data-append-kind="textComment" data-append-id="${escapeHtml(c.id)}" type="button">追記</button>
+              <button class="te-mini-btn" data-del-tcmt="${escapeHtml(c.id)}" type="button">削除</button>
+            </span>
+          </div>
+          ${c.text ? `<div class="te-diff-quote">${escapeHtml(c.text.slice(0, 72))}${c.text.length > 72 ? '…' : ''}</div>` : ''}
+          <div class="te-diff-after">${escapeHtml(c.comment)}</div>
+          ${renderAppendBox('textComment', c.id)}
+        </div>
+      `),
       ...imgComments.map(c => {
         const fname = c.isData ? '撮影キャプチャ画像' : c.src.split('/').pop();
         return `
           <div class="te-diff-card img">
             <div class="te-diff-head">
               <span>[絵] ${escapeHtml(fname)}${c.imgKey ? ` (${escapeHtml(c.imgKey)})` : ''}</span>
-              <button class="te-mini-btn" data-del-img="${escapeHtml(c.id)}" type="button">削除</button>
+              <span class="te-mini-group">
+                <button class="te-mini-btn" data-append-kind="imgComment" data-append-id="${escapeHtml(c.id)}" type="button">追記</button>
+                <button class="te-mini-btn" data-del-img="${escapeHtml(c.id)}" type="button">削除</button>
+              </span>
             </div>
             ${c.tags && c.tags.length > 0 ? `<div class="te-diff-tags">${c.tags.map(t => `<span class="te-pill img">${escapeHtml(t)}</span>`).join(' ')}</div>` : ''}
             <div class="te-diff-after">${escapeHtml(c.comment)}</div>
+            ${renderAppendBox('imgComment', c.id)}
           </div>
         `;
       }),
@@ -1000,10 +1173,14 @@
         <div class="te-diff-card memo">
           <div class="te-diff-head">
             <span>[メモ] ${escapeHtml(m.screen)}</span>
-            <button class="te-mini-btn" data-del-memo="${escapeHtml(m.id)}" type="button">削除</button>
+            <span class="te-mini-group">
+              <button class="te-mini-btn" data-append-kind="memo" data-append-id="${escapeHtml(m.id)}" type="button">追記</button>
+              <button class="te-mini-btn" data-del-memo="${escapeHtml(m.id)}" type="button">削除</button>
+            </span>
           </div>
           ${m.snippet ? `<div class="te-diff-before">${escapeHtml(m.snippet)}</div>` : ''}
           <div class="te-diff-after">${escapeHtml(m.note)}</div>
+          ${renderAppendBox('memo', m.id)}
         </div>
       `)
     ].join('');
@@ -1013,20 +1190,35 @@
         <button class="te-btn te-btn-primary" id="te-copy-diff" type="button" ${countChanges() === 0 ? 'disabled' : ''}>変更だけコピー</button>
         <button class="te-btn te-btn-ghost" id="te-export-json" type="button">${escapeHtml(currentEpId)}.json 保存</button>
       </div>
+      <button class="te-btn te-btn-ghost" id="te-list-add-memo" type="button" style="width:100%;">＋ 自由メモを追加</button>
       ${countChanges() > 0 ? itemsHtml : `<div class="te-empty">まだこの話の変更・コメントはありません。</div>`}
       ${countChanges() > 0 ? `<button class="te-btn te-btn-danger" id="te-reset-all" type="button" style="width:100%;margin-top:8px;">この話の編集を全リセット</button>` : ''}
     `;
 
     bodyEl.querySelector('#te-copy-diff').addEventListener('click', copyDiff);
     bodyEl.querySelector('#te-export-json').addEventListener('click', downloadJson);
+    bodyEl.querySelector('#te-list-add-memo').addEventListener('click', () => {
+      activeTarget = { kind: 'text', label: '自由メモ', screenName: currentEpId || '', domEl: null, rawText: '', matches: [], path: null, value: '', commentDraft: '' };
+      activeTab = 'edit';
+      renderSheet();
+    });
     const resetBtn = bodyEl.querySelector('#te-reset-all');
     if (resetBtn) resetBtn.addEventListener('click', resetAll);
     bodyEl.querySelectorAll('[data-revert]').forEach(btn => {
       btn.addEventListener('click', () => revertOne(btn.dataset.revert));
     });
+    bodyEl.querySelectorAll('[data-del-tcmt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        textComments = textComments.filter(c => c.id !== btn.dataset.delTcmt);
+        if (appendingTarget && appendingTarget.id === btn.dataset.delTcmt) appendingTarget = null;
+        saveStored();
+        renderSheet();
+      });
+    });
     bodyEl.querySelectorAll('[data-del-img]').forEach(btn => {
       btn.addEventListener('click', () => {
         imgComments = imgComments.filter(c => c.id !== btn.dataset.delImg);
+        if (appendingTarget && appendingTarget.id === btn.dataset.delImg) appendingTarget = null;
         saveStored();
         renderSheet();
       });
@@ -1034,10 +1226,65 @@
     bodyEl.querySelectorAll('[data-del-memo]').forEach(btn => {
       btn.addEventListener('click', () => {
         memos = memos.filter(m => m.id !== btn.dataset.delMemo);
+        if (appendingTarget && appendingTarget.id === btn.dataset.delMemo) appendingTarget = null;
         saveStored();
         renderSheet();
       });
     });
+    bodyEl.querySelectorAll('[data-append-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const kind = btn.dataset.appendKind;
+        const id = btn.dataset.appendId;
+        if (appendingTarget && appendingTarget.kind === kind && appendingTarget.id === id) {
+          appendingTarget = null;
+        } else {
+          appendingTarget = { kind, id };
+        }
+        renderSheet();
+        const appTa = bodyEl.querySelector('#te-append-ta');
+        if (appTa) appTa.focus();
+      });
+    });
+    const appSave = bodyEl.querySelector('#te-append-save');
+    if (appSave) {
+      appSave.addEventListener('click', () => {
+        const extra = (bodyEl.querySelector('#te-append-ta')?.value || '').trim();
+        if (!extra) {
+          showToast('追記する内容を入力してください');
+          return;
+        }
+        if (appendingTarget.kind === 'textComment') {
+          const item = textComments.find(c => c.id === appendingTarget.id);
+          if (item) {
+            item.comment = `${item.comment}\n[追記] ${extra}`;
+            item.ts = Date.now();
+          }
+        } else if (appendingTarget.kind === 'imgComment') {
+          const item = imgComments.find(c => c.id === appendingTarget.id);
+          if (item) {
+            item.comment = `${item.comment}\n[追記] ${extra}`;
+            item.ts = Date.now();
+          }
+        } else if (appendingTarget.kind === 'memo') {
+          const item = memos.find(m => m.id === appendingTarget.id);
+          if (item) {
+            item.note = `${item.note}\n[追記] ${extra}`;
+            item.ts = Date.now();
+          }
+        }
+        appendingTarget = null;
+        saveStored();
+        renderSheet();
+        showToast('コメントを追記しました！');
+      });
+    }
+    const appCancel = bodyEl.querySelector('#te-append-cancel');
+    if (appCancel) {
+      appCancel.addEventListener('click', () => {
+        appendingTarget = null;
+        renderSheet();
+      });
+    }
   }
 
   function setEnabled(next) {
